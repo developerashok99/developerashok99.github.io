@@ -1,0 +1,98 @@
+rules_version = '2';
+// Mule Learning Hub: Firestore rules. Paste this whole file into the Firebase console
+// (Firestore Database → Rules → Publish). Checked on the Firestore emulator by tests/rules/rules-test.mjs.
+//
+// Members only: every rule needs a sign-in (sign-up is off, so only the accounts the owner added exist).
+// You see only yourself and your friends: progress, profiles, who's online and watch-together invites.
+// Friends by invitation (src/lib/friends.ts):
+//   friendRequests/{fromUid}_{toEmail}  readable by the sender and by whoever signs in with that email
+//   friendships/{uidA}_{uidB}           uids sorted; made by the person who accepts, in the same write
+//                                       that deletes the request
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function friendshipPath(a, b) { return /databases/$(database)/documents/friendships/$(a + '_' + b); }
+    function isFriend(uid) { return exists(friendshipPath(me(), uid)) || exists(friendshipPath(uid, me())); }
+    function selfOrFriend(uid) { return signedIn() && (uid == me() || isFriend(uid)); }
+
+    // everything that syncs: only its owner
+    match /progress/{uid} {
+      allow read, write: if signedIn() && uid == me();
+    }
+
+    // the counts on the Friends page and the league: you and your friends read, you write your own
+    match /profiles/{uid} {
+      allow read: if selfOrFriend(uid);
+      allow write: if signedIn() && uid == me();
+    }
+
+    // who's online: you and your friends read, you write your own
+    match /presence/{uid} {
+      allow read: if selfOrFriend(uid);
+      allow write: if signedIn() && uid == me();
+    }
+
+    // the key that opens the site's encrypted pages: any member reads, nobody writes from the site
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // the shared question bank: every member reads; you add, change and delete only your own
+    match /mcqs/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.author == me();
+      allow update: if signedIn() && resource.data.author == me() && request.resource.data.author == me();
+      allow delete: if signedIn() && resource.data.author == me();
+    }
+
+    // watch-together and quiz-battle invites: only to a friend; the two people in it read it,
+    // the receiver answers (status only), either of them deletes it
+    match /invites/{id} {
+      allow create: if signedIn() && request.resource.data.from == me() && isFriend(request.resource.data.to);
+      allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+      allow update: if signedIn() && resource.data.to == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted', 'declined'];
+      allow delete: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+    }
+
+    // "Ravi wants to be your friend": stored by the receiver's email, so nobody can look up who has an account
+    match /friendRequests/{id} {
+      allow read: if signedIn() && (resource.data.from == me() || resource.data.toEmail == myEmail());
+      // send (or send again after a "no"): from you, to someone else's email, waiting for an answer
+      allow create, update: if signedIn()
+        && request.resource.data.from == me()
+        && id == me() + '_' + request.resource.data.toEmail
+        && request.resource.data.toEmail != myEmail()
+        && request.resource.data.status == 'pending'
+        && (resource == null || resource.data.from == me());
+      // the receiver says no (the sender sees "Not accepted")
+      allow update: if signedIn() && resource.data.toEmail == myEmail()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'declined';
+      // the sender cancels or clears it; the receiver clears it (accepting deletes it too)
+      allow delete: if signedIn() && (resource.data.from == me() || resource.data.toEmail == myEmail());
+    }
+
+    // a friendship: made only by the person who accepts a request that's still waiting, from the other member
+    match /friendships/{id} {
+      function pendingFrom(uid) {
+        let req = /databases/$(database)/documents/friendRequests/$(uid + '_' + myEmail());
+        return exists(req) && get(req).data.status == 'pending' && get(req).data.from == uid;
+      }
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.members.size() == 2
+        && request.resource.data.members[0] < request.resource.data.members[1]
+        && id == request.resource.data.members[0] + '_' + request.resource.data.members[1]
+        && ((request.resource.data.members[0] == me() && pendingFrom(request.resource.data.members[1]))
+          || (request.resource.data.members[1] == me() && pendingFrom(request.resource.data.members[0])));
+      allow update: if false;
+      // either friend can end it
+      allow delete: if signedIn() && me() in resource.data.members;
+    }
+  }
+}

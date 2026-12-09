@@ -1967,3 +1967,15 @@ html[data-locked] .invite-pop { display: none !important; }
 .mb-now__next summary { cursor: pointer; font-weight: 700; padding: 0.3rem 0; }
 .mb-now__next .mb-queue__list { max-height: 14rem; overflow: auto; }
 @media (prefers-reduced-motion: reduce) { .mb-now__bar span { transition: none; } }
+
+/* Friends by invitation (src/client/friends.ts): add by email, requests, remove */
+.friend-add { margin: 0.25rem 0 0.9rem; }
+.friend-reqs { margin: 0 0 0.9rem; }
+.friend-reqs h3 { font-size: 0.95rem; margin: 0 0 0.45rem; }
+.friend-reqs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.friend-req { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.friend-req__who { display: grid; min-width: 0; }
+.friend-req__who b, .friend-req__who small { overflow-wrap: anywhere; }
+.friend-req .btn-row { margin: 0; }
+.friend__remove { align-self: center; flex: none; }
+@media (max-width: 800px) { .friend { flex-wrap: wrap; } .friend__remove { margin-left: auto; } }

@@ -4,9 +4,12 @@
  * - the menu shows who's online; the Account page's Friends list shows online / last seen and a Join button
  * - on a video or podcast page, "Invite" sends an invite; the friend gets a pop-up (website or app) and joins
  *   the room without anyone sending a link
+ * - friends by invitation (src/lib/friends.ts): add someone by email; they get a pop-up and accept; only then do you
+ *   see each other (progress, online, invites). The Account page lists requests and lets you remove a friend.
  * Starts when someone signs in (event mls:signed-in from account.ts) and stops on sign-out.
  */
 import { navigate } from "astro:transitions/client";
+import { checkAdd, emptyFriends, friendIds, friendshipFrom, newRequest, normEmail, otherMember, type FriendRequest, type FriendsState, type Friendship } from "../lib/friends";
 import { accountBackend, currentUser, type Invite, type Presence } from "./account";
 import { currentBattle, ensureBattle } from "./battle";
 import { currentRoom, ensureRoom } from "./together";
@@ -17,8 +20,11 @@ const ONLINE_MS = 150_000;
 /** invites older than this aren't shown any more */
 const INVITE_MS = 10 * 60_000;
 
-const state = { presence: [] as Presence[], invites: [] as Invite[], running: false };
+const state = { presence: [] as Presence[], invites: [] as Invite[], friends: emptyFriends(), friendsLoaded: false, running: false };
 let stops: (() => void)[] = [];
+/** the presence listener follows your friends list, so it's restarted when that changes */
+let stopPresence: (() => void) | null = null;
+let presenceFor = "";
 let lastWrite = 0;
 let beat: ReturnType<typeof setInterval> | undefined;
 
@@ -31,7 +37,9 @@ const isBattle = (href: string) => href.startsWith("battle/");
 const onBattlePage = () => !!document.querySelector("[data-battle]");
 const roomHere = () => (onBattlePage() ? currentBattle()?.code ?? null : currentRoom()?.code ?? null);
 const isOnline = (p: Presence) => !p.away && Date.now() - p.at < ONLINE_MS;
-const others = () => state.presence.filter((p) => p.uid !== currentUser()?.uid);
+const myFriends = () => new Set(friendIds(state.friends, currentUser()?.uid ?? ""));
+/** your friends' presence (the database only gives you theirs anyway) */
+const others = () => state.presence.filter((p) => p.uid !== currentUser()?.uid && myFriends().has(p.uid));
 
 function myPresence(away = false): Presence | null {
   const u = currentUser();
@@ -67,9 +75,20 @@ async function start() {
   if (state.running || !currentUser()) return;
   state.running = true;
   const api = await accountBackend();
-  stops.push(api.watchPresence((all) => {
-    state.presence = all;
+  const me = currentUser()!;
+  watchPresenceOf(api, [me.uid]);
+  stops.push(api.watchFriends(me.uid, me.email, (s) => {
+    const before = new Set(friendIds(state.friends, me.uid));
+    const wasLoaded = state.friendsLoaded;
+    state.friends = s;
+    state.friendsLoaded = true;
+    const now = friendIds(s, me.uid);
+    watchPresenceOf(api, [me.uid, ...now]);
+    // someone accepted your request (not on the first load, which is just your existing friends)
+    if (wasLoaded) for (const f of s.friends) if (!before.has(otherMember(f, me.uid)) && !acceptedHere.has(otherMember(f, me.uid))) note(`${f.names[otherMember(f, me.uid)] ?? "Your friend"} is now your friend.`);
+    if (!wasLoaded || now.length !== before.size || now.some((id) => !before.has(id))) document.dispatchEvent(new CustomEvent("mls:friends-changed"));
     renderAll();
+    renderFriendPop();
   }));
   stops.push(api.watchInvites(currentUser()!.uid, (all) => {
     state.invites = all;
@@ -87,12 +106,30 @@ function stop() {
   void publish(true, true);
   stops.forEach((s) => s());
   stops = [];
+  stopPresence?.();
+  stopPresence = null;
+  presenceFor = "";
   clearInterval(beat);
   state.running = false;
   state.presence = [];
   state.invites = [];
+  state.friends = emptyFriends();
+  state.friendsLoaded = false;
   renderAll();
   renderInvites();
+  renderFriendPop();
+}
+
+/** Listens to these people's presence (you and your friends), restarting only when the list changes. */
+function watchPresenceOf(api: Awaited<ReturnType<typeof accountBackend>>, uids: string[]) {
+  const key = [...uids].sort().join(",");
+  if (key === presenceFor) return;
+  presenceFor = key;
+  stopPresence?.();
+  stopPresence = api.watchPresence(uids, (all) => {
+    state.presence = all;
+    renderAll();
+  });
 }
 
 /** Deletes your own sent invites older than an hour, so the database doesn't fill up. */
@@ -128,6 +165,7 @@ function renderAll() {
   renderSidebar();
   renderFriendRows();
   renderInviteList();
+  renderRequests();
 }
 
 /** The menu: who's online right now. */
@@ -162,6 +200,14 @@ function renderFriendRows() {
       li.querySelector(".friend__body")?.append(slot);
     }
     slot.replaceChildren();
+    const f = state.friends.friends.find((x) => x.members.includes(li.dataset.uid!) && li.dataset.uid !== currentUser()?.uid);
+    if (f && !li.querySelector("[data-friend-remove]")) {
+      const rm = el("button", "btn btn--sm btn--ghost friend__remove", "Remove");
+      rm.type = "button";
+      rm.dataset.friendRemove = f.id;
+      rm.setAttribute("aria-label", `Remove ${f.names[li.dataset.uid!] ?? "this friend"} from your friends`);
+      li.append(rm);
+    }
     if (!p) continue;
     slot.append(el("span", "small", li.classList.contains("friend--me") ? `You: ${describe(p).replace(/^Online( in the app)? · /, "")}` : describe(p)));
     if (p.room && isOnline(p) && p.uid !== currentUser()?.uid && currentRoom()?.code !== p.room.code && currentBattle()?.code !== p.room.code) {
@@ -216,6 +262,142 @@ async function invite(p: Presence, btn: HTMLButtonElement) {
     console.warn("invite not sent", e);
     btn.disabled = false;
     btn.textContent = "Try again";
+  }
+}
+
+// ---- friends by invitation: add by email, requests, the pop-up ----
+
+/** The Account page's "Friend requests" (sent to you) and "Sent requests" lists. */
+function renderRequests() {
+  const inBox = document.querySelector<HTMLElement>("[data-friend-requests]");
+  const outBox = document.querySelector<HTMLElement>("[data-friend-sent]");
+  if (inBox) {
+    const list = state.friends.incoming;
+    inBox.hidden = !list.length;
+    inBox.querySelector("ul")!.replaceChildren(...list.map((r) => {
+      const li = el("li", "friend-req");
+      const who = el("span", "friend-req__who");
+      who.append(el("b", "", r.fromName), el("small", "muted", r.fromEmail));
+      const yes = el("button", "btn btn--sm btn--primary", "Accept");
+      yes.type = "button";
+      yes.dataset.friendAccept = r.id;
+      yes.setAttribute("aria-label", `Accept ${r.fromName}'s friend request`);
+      const no = el("button", "btn btn--sm", "Decline");
+      no.type = "button";
+      no.dataset.friendDecline = r.id;
+      no.setAttribute("aria-label", `Decline ${r.fromName}'s friend request`);
+      const btns = el("span", "btn-row");
+      btns.append(yes, no);
+      li.append(who, btns);
+      return li;
+    }));
+  }
+  if (outBox) {
+    const list = state.friends.outgoing;
+    outBox.hidden = !list.length;
+    outBox.querySelector("ul")!.replaceChildren(...list.map((r) => {
+      const li = el("li", "friend-req");
+      const who = el("span", "friend-req__who");
+      who.append(el("b", "", r.toEmail), el("small", "muted", r.status === "declined" ? "Not accepted" : "Waiting for them to accept"));
+      const cancel = el("button", "btn btn--sm btn--ghost", r.status === "declined" ? "Clear" : "Cancel");
+      cancel.type = "button";
+      cancel.dataset.friendCancel = r.id;
+      cancel.setAttribute("aria-label", `${r.status === "declined" ? "Clear" : "Cancel"} the request to ${r.toEmail}`);
+      li.append(who, cancel);
+      return li;
+    }));
+  }
+}
+
+/** The newest friend request you haven't answered or put off: a pop-up on any page. */
+function renderFriendPop() {
+  const box = document.querySelector<HTMLElement>("[data-friend-pop]");
+  if (!box) return;
+  const open = state.friends.incoming.filter((r) => !seen("friendLater").has(r.id)).sort((a, b) => b.created - a.created)[0];
+  if (!open || document.querySelector("[data-friend-requests]:not([hidden])")) {
+    box.hidden = true; // on the Account page the requests list is right there
+    return;
+  }
+  box.dataset.id = open.id;
+  box.querySelector("[data-friend-pop-text]")!.textContent = `${open.fromName} (${open.fromEmail}) wants to be your friend.`;
+  box.hidden = false;
+}
+
+async function addFriend(form: HTMLFormElement) {
+  const me = currentUser();
+  const input = form.elements.namedItem("email") as HTMLInputElement;
+  const msg = form.querySelector<HTMLElement>("[data-friend-add-msg]");
+  const btn = form.querySelector<HTMLButtonElement>("button[type=submit]");
+  const say = (text: string, kind: "ok" | "error" = "ok") => {
+    if (!msg) return;
+    msg.textContent = text;
+    msg.dataset.kind = kind;
+    msg.hidden = !text;
+  };
+  if (!me) return;
+  const check = checkAdd(input.value, me.email, state.friends);
+  if (check.action === "none") return say(check.reason, "error");
+  if (btn) btn.disabled = true;
+  try {
+    if (check.action === "accept") {
+      await accept(check.request!);
+      say(`You and ${check.request!.fromName} are now friends.`);
+    } else {
+      await (await accountBackend()).sendFriendRequest(newRequest(me, input.value));
+      say(`Request sent. If ${normEmail(input.value)} has an account here, they'll see it the next time they open the site or app.`);
+    }
+    input.value = "";
+  } catch (e) {
+    console.warn("friend request not sent", e);
+    say("Couldn't send the request. Check the connection and try again.", "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/** friends you accepted on this device: you already see "You and … are now friends", so no second note */
+const acceptedHere = new Set<string>();
+
+async function accept(r: FriendRequest) {
+  const me = currentUser();
+  if (!me) return;
+  acceptedHere.add(r.from);
+  const api = await accountBackend();
+  await api.acceptFriendRequest(r, friendshipFrom(r, me));
+  // if you had also asked them, that request isn't needed any more
+  const mine = state.friends.outgoing.find((x) => x.toEmail === normEmail(r.fromEmail));
+  if (mine) await api.deleteFriendRequest(mine.id).catch(() => {});
+}
+
+/** The buttons on requests, friend rows and the pop-up (one listener for the whole visit). */
+async function onFriendClick(b: HTMLElement) {
+  const api = await accountBackend();
+  const find = (id?: string) => state.friends.incoming.find((r) => r.id === id);
+  try {
+    if (b.dataset.friendAccept) {
+      const r = find(b.dataset.friendAccept);
+      if (r) await accept(r);
+    } else if (b.dataset.friendDecline) {
+      await api.declineFriendRequest(b.dataset.friendDecline);
+    } else if (b.dataset.friendCancel) {
+      await api.deleteFriendRequest(b.dataset.friendCancel);
+    } else if (b.dataset.friendRemove) {
+      const f: Friendship | undefined = state.friends.friends.find((x) => x.id === b.dataset.friendRemove);
+      const name = f ? f.names[otherMember(f, currentUser()?.uid ?? "")] ?? "this friend" : "this friend";
+      if (f && confirm(`Remove ${name} from your friends? You won't see each other any more.`)) await api.removeFriend(f.id);
+    } else if (b.dataset.friendPopAnswer) {
+      const box = document.querySelector<HTMLElement>("[data-friend-pop]");
+      const r = find(box?.dataset.id);
+      if (box) box.hidden = true;
+      if (!r) return;
+      if (b.dataset.friendPopAnswer === "accept") {
+        await accept(r);
+        note(`You and ${r.fromName} are now friends.`);
+      } else remember("friendLater", r.id); // still on the Account page to answer later
+    }
+  } catch (e) {
+    console.warn("friend action failed", e);
+    note("That didn't work. Check the connection and try again.");
   }
 }
 
@@ -295,7 +477,17 @@ function wire() {
   document.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("[data-invite-answer]");
     if (b) void answer(b.dataset.inviteAnswer as "accepted" | "declined");
+    const f = (e.target as Element).closest<HTMLElement>("[data-friend-accept],[data-friend-decline],[data-friend-cancel],[data-friend-remove],[data-friend-pop-answer]");
+    if (f) void onFriendClick(f);
   });
+  document.addEventListener("submit", (e) => {
+    const form = (e.target as Element).closest<HTMLFormElement>("[data-friend-add]");
+    if (!form) return;
+    // capture phase: before Astro's router, which would otherwise treat the form as a page navigation
+    e.preventDefault();
+    e.stopPropagation();
+    void addFriend(form);
+  }, true);
   document.addEventListener("mls:signed-in", () => void start());
   document.addEventListener("mls:signed-out", stop);
   document.addEventListener("mls:together-room", () => {
@@ -319,5 +511,6 @@ export function setupFriends() {
   if (currentUser()) void start();
   renderAll();
   renderInvites();
+  renderFriendPop();
   void publish();
 }

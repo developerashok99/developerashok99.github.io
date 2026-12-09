@@ -2,15 +2,19 @@
  * The Firebase side of accounts (loaded on demand by account.ts, so people who never sign in don't download it).
  * Firestore with live listeners: who's online and watch-together invites arrive as they happen.
  *   progress/{uid}  everything that syncs, one JSON string per key, plus when each key changed (only the owner can read it)
- *   profiles/{uid}  the counts on the Friends page (any signed-in friend can read them)
+ *   profiles/{uid}  the counts on the Friends page (you and your friends can read them)
+ *   presence/{uid}  who's online (you and your friends), invites (the two people in it)
+ *   friendRequests, friendships  friends by invitation (src/lib/friends.ts)
+ * The database rules that enforce "only you and your friends" are in firestore.rules (pasted into the Firebase console).
  */
 import { initializeApp } from "firebase/app";
 import {
   EmailAuthProvider, browserLocalPersistence, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged,
   reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, updateProfile, type User,
 } from "firebase/auth";
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, getFirestore, onSnapshot, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, getFirestore, onSnapshot, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 import { firebaseConfig } from "../lib/firebase-config";
+import { normEmail, type FriendRequest, type Friendship } from "../lib/friends";
 import { nameFromEmail, type ProfileSummary, type Snapshot } from "../lib/sync";
 import type { AccountUser, Backend, Invite, McqDoc, Presence } from "./account";
 
@@ -93,8 +97,54 @@ export const firebaseBackend: Backend = {
   async setPresence(p) {
     await setDoc(doc(db, "presence", p.uid), p);
   },
-  watchPresence(cb) {
-    return onSnapshot(collection(db, "presence"), (snap) => cb(snap.docs.map((d) => ({ ...(d.data() as Presence), uid: d.id }))), (e) => console.warn("presence unavailable", e));
+  watchPresence(uids, cb) {
+    // one listener per person: the rules let you read only your own and your friends' presence, so no collection query
+    const got = new Map<string, Presence>();
+    const subs = [...new Set(uids)].map((uid) => onSnapshot(doc(db, "presence", uid), (snap) => {
+      if (snap.exists()) got.set(uid, { ...(snap.data() as Presence), uid });
+      else got.delete(uid);
+      cb([...got.values()]);
+    }, (e) => console.warn("presence unavailable", uid, e)));
+    return () => subs.forEach((u) => u());
+  },
+  watchFriends(uid, email, cb) {
+    const got: { friends: Friendship[]; incoming: FriendRequest[]; outgoing: FriendRequest[] } = { friends: [], incoming: [], outgoing: [] };
+    const emit = () => cb({ friends: got.friends, incoming: got.incoming.filter((r) => r.status === "pending"), outgoing: got.outgoing });
+    const watch = <K extends keyof typeof got>(key: K, q: ReturnType<typeof query>) => onSnapshot(q, (snap) => {
+      got[key] = snap.docs.map((d) => ({ ...(d.data() as object), id: d.id })) as (typeof got)[K];
+      emit();
+    }, (e) => console.warn(`friends (${key}) unavailable`, e));
+    const subs = [
+      watch("friends", query(collection(db, "friendships"), where("members", "array-contains", uid))),
+      watch("incoming", query(collection(db, "friendRequests"), where("toEmail", "==", normEmail(email)))),
+      watch("outgoing", query(collection(db, "friendRequests"), where("from", "==", uid))),
+    ];
+    return () => subs.forEach((u) => u());
+  },
+  async listFriends(uid) {
+    const all = await getDocs(query(collection(db, "friendships"), where("members", "array-contains", uid)));
+    return all.docs.map((d) => ({ ...(d.data() as Friendship), id: d.id }));
+  },
+  async sendFriendRequest(r) {
+    const { id, ...data } = r;
+    await setDoc(doc(db, "friendRequests", id), data);
+  },
+  async acceptFriendRequest(r, f) {
+    // together, so the rules can check the request is still waiting while the friendship is made
+    const { id, ...data } = f;
+    const b = writeBatch(db);
+    b.set(doc(db, "friendships", id), data);
+    b.delete(doc(db, "friendRequests", r.id));
+    await b.commit();
+  },
+  async declineFriendRequest(id) {
+    await updateDoc(doc(db, "friendRequests", id), { status: "declined" });
+  },
+  async deleteFriendRequest(id) {
+    await deleteDoc(doc(db, "friendRequests", id));
+  },
+  async removeFriend(id) {
+    await deleteDoc(doc(db, "friendships", id));
   },
   async sendInvite(i) {
     return (await addDoc(collection(db, "invites"), i)).id;
@@ -115,8 +165,9 @@ export const firebaseBackend: Backend = {
   async deleteInvite(id) {
     await deleteDoc(doc(db, "invites", id));
   },
-  async listProfiles() {
-    const all = await getDocs(collection(db, "profiles"));
-    return all.docs.map((d) => ({ ...(d.data() as ProfileSummary), uid: d.id }));
+  async listProfiles(uids) {
+    // one read per person (you and your friends): the rules don't let anyone list every profile
+    const snaps = await Promise.all([...new Set(uids)].map((uid) => getDoc(doc(db, "profiles", uid)).catch(() => null)));
+    return snaps.filter((d) => d?.exists()).map((d) => ({ ...(d!.data() as ProfileSummary), uid: d!.id }));
   },
 };

@@ -1,5 +1,5 @@
 /**
- * The weekly league: friends ranked by study points this week (Monday to Sunday), with their streaks.
+ * The weekly league: you and your friends ranked by study points this week (Monday to Sunday), with their streaks.
  * Each person's numbers come from their profile (written when they sync); your own row uses this device's
  * numbers so it is never behind. Shown on the Account page ([data-league]) and as one line on Home ([data-league-line]).
  */
@@ -22,7 +22,10 @@ async function rows(): Promise<Row[]> {
   const me = currentUser();
   if (!me) return [];
   const thisWeek = weekOf(dayKey());
-  const list = await (await accountBackend()).listProfiles();
+  // only you and your friends (the database rules let you read no one else's profile)
+  const api = await accountBackend();
+  const friends = (await api.listFriends(me.uid)).map((f) => (f.members[0] === me.uid ? f.members[1] : f.members[0]));
+  const list = await api.listProfiles([me.uid, ...friends]);
   const out = list.map((p) => {
     const current = p.week === thisWeek;
     return { uid: p.uid, name: p.name, week: current ? p.weekPoints ?? 0 : 0, streak: p.streak ?? 0, today: current ? p.todayPoints ?? 0 : 0, me: p.uid === me.uid };
@@ -105,6 +108,7 @@ export function setupLeague() {
   };
   void render();
   document.addEventListener("mls:signed-in", () => void render(), { signal });
+  document.addEventListener("mls:friends-changed", () => void render(), { signal });
   // your own points change as you study
   let t: ReturnType<typeof setTimeout> | undefined;
   window.addEventListener("mls:activity", () => {

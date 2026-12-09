@@ -4,6 +4,7 @@
  * Firebase is only downloaded on the sign-in page and once someone is signed in.
  * The sync rules (who wins when both sides changed) are in src/lib/sync.ts.
  */
+import type { FriendRequest, Friendship, FriendsState } from "../lib/friends";
 import { SYNC_KEYS, authMessage, initials, reconcile, summarize, type ProfileSummary, type Snapshot } from "../lib/sync";
 import { ACCOUNT_KEY, AUTH_AT_KEY, SIGN_IN_DAYS, SYNC_AT_KEY, dailyGoal, timeAgo } from "./store";
 import { pageSignal } from "./page";
@@ -25,16 +26,27 @@ export interface Backend {
   getProgress(uid: string): Promise<Snapshot | null>;
   putProgress(uid: string, snap: Snapshot): Promise<void>;
   putProfile(uid: string, p: ProfileSummary): Promise<void>;
-  listProfiles(): Promise<(ProfileSummary & { uid: string })[]>;
+  /** these people's progress (you and your friends: the rules let you read no one else's) */
+  listProfiles(uids: string[]): Promise<(ProfileSummary & { uid: string })[]>;
   /** the key that opens the site's encrypted content (Firestore config/site; members only) */
   getSiteKey(): Promise<string | null>;
   /** the shared question bank (Firestore mcqs): everyone reads, you change only your own */
   listMcqs(): Promise<(McqDoc & { id: string })[]>;
   saveMcq(id: string | null, d: McqDoc): Promise<string>;
   deleteMcq(id: string): Promise<void>;
-  /** who's online (Firestore presence): your own record, and live updates of everyone's */
+  /** who's online (Firestore presence): your own record, and live updates of these people's (you and your friends) */
   setPresence(p: Presence): Promise<void>;
-  watchPresence(cb: (all: Presence[]) => void): () => void;
+  watchPresence(uids: string[], cb: (all: Presence[]) => void): () => void;
+  /** friends by invitation (src/lib/friends.ts): your friendships and requests, live */
+  watchFriends(uid: string, email: string, cb: (s: FriendsState) => void): () => void;
+  listFriends(uid: string): Promise<Friendship[]>;
+  sendFriendRequest(r: FriendRequest): Promise<void>;
+  /** creates the friendship and removes the request, in one go */
+  acceptFriendRequest(r: FriendRequest, f: Friendship): Promise<void>;
+  declineFriendRequest(id: string): Promise<void>;
+  /** cancels a request you sent, or clears one you were sent */
+  deleteFriendRequest(id: string): Promise<void>;
+  removeFriend(id: string): Promise<void>;
   /** watch-together invites (Firestore invites): send, see yours (sent and received) live, answer */
   sendInvite(i: Omit<Invite, "id">): Promise<string>;
   watchInvites(uid: string, cb: (all: Invite[]) => void): () => void;
@@ -349,7 +361,8 @@ async function renderFriends(box: HTMLElement) {
   const root = base();
   try {
     const api = await backend();
-    const list = (await api.listProfiles()).sort((a, b) => b.completed - a.completed || b.cardsLearned - a.cardsLearned);
+    const ids = (await api.listFriends(state.user.uid)).map((f) => (f.members[0] === state.user!.uid ? f.members[1] : f.members[0]));
+    const list = (await api.listProfiles([state.user.uid, ...ids])).sort((a, b) => b.completed - a.completed || b.cardsLearned - a.cardsLearned);
     box.replaceChildren(...list.map((p) => {
       const li = document.createElement("li");
       li.className = "friend" + (p.uid === state.user?.uid ? " friend--me" : "");
@@ -405,7 +418,12 @@ async function renderFriends(box: HTMLElement) {
       li.append(avatar, body);
       return li;
     }));
-    if (!list.length) box.innerHTML = `<li class="empty">Nobody has synced yet.</li>`;
+    if (!ids.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "No friends yet. Add a friend by their email above.";
+      box.append(li);
+    }
     document.dispatchEvent(new CustomEvent("mls:friends-rendered"));
   } catch (e) {
     console.warn("friends unavailable", e);
@@ -559,6 +577,8 @@ function setupAccountPage() {
     if (friends && !friends.childElementCount) void renderFriends(friends);
   };
   fill();
+  // a friend accepted (or was removed): friends.ts says so, and the list follows
+  document.addEventListener("mls:friends-changed", () => friends && state.user && void renderFriends(friends), { signal });
   const timer = setInterval(() => {
     render(); // keeps "Synced 2 min ago" current
     fill();

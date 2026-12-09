@@ -14,7 +14,7 @@ const total = getLessons().length;
 ---
 <Base title="Sign in" nav="account" description="Members sign in to study; progress is saved to your account and you can see your friends' progress">
   <div class="page account" data-account-page>
-    <PageHead eyebrow="Study together" title="Account" sub="Your progress is saved to your account, so it is the same on every device. See how your friends are doing below." />
+    <PageHead eyebrow="Study together" title="Account" sub="Your progress is saved to your account, so it is the same on every device. Add friends to see how they are doing and watch together." />
     <div class="account__brand">
       <span class="brand__mark" aria-hidden="true">M</span>
       <h2 class="account__title">Mule Learning Hub</h2>
@@ -77,7 +77,20 @@ const total = getLessons().length;
       </section>
       <section class="card account__card" aria-labelledby="ac-friends">
         <h2 id="ac-friends"><Icon name="users" /> Friends</h2>
-        <p class="small muted" style="margin-top:0">Everyone's progress, updated each time they sync.</p>
+        <p class="small muted" style="margin-top:0">Only friends you add can see your progress and when you're online, and invite you to watch together.</p>
+        <form class="account__form friend-add" data-friend-add>
+          <label class="account__field">Add a friend by email<input class="input" type="email" name="email" autocomplete="off" inputmode="email" placeholder="friend@example.com" required /></label>
+          <div class="btn-row"><button class="btn btn--sm btn--primary" type="submit"><Icon name="user" /> Send friend request</button></div>
+          <p class="account__msg" data-friend-add-msg role="status" hidden></p>
+        </form>
+        <div class="friend-reqs" data-friend-requests hidden>
+          <h3>Friend requests for you</h3>
+          <ul></ul>
+        </div>
+        <div class="friend-reqs" data-friend-sent hidden>
+          <h3>Requests you sent</h3>
+          <ul></ul>
+        </div>
         <ul class="friends" data-friends data-total={total}></ul>
       </section>
     </div>

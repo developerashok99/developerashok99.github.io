@@ -204,6 +204,14 @@ const crumb = nav ? CRUMB[nav] : title;
         <button class="btn btn--sm" type="button" data-invite-answer="declined">Not now</button>
       </div>
     </section>
+    <section class="invite-pop friend-pop" data-friend-pop hidden aria-label="Friend request" aria-live="assertive">
+      <span class="invite-pop__icon" aria-hidden="true"><Icon name="users" /></span>
+      <p data-friend-pop-text></p>
+      <div class="btn-row">
+        <button class="btn btn--sm btn--primary" type="button" data-friend-pop-answer="accept">Accept</button>
+        <button class="btn btn--sm" type="button" data-friend-pop-answer="later">Not now</button>
+      </div>
+    </section>
 
     <script>
       import "../client/app";
