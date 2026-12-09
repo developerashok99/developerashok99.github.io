@@ -17,3 +17,10 @@ dist-app/
 reports/
 # the key that encrypts the site's content (scripts/protect.mjs); also a GitHub secret and in Firestore config/site
 .site-key
+# TV app: the generated video list, the built page and the Android build output
+tv/web/public/
+tv/android/app/src/main/assets/
+tv/android/.gradle/
+tv/android/build/
+tv/android/app/build/
+tv/android/local.properties

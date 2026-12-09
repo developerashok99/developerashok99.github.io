@@ -13,12 +13,13 @@ A personal MuleSoft (Mule 4) study platform: a website plus an Android app built
 ```bash
 npm run dev            # sync notes + astro dev
 npm run check          # astro check (0 errors expected; one known deprecation warning in native.ts)
-npm test               # vitest unit tests (209)
+npm test               # vitest unit tests (216)
 npm run build:test     # site build WITH the test-fixture podcast episode; e2e tests need this build
 npm run test:e2e       # Playwright, 5 projects: phone-360, phone-390, tablet-768, tablet-1024, desktop-1440 (~730 tests)
 npm run verify         # everything: check, unit, sync, build:test, links, e2e, build:site
 npm run build          # production build (no fixture). Running e2e after this fails the fixture tests; that's expected
 npm run app:apk        # build:app (dist-app/, base "/") + cap sync + gradlew assembleDebug
+npm run tv:apk         # the TV app (tv/): video list + page + gradlew assembleDebug in tv/android
 ```
 
 The e2e tests run against `astro preview` of `dist/`, so **rebuild before running e2e** after any source change, or the tests run against old code.
@@ -122,6 +123,16 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 
 - **Wide screens:** the button collapses the sidebar to icons (`data-nav="collapsed"`, remembered).
 - **Phones and the app (≤800px):** the same button opens the sidebar as a drawer (`html[data-drawer="open"]`, not remembered). It has an × inside (`[data-nav-close]`) because the drawer covers the button. It closes on a link, a tap on the backdrop (`[data-nav-backdrop]`) or Escape. Added in commit `6d2116a`, app 1.7.
+
+## TV app (Mule Learning TV, sideloaded only)
+
+- A separate, tiny Android TV app: the 60 course videos and a remote-friendly player (Previous, back 5 s, Play/Pause, forward 5 s, Next, Speed menu with the site's `SPEEDS`). No sign-in, notes or sync; it remembers positions, watched videos, the last video ("Continue") and the speed in its own localStorage.
+- The user installs the APK on their TV by hand. **Never publish it** (no GitHub release, no hosting). The built copy goes to `~/Downloads/mule-learning-tv-X.Y.apk`.
+- `npm run tv:apk`: `scripts/tv-videos.mjs` writes `tv/web/public/videos.json` (same list as the Videos tab, via Vite `ssrLoadModule` of `content.ts`), Vite builds `tv/web` (target chrome69, because TVs keep old WebViews) into `tv/android/app/src/main/assets/public/`, then Gradle builds `tv/android` (plain Android project, no Capacitor; appId `io.github.developerashok99.mulelearning.tv`, version in `tv/android/app/build.gradle`, now 1 / "1.0").
+- `MainActivity` serves the page from `https://appassets.androidplatform.net/public/` (WebViewAssetLoader; YouTube won't play in a page with no origin), asks `window.tvBack()` on Back (false on the list → the app closes), and keeps the screen on while playing (`TvApp.keepAwake`). The manifest has `LEANBACK_LAUNCHER` and `@drawable/banner` so it shows on the TV home screen.
+- Remote: arrows move the focus, OK presses; the first key while the controls are hidden only shows them; media keys (play/pause, rewind/fast-forward = ∓5 s, next/previous) always work. Buffering counts as playing. YouTube's title and logo are cropped off as on the website (`iframe#yt` 64px margins).
+- Pure logic and unit tests: `src/lib/tv.ts`, `tests/unit/tv.test.ts`.
+- **TV emulator:** AVD `tv` (Android TV 13, `system-images;android-33;android-tv;x86`, WebView 101). Start it like `mule` with `-avd tv`. Send remote keys with `adb shell input keyevent KEYCODE_DPAD_DOWN` (…`_CENTER`, `KEYCODE_BACK`, `KEYCODE_MEDIA_NEXT`). `adb exec-out screencap -p` works there. Playwright's `isVisible` / `waitForSelector` fail on WebView 101 (`checkVisibility`), so use `waitForFunction` and `evaluate`. The emulator decodes video in software, so playback stutters there; that's the emulator, not the app.
 
 ## Tests
 

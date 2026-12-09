@@ -1,0 +1,3 @@
+// Mule Learning TV: a small, separate app (not the Capacitor phone app in ../../android)
+rootProject.name = "mule-learning-tv"
+include ':app'

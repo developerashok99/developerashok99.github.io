@@ -1,0 +1,64 @@
+/* TV: read from the sofa. Sizes follow the screen width; the focused item is the one thing that must always stand out. */
+:root { --bg: #0f1723; --surface: #172231; --text: #edf3fb; --muted: #9cacc0; --accent: #4c9be8; --done: #3cc4a8; font-size: clamp(14px, 1.75vw, 44px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, Roboto, "Noto Sans", sans-serif; overflow: hidden; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+button { font: inherit; color: inherit; }
+
+/* ---- list ---- */
+.screen { position: fixed; inset: 0; }
+#list-screen { display: flex; flex-direction: column; padding: 2rem 5% 0; }
+.top { display: flex; align-items: baseline; gap: 1rem; }
+.top h1 { margin: 0 0 1rem; font-size: 2rem; }
+.list { flex: 1; overflow: hidden; padding: 0.4rem 0.4rem 40vh; }
+.list h2 { margin: 1.4rem 0 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.item, .continue {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1.5rem; align-items: center; width: 100%;
+  margin: 0 0 0.35rem; padding: 0.7rem 1rem; border: 3px solid transparent; border-radius: 0.8rem;
+  background: var(--surface); text-align: left; outline: none; cursor: pointer;
+}
+.item strong { font-size: 1.05rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item small, .continue small { color: var(--muted); font-size: 0.85rem; }
+.item .bar-mini { grid-column: 1 / -1; height: 0.25rem; border-radius: 1rem; background: #ffffff1f; overflow: hidden; }
+.item .bar-mini span { display: block; height: 100%; background: var(--accent); }
+.item[data-done] .bar-mini span { background: var(--done); }
+.item[data-done] small::before { content: "✓ watched · "; color: var(--done); }
+.continue { margin-bottom: 0.6rem; background: #1d3756; }
+.continue strong { font-size: 1.15rem; }
+:is(.item, .continue):focus { border-color: var(--accent); background: #24456b; transform: scale(1.01); }
+
+/* ---- player ---- */
+#player-screen { background: #000; }
+.frame { position: absolute; inset: 0; }
+/* #yt is YouTube's iframe once the player is made (it keeps the id) */
+.frame #yt { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; }
+/* the remote never talks to YouTube: our page keeps the focus */
+.shield { position: absolute; inset: 0; }
+.frame iframe { pointer-events: none; }
+/* YouTube's own title strip and logo sit in a margin of the frame that is cut off (as on the website); the video still fills the screen */
+.frame { overflow: hidden; }
+.frame iframe#yt { top: -64px; height: calc(100% + 128px); }
+.bar {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 4rem 4% 1.6rem;
+  background: linear-gradient(transparent, #000000d9 45%); transition: opacity 250ms ease;
+}
+.bar[data-hidden] { opacity: 0; pointer-events: none; }
+.bar__title { font-size: 1.15rem; font-weight: 650; margin-bottom: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar__progress { height: 0.35rem; border-radius: 1rem; background: #ffffff40; overflow: hidden; }
+.bar__progress span { display: block; height: 100%; width: 0; background: var(--accent); }
+.bar__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.8rem; }
+.bar__time { font-variant-numeric: tabular-nums; color: #dfe7f1; white-space: nowrap; }
+.bar__buttons { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
+.bar__buttons button, .speed-menu button {
+  padding: 0.55rem 1rem; border: 3px solid transparent; border-radius: 0.7rem; background: #ffffff1f; outline: none; white-space: nowrap; cursor: pointer;
+}
+.bar__buttons button:focus, .speed-menu button:focus { border-color: #fff; background: var(--accent); color: #fff; }
+.speed-menu { position: absolute; right: 4%; bottom: 5.5rem; display: grid; gap: 0.3rem; padding: 0.6rem; border-radius: 0.9rem; background: #10161ff2; }
+.speed-menu button[aria-checked="true"]::after { content: "  ✓"; }
+.osd {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 0.8rem 1.6rem; border-radius: 1rem;
+  background: #000000b3; font-size: 1.6rem; font-weight: 700; pointer-events: none;
+}
+.message { position: absolute; inset: 0; display: grid; place-content: center; gap: 0.6rem; padding: 2rem; text-align: center; background: #000; }
+.message strong { font-size: 1.5rem; }

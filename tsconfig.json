@@ -12,7 +12,8 @@
     "playwright-report",
     "test-results",
     "dist-app",
-    "android"
+    "android",
+    "tv/android"
   ],
   "compilerOptions": {
     "resolveJsonModule": true

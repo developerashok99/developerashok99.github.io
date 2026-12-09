@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mule Learning TV</title>
+  <link rel="stylesheet" href="./tv.css" />
+</head>
+<body>
+  <!-- the list of videos: Up / Down to move, OK to play -->
+  <main id="list-screen" class="screen">
+    <header class="top">
+      <h1>Mule 4 videos</h1>
+      <span class="muted" id="count"></span>
+    </header>
+    <div id="continue"></div>
+    <div id="list" class="list"></div>
+  </main>
+
+  <!-- the player: the video fills the screen; the bar shows on any key -->
+  <section id="player-screen" class="screen" hidden aria-label="Video player">
+    <div class="frame"><div id="yt"></div></div>
+    <div class="shield"></div>
+    <div id="osd" class="osd" hidden></div>
+    <div id="bar" class="bar">
+      <div class="bar__title" id="now-title"></div>
+      <div class="bar__progress"><span id="progress"></span></div>
+      <div class="bar__row">
+        <span class="bar__time" id="time">0:00 / 0:00</span>
+        <div class="bar__buttons" id="buttons">
+          <button type="button" data-act="prev">⏮ Previous</button>
+          <button type="button" data-act="back5">⟲ 5 s</button>
+          <button type="button" data-act="playPause" id="play-btn">❚❚ Pause</button>
+          <button type="button" data-act="forward5">5 s ⟳</button>
+          <button type="button" data-act="next">Next ⏭</button>
+          <button type="button" data-act="speed" id="speed-btn">Speed 1×</button>
+        </div>
+      </div>
+      <div id="speed-menu" class="speed-menu" hidden></div>
+    </div>
+  </section>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

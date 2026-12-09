@@ -17,7 +17,8 @@
     "build:app": "APP_BUILD=1 astro build && pagefind --site dist-app && node scripts/protect.mjs dist-app",
     "app:sync": "npm run build:app && npx cap sync android",
     "app:apk": "npm run app:sync && cd android && ./gradlew assembleDebug",
-    "coverage": "vitest run tests/unit/coverage-report.test.ts && echo \"wrote reports/coverage.md\""
+    "coverage": "vitest run tests/unit/coverage-report.test.ts && echo \"wrote reports/coverage.md\"",
+    "tv:apk": "node scripts/tv-videos.mjs && vite build --config tv/vite.config.mjs && cd tv/android && ./gradlew assembleDebug"
   },
   "repository": {
     "type": "git",

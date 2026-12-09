@@ -1,0 +1,22 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "io.github.developerashok99.mulelearning.tv"
+    compileSdk = 36
+    defaultConfig {
+        applicationId "io.github.developerashok99.mulelearning.tv"
+        minSdkVersion 24
+        targetSdkVersion 36
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.activity:activity:1.11.0"
+    implementation "androidx.webkit:webkit:1.14.0"
+}
