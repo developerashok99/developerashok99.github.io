@@ -205,7 +205,7 @@ test.describe("offline", () => {
     await page.getByRole("button", { name: /Play video:/ }).click();
     const frame = page.locator(".video-frame");
     await expect(frame.getByText("This video needs an internet connection")).toBeVisible();
-    await expect(frame.getByRole("link", { name: /Open on YouTube/ })).toBeVisible();
+    await expect(frame.getByRole("link")).toHaveCount(0);
     await context.setOffline(false);
     await frame.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByRole("button", { name: /Play video:/ })).toBeVisible();

@@ -231,7 +231,7 @@ test.describe("videos page: notes, playlist, small player", () => {
   });
 
   test("the playlist can be hidden for a wider player, and stays hidden", async ({ page, isMobile }) => {
-    test.skip(!!isMobile || (page.viewportSize()?.width ?? 0) <= 800, "phones show the playlist under the video");
+    test.skip(!!isMobile || (page.viewportSize()?.width ?? 0) <= 800, "phones open the playlist as a sheet instead");
     await page.goto(`videos/${ids[2]}/`);
     const frame = page.locator(".video-stage");
     const before = (await frame.boundingBox())!.width;
@@ -242,6 +242,27 @@ test.describe("videos page: notes, playlist, small player", () => {
     expect((await frame.boundingBox())!.width).toBeGreaterThanOrEqual(before);
     await page.getByRole("button", { name: "Show playlist" }).click();
     await expect(page.getByRole("complementary", { name: "Course playlist" })).toBeVisible();
+  });
+
+  test("on phones the Playlist button opens the list as a sheet, and picking a video closes it", async ({ page, isMobile }) => {
+    test.skip(!isMobile && (page.viewportSize()?.width ?? 0) > 800, "wide screens show the playlist beside the video");
+    await page.goto(`videos/${ids[2]}/`);
+    const list = page.getByRole("complementary", { name: "Course playlist" });
+    await expect(list).toBeHidden();
+    await expect(page.getByRole("button", { name: "Hide playlist" })).toBeHidden();
+    await page.getByRole("button", { name: "Playlist", exact: true }).click();
+    await expect(list).toBeVisible();
+    await expect(list.locator('a[aria-current="page"]')).toBeInViewport();
+    await page.getByRole("button", { name: "Close the playlist" }).click();
+    await expect(list).toBeHidden();
+    await page.getByRole("button", { name: "Playlist", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+    await page.getByRole("button", { name: "Playlist", exact: true }).click();
+    await list.locator(`a[href$="/videos/${ids[3]}/"]`).click();
+    await expect(page).toHaveURL(new RegExp(`videos/${ids[3]}/$`));
+    await expect(page.getByRole("complementary", { name: "Course playlist" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Playlist", exact: true })).toHaveAttribute("aria-expanded", "false");
   });
 
   test("scrolling into the notes while playing keeps the video in a small corner player", async ({ page, isMobile }) => {
@@ -325,7 +346,8 @@ test.describe("podcast episode page", () => {
     await expect.poll(() => yt(page).state()).toBe(1);
     await expect(page.getByRole("region", { name: /Video player:/ })).toBeVisible();
     expect(await yt(page).vars()).toMatchObject({ controls: 0 });
-    await expect(page.getByRole("navigation", { name: "All podcast episodes" }).locator('a[aria-current="page"]')).toHaveCount(1);
+    // on phones the list waits behind the Playlist button, so count it without asking whether it shows
+    await expect(page.locator('#course-playlist a[aria-current="page"]')).toHaveCount(1);
     const notes = page.getByRole("region", { name: "Lesson notes" });
     if (await notes.count()) await expect(notes.getByRole("tabpanel")).not.toContainText("Loading the notes");
     const axe = await new AxeBuilder({ page }).include(".video-main").exclude("[data-notes-body]").analyze();
@@ -339,7 +361,13 @@ test.describe("podcast episode page", () => {
     await page.locator("body").click({ position: { x: 5, y: 5 } });
     await page.keyboard.press("k");
     await expect.poll(() => yt(page).state()).toBe(2);
-    if (isMobile || page.viewportSize()!.width <= 800) return;
+    if (isMobile || page.viewportSize()!.width <= 800) {
+      await page.getByRole("button", { name: "Playlist", exact: true }).click();
+      await expect(page.getByRole("complementary", { name: "All episodes" })).toBeVisible();
+      await page.getByRole("button", { name: "Close the playlist" }).click();
+      await expect(page.getByRole("complementary", { name: "All episodes" })).toBeHidden();
+      return;
+    }
     await page.getByRole("button", { name: "Hide playlist" }).click();
     await expect(page.getByRole("complementary", { name: "All episodes" })).toBeHidden();
     await page.getByRole("button", { name: "Show playlist" }).click();

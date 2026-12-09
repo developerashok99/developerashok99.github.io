@@ -3,8 +3,7 @@ import Base from "../../layouts/Base.astro";
 import EpisodeCard from "../../components/EpisodeCard.astro";
 import Icon from "../../components/Icon.astro";
 import PageHead from "../../components/PageHead.astro";
-import { getAnimatedPlaylist, getCourses, getPodcastPlaylist, getPodcasts } from "../../lib/content";
-import { playlistUrl } from "../../lib/youtube";
+import { getCourses, getPodcasts } from "../../lib/content";
 import { formatLength } from "../../lib/duration";
 import { podcastPath, withBase } from "../../lib/routes";
 
@@ -16,16 +15,12 @@ const tests = episodes.filter((e) => e.test);
 const playable = real.filter((e) => e.audioUrl || e.videoUrl || e.animatedYoutubeId);
 // featured: the first real episode that can be played (course order)
 const featured = playable[0] ?? null;
-const playlist = getPodcastPlaylist();
-const animatedPlaylist = getAnimatedPlaylist();
 ---
 <Base title="Podcasts" nav="podcasts">
   <div class="page" data-filter-scope>
     <PageHead eyebrow="Learn on the go" title="Podcasts & audio" sub="Revisit ideas through short recaps of the lectures, as animated videos, video podcast episodes and audio. They are for revision, not a replacement for the full lecture or the notes.">
       <Fragment slot="actions">
         <a class="btn btn--primary app-only" href={withBase(base, "downloads/")}><Icon name="download" /> Downloads</a>
-        {animatedPlaylist && <a class="btn" href={playlistUrl(animatedPlaylist)} target="_blank" rel="noopener noreferrer"><Icon name="sparkle" /> Animated playlist on YouTube</a>}
-        {playlist && <a class="btn" href={playlistUrl(playlist)} target="_blank" rel="noopener noreferrer"><Icon name="external" /> Playlist on YouTube</a>}
       </Fragment>
     </PageHead>
 

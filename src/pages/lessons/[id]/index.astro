@@ -7,7 +7,6 @@ import { getLessons, readNote, readSlides, type Lesson } from "../../../lib/cont
 import { renderMarkdown } from "../../../lib/markdown";
 import { NOTE_LEVELS, lessonHasView, lessonPath, withBase } from "../../../lib/routes";
 import { knownIds } from "../../../lib/content";
-import { NOTES_GITHUB } from "../../../lib/links";
 import { cardsFor } from "../../../lib/cards";
 
 export function getStaticPaths() {
@@ -107,10 +106,6 @@ const checks = await Promise.all(allChecks.slice(0, 3).map(async (c) => ({
             <span class="off"><Icon name="slides" /><span>Slides<small>Not available for this lesson</small></span></span>
           )}
         </li>
-        {lesson.transcripts.map((t) => (
-          <li><a href={t.url} target="_blank" rel="noopener noreferrer"><Icon name="external" /><span>{t.label}<small>Text of the class, on GitHub</small></span></a></li>
-        ))}
-        <li><a href={`${NOTES_GITHUB}/blob/main/${lesson.id}.md`} target="_blank" rel="noopener noreferrer"><Icon name="github" /><span>Source notes<small>green-c-mule-notes on GitHub</small></span></a></li>
       </ul>
       {lessonHasView(lesson, "revise") && <a class="btn btn--soft" style="width:100%;margin-top:1rem" href={withBase(base, lessonPath(lesson.id, "revise"))}>Practice this lesson →</a>}
     </aside>

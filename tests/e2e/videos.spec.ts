@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./test";
 import { useFakeYouTube, yt } from "./fake-yt";
@@ -9,9 +10,16 @@ const ids = Object.entries(media.lectures as Record<string, { youtube?: string }
   .filter(([, l]) => l.youtube?.trim())
   .map(([id]) => id);
 
+/** phones and narrow tablets keep the playlist behind the "Playlist" button */
+async function openPlaylist(page: Page) {
+  const btn = page.getByRole("button", { name: "Playlist", exact: true });
+  if (await btn.isVisible()) await btn.click();
+}
+
 test.describe("videos tab", () => {
   test("lists every video from Day 1, with the current one at the top", async ({ page }) => {
     await page.goto("videos/");
+    await openPlaylist(page);
     await expect(page.getByRole("navigation", { name: "All course videos" }).getByRole("link")).toHaveCount(ids.length);
     await expect(page.locator(".video-list a").first()).toContainText("Day 1");
     await expect(page.locator('.video-list a[aria-current="page"]')).toContainText("Day 1");
@@ -37,6 +45,7 @@ test.describe("videos tab", () => {
 
   test("the playlist can be filtered and shows completed lessons", async ({ page }) => {
     await page.goto(`videos/${ids[0]}/`);
+    await openPlaylist(page);
     const list = page.getByRole("navigation", { name: "All course videos" });
     await list.getByLabel("Filter videos").fill("Day 12");
     await expect(list.locator("li:visible")).toHaveCount(1);

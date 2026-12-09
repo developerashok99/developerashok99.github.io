@@ -13,7 +13,7 @@ A personal MuleSoft (Mule 4) study platform: a website plus an Android app built
 ```bash
 npm run dev            # sync notes + astro dev
 npm run check          # astro check (0 errors expected; one known deprecation warning in native.ts)
-npm test               # vitest unit tests (184)
+npm test               # vitest unit tests (209)
 npm run build:test     # site build WITH the test-fixture podcast episode; e2e tests need this build
 npm run test:e2e       # Playwright, 5 projects: phone-360, phone-390, tablet-768, tablet-1024, desktop-1440 (~730 tests)
 npm run verify         # everything: check, unit, sync, build:test, links, e2e, build:site
@@ -58,7 +58,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - a wide player
   - actions under it (Watch together, Hide playlist)
   - the notes below (`LessonNotes.astro`)
-  - a playlist beside it that can be hidden
+  - a playlist beside it that can be hidden; on phones and in the app (≤800px) it is hidden and a "Playlist" button (`[data-playlist-open]`) opens it as a bottom sheet (`html[data-playlist-sheet="open"]`; closes on ×, the backdrop, Escape or a pick)
 - `src/client/videopage.ts`:
   - notes load on demand from the notes pages, with the duplicate h1 removed and Mermaid rendered
   - the notes level is remembered
@@ -66,6 +66,12 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - the playlist can be hidden
   - the controls-mode switch
 - Podcast episodes switch between Animated, Slides and Audio formats (event `mls:pod-view`). Episodes with no animated video yet: Day 1, and Days 3–5 until the user uploads them.
+
+### No links out to YouTube or GitHub (app 1.22)
+
+- Members stay inside the site: there is no "Open on YouTube" link (not even on the video error screen), no YouTube playlist buttons, and no GitHub links (footer, About, lesson transcripts / source notes).
+- Links in the notes to YouTube or GitHub become plain text (`isOffSiteSource` in `src/lib/markdown.ts`). The web-only "Download MP3" buttons still point at the release files; that's the audio itself.
+- YouTube's own logo is still in the player when "YouTube's own controls" is on; our controls cover it otherwise.
 
 ### Watch together (YouTube in sync with a friend)
 
@@ -142,7 +148,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 21 / versionName "1.21"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 22 / versionName "1.22"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -153,7 +159,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.21** (1.5–1.11 were skipped).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.22** (1.5–1.11 were skipped).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk

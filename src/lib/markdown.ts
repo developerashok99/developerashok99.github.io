@@ -92,6 +92,15 @@ function remarkBlocks(hl: Highlighter, counter: { mermaid: number }) {
   };
 }
 
+/** YouTube and GitHub addresses: not linked from the site (the videos play inside it; the repos are not for members). */
+export function isOffSiteSource(href: string): boolean {
+  try {
+    return /(^|\.)(youtube\.com|youtu\.be|github\.com|github\.io|githubusercontent\.com)$/i.test(new URL(href, "https://x.invalid").hostname);
+  } catch {
+    return false;
+  }
+}
+
 /** hast: links, images, tables; collects the table of contents. */
 function rehypeSite(kind: SourceKind, sid: string, base: string, known: Set<string>, toc: TocItem[]) {
   let tables = 0;
@@ -99,6 +108,11 @@ function rehypeSite(kind: SourceKind, sid: string, base: string, known: Set<stri
     visit(tree, "element", (node: Element, index, parent) => {
       if (node.tagName === "a" && typeof node.properties.href === "string" && !(node.properties.className as string[] | undefined)?.includes("anchor")) {
         const { href, external } = rewriteLink(node.properties.href, kind, sid, base, known);
+        // members stay inside the app: links out to YouTube or GitHub become plain text
+        if (external && isOffSiteSource(href) && parent && index != null) {
+          (parent.children as ElementContent[]).splice(index, 1, ...(node.children as ElementContent[]));
+          return index;
+        }
         node.properties.href = href;
         if (external) {
           node.properties.target = "_blank";

@@ -39,7 +39,8 @@ const href = (e: Episode) => withBase(base, podcastPath(e.id));
             </div>
             <div class="video-actions">
               <button class="btn btn--sm" type="button" data-together-start><Icon name="users" /><span>Watch together</span></button>
-              <button class="btn btn--sm hide-phone" type="button" data-playlist-toggle aria-pressed="true" aria-controls="course-playlist"><Icon name="list" /><span data-text>Hide playlist</span></button>
+              <button class="btn btn--sm show-phone" type="button" data-playlist-open aria-expanded="false" aria-controls="course-playlist"><Icon name="list" /><span>Playlist</span></button>
+            <button class="btn btn--sm hide-phone" type="button" data-playlist-toggle aria-pressed="true" aria-controls="course-playlist"><Icon name="list" /><span data-text>Hide playlist</span></button>
             </div>
           </div>
           <TogetherPanel />
@@ -67,7 +68,7 @@ const href = (e: Episode) => withBase(base, podcastPath(e.id));
           <div class="playlist__head">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
               <div><h2>Episodes</h2><span class="small">Summary podcasts · {all.length} episodes</span></div>
-              <span class="pill">{at + 1} / {all.length}</span>
+              <span class="playlist__end"><span class="pill">{at + 1} / {all.length}</span><button class="icon-btn show-phone" type="button" data-playlist-close aria-label="Close the playlist"><Icon name="close" /></button></span>
             </div>
             <label class="visually-hidden" for="episode-filter">Filter episodes</label>
             <input id="episode-filter" class="input input--sm" type="search" placeholder="Filter episodes…" autocomplete="off" data-filter-text />
@@ -93,6 +94,7 @@ const href = (e: Episode) => withBase(base, podcastPath(e.id));
           <a class="btn btn--sm" href={withBase(base, "podcasts/")}>All podcasts →</a>
         </div>
       </aside>
+      <div class="playlist-backdrop" data-playlist-backdrop hidden></div>
     </div>
   </div>
 </Base>

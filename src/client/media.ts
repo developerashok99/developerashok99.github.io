@@ -64,7 +64,7 @@ const YT_ERRORS: Record<number, string> = {
 };
 
 /** Replaces the player with a message; `retry` adds a "Try again" button that puts the play button back. */
-function showState(frame: HTMLElement, title: string, text: string, link?: string, retry?: () => void) {
+function showState(frame: HTMLElement, title: string, text: string, retry?: () => void) {
   const box = document.createElement("div");
   box.className = "media-state";
   box.setAttribute("role", "status");
@@ -80,15 +80,6 @@ function showState(frame: HTMLElement, title: string, text: string, link?: strin
     b.addEventListener("click", retry, { once: true });
     actions.append(b);
   }
-  if (link) {
-    const a = document.createElement("a");
-    a.className = "btn btn--sm";
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.href = link;
-    a.textContent = "Open on YouTube ↗";
-    actions.append(a);
-  }
   delete frame.dataset.state;
   frame.replaceChildren(box);
 }
@@ -98,7 +89,6 @@ const isOffline = () => navigator.onLine === false;
 
 interface YtConfig {
   id: string;
-  link: string;
   title: string;
   /** language of the video's captions ("te" for the lectures) */
   cc: string;
@@ -139,7 +129,7 @@ function createPlayer(frame: HTMLElement, cfg: YtConfig, start: number, autoplay
         if (e.data === 0) document.dispatchEvent(new CustomEvent("mls:lecture-ended"));
       },
       onError: (e: { data: number }) =>
-        showState(frame, "This video can't be played here", YT_ERRORS[e.data] ?? "YouTube reported an error.", cfg.link, cfg.retry),
+        showState(frame, "This video can't be played here", YT_ERRORS[e.data] ?? "YouTube reported an error.", cfg.retry),
     },
   });
   frame.querySelector("iframe")?.setAttribute("title", cfg.title);
@@ -168,7 +158,6 @@ async function startYouTube(btn: HTMLButtonElement) {
   const frame = btn.closest<HTMLElement>(".media-frame")!;
   const id = btn.dataset.yt!;
   const start = Number(btn.dataset.start || 0);
-  const link = btn.dataset.watch!;
   // a fresh copy of the play button, so "Try again" can start over
   const facade = btn.cloneNode(true) as HTMLButtonElement;
   const retry = () => {
@@ -177,7 +166,7 @@ async function startYouTube(btn: HTMLButtonElement) {
     facade.focus();
   };
   const offline = () =>
-    showState(frame, "This video needs an internet connection", "You're offline. Connect to the internet, then press Try again. Notes, flashcards and downloaded audio work without a connection.", link, retry);
+    showState(frame, "This video needs an internet connection", "You're offline. Connect to the internet, then press Try again. Notes, flashcards and downloaded audio work without a connection.", retry);
   if (isOffline()) return offline();
   btn.disabled = true;
   btn.setAttribute("aria-busy", "true");
@@ -189,7 +178,7 @@ async function startYouTube(btn: HTMLButtonElement) {
   if (!ok && isOffline()) return offline();
   delete frame.dataset.state;
   if (ok && window.YT?.Player) {
-    createPlayer(frame, { id, link, title: btn.dataset.title || "Lecture video", cc: btn.dataset.cc || "en", retry }, start, true);
+    createPlayer(frame, { id, title: btn.dataset.title || "Lecture video", cc: btn.dataset.cc || "en", retry }, start, true);
   } else {
     // API blocked (e.g. by an extension): fall back to a plain privacy-enhanced embed.
     frame.replaceChildren();

@@ -1,6 +1,6 @@
 /**
  * Videos tab and podcast episodes, around the player: the lesson's notes under the video (loaded on demand from the notes pages),
- * the small corner player while reading them, and hiding / showing the playlist.
+ * the small corner player while reading them, hiding / showing the playlist, and the playlist sheet on phones.
  */
 import { setupMermaid } from "./mermaid";
 import { activeYouTube, switchPlayerControls } from "./media";
@@ -166,6 +166,37 @@ function setupPlaylistToggle(page: HTMLElement) {
   render();
 }
 
+/** Phones and the app: the "Playlist" button opens the list as a sheet from the bottom (closed by ×, the backdrop, Escape or a pick). */
+function setupPlaylistSheet(page: HTMLElement) {
+  const open = page.querySelector<HTMLButtonElement>("[data-playlist-open]");
+  const list = page.querySelector<HTMLElement>("#course-playlist");
+  const backdrop = page.querySelector<HTMLElement>("[data-playlist-backdrop]");
+  if (!open || !list || !backdrop) return;
+  const signal = pageSignal();
+  const root = document.documentElement;
+  const show = (on: boolean) => {
+    if (on) root.dataset.playlistSheet = "open";
+    else delete root.dataset.playlistSheet;
+    backdrop.hidden = !on;
+    open.setAttribute("aria-expanded", String(on));
+  };
+  open.addEventListener("click", () => {
+    show(true);
+    // bring the current item into view; focus moves into the sheet, as in a dialog
+    const scroll = list.querySelector<HTMLElement>("[data-video-list]");
+    const cur = scroll?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (scroll && cur) scroll.scrollTop = cur.offsetTop - scroll.offsetTop - scroll.clientHeight / 3;
+    list.querySelector<HTMLElement>("[data-playlist-close]")?.focus();
+  }, { signal });
+  const close = () => { if (root.dataset.playlistSheet) { show(false); open.focus(); } };
+  list.querySelector("[data-playlist-close]")?.addEventListener("click", close, { signal });
+  backdrop.addEventListener("click", close, { signal });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); }, { signal });
+  // picking a video navigates; the sheet must not stay open on the next page
+  list.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) show(false); }, { signal });
+  signal.addEventListener("abort", () => delete root.dataset.playlistSheet);
+}
+
 /** "YouTube's own controls (quality menu)": the only way to choose 720p / 1080p in an embedded video. */
 function setupControlsSwitch(page: HTMLElement) {
   const box = page.querySelector<HTMLInputElement>("[data-player-youtube]");
@@ -202,6 +233,7 @@ export function setupVideoPage() {
     if (list && cur) list.scrollTop = cur.offsetTop - list.offsetTop - list.clientHeight / 3;
   }
   setupPlaylistToggle(page);
+  setupPlaylistSheet(page);
   setupNotes(page);
   setupMini(page);
 }

@@ -57,6 +57,15 @@ describe.skipIf(!synced)("synced notes", () => {
     expect(doc.html).toContain('class="table-wrap"');
   });
 
+  it("turns links to YouTube and GitHub into plain text, and keeps other links", async () => {
+    const src = "See [the video](https://www.youtube.com/watch?v=abc), [the repo](https://github.com/a/b), [short](https://youtu.be/x) and [MuleSoft docs](https://docs.mulesoft.com/).";
+    const doc = await renderMarkdown(src, { kind: "super", sid: "day01", base: "/", known: new Set(known) });
+    expect(doc.html).not.toMatch(/youtube\.com|youtu\.be|github\.com/);
+    expect(doc.html).toContain("the video");
+    expect(doc.html).toContain("the repo");
+    expect(doc.html).toContain('href="https://docs.mulesoft.com/"');
+  });
+
   it("renders every note completely: headings, code, diagrams, tables and images all survive", async () => {
     const levels = [["simple", ""], ["detailed", "detailed/"], ["super", "super/"]] as const;
     const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;

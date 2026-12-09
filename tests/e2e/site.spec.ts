@@ -453,26 +453,27 @@ test.describe("revision studio and preferences", () => {
     await expect(page.getByRole("button", { name: "System", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("video podcasts open inside the YouTube playlist", async ({ page }) => {
-    test.skip(!media.podcastPlaylist, "no podcast playlist configured");
-    await page.goto("podcasts/");
-    await expect(page.getByRole("link", { name: "Playlist on YouTube", exact: true })).toHaveAttribute("href", `https://www.youtube.com/playlist?list=${media.podcastPlaylist}`);
-    await page.goto("podcasts/day40/");
-    await page.getByRole("button", { name: /Slides|Video/ }).click();
-    await expect(page.getByRole("link", { name: /Open on YouTube/ })).toHaveAttribute("href", new RegExp(`list=${media.podcastPlaylist}`));
+  test("no page links out to YouTube or GitHub pages", async ({ page }) => {
+    for (const path of ["podcasts/", "podcasts/day40/", "videos/day05/", `lessons/day05/`, "about/"]) {
+      await page.goto(path);
+      await expect(page.locator("main")).toBeVisible();
+      // the web-only "Download MP3" buttons fetch the audio file itself; nothing else may point there
+      const out = await page.locator("a[href]:not([download])").evaluateAll((as) =>
+        as.filter((a) => /(^|\.)(youtube\.com|youtu\.be|github\.com|github\.io)$/.test(new URL((a as HTMLAnchorElement).href).hostname) && new URL((a as HTMLAnchorElement).href).hostname !== location.hostname)
+          .map((a) => a.outerHTML.slice(0, 200)));
+      expect(out, path).toEqual([]);
+    }
   });
 
-  test("the animated video plays first, with its own playlist", async ({ page }) => {
+  test("the animated video plays first", async ({ page }) => {
     const ep = (media.podcasts as { id: string; animatedVideoUrl?: string }[]).find((p) => p.animatedVideoUrl);
-    test.skip(!ep || !media.animatedPlaylist, "no animated videos configured");
+    test.skip(!ep, "no animated videos configured");
     await page.goto("podcasts/");
-    await expect(page.getByRole("link", { name: "Animated playlist on YouTube" })).toHaveAttribute("href", `https://www.youtube.com/playlist?list=${media.animatedPlaylist}`);
     await page.getByLabel("Format").selectOption("animated");
     expect(await page.locator(".episode:visible").count()).toBeGreaterThan(0);
     await page.goto(`podcasts/${ep!.id}/`);
     await expect(page.getByRole("button", { name: "Animated", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("button", { name: /Play animated video podcast/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Open the animated video on YouTube/ })).toHaveAttribute("href", new RegExp(`list=${media.animatedPlaylist}`));
     await page.getByRole("button", { name: "Slides", exact: true }).click();
     await expect(page.getByRole("button", { name: /Play animated video podcast/ })).toBeHidden();
     await expect(page.getByRole("button", { name: /Play video podcast/ })).toBeVisible();

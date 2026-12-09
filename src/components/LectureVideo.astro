@@ -23,7 +23,7 @@ const EMPTY = !lecture?.youtubeId;
   </div>
   <div class:list={["media-frame", { "media-frame--empty": EMPTY }]}>
     {lecture?.youtubeId ? (
-      <button class="yt-facade" type="button" data-cc="te" data-yt={lecture.youtubeId} data-start={lecture.start} data-watch={lecture.watchUrl} data-title={`Lecture: ${title}`} aria-label={`Play lecture video: ${title}`}>
+      <button class="yt-facade" type="button" data-cc="te" data-yt={lecture.youtubeId} data-start={lecture.start} data-title={`Lecture: ${title}`} aria-label={`Play lecture video: ${title}`}>
         <span class="yt-facade__kicker">Main lecture · full length</span>
         <span class="yt-facade__title">{title}</span>
         <span class="yt-facade__play"><Icon name="play" /></span>
@@ -45,7 +45,6 @@ const EMPTY = !lecture?.youtubeId;
   {lecture?.youtubeId && (
     <p class="lecture-links small">
       {playerHref && <a href={playerHref}><Icon name="video" /> Watch in the video player <span class="muted">· playlist, next &amp; previous</span></a>}
-      {lecture.watchUrl && <a href={lecture.watchUrl} target="_blank" rel="noopener noreferrer"><Icon name="external" /> Open on YouTube</a>}
     </p>
   )}
 </section>

@@ -57,8 +57,7 @@ const synced = new Date(m.syncedAt).toUTCString().replace(/:\d\d GMT/, " UTC");
       </ul>
 
       <h2>Content source</h2>
-      <p>The notes and slides come unchanged from the <a href="https://github.com/developerashok99/green-c-mule-notes">green-c-mule-notes</a> repository{m.commit && <> (commit <code>{m.commit.slice(0, 7)}</code>)</>}, synchronised when this site was built ({synced}). The original notes website is at <a href="https://developerashok99.github.io/green-c-mule-notes/">developerashok99.github.io/green-c-mule-notes</a> and also has quizzes, flashcards and mind maps.</p>
-      <p>Lecture video and podcast links are configured in <code>config/media.json</code> of the <a href="https://github.com/developerashok99/developerashok99.github.io">developerashok99.github.io</a> repository — see its README.</p>
+      <p>The notes and slides come unchanged from the course notes{m.commit && <> (version <code>{m.commit.slice(0, 7)}</code>)</>}, synchronised when this site was built ({synced}).</p>
     </div></div>
   </div>
 </Base>

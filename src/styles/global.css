@@ -853,7 +853,7 @@ figure.code pre { margin: 0; padding: 0.9rem 1rem; overflow-x: auto; font: 0.86e
 :root[data-playlist="hidden"] .video-layout { grid-template-columns: minmax(0, 1fr); }
 :root[data-playlist="hidden"] .video-layout .playlist { display: none; }
 @media (max-width: 1100px) { .video-layout { grid-template-columns: minmax(0, 1fr) 19rem; } }
-@media (max-width: 800px) { .video-layout, :root[data-playlist="hidden"] .video-layout { grid-template-columns: minmax(0, 1fr); } :root[data-playlist="hidden"] .video-layout .playlist { display: block; } }
+@media (max-width: 800px) { .video-layout, :root[data-playlist="hidden"] .video-layout { grid-template-columns: minmax(0, 1fr); } }
 /* the player: as big as fits without scrolling (16:9), centred */
 .video-stage { position: relative; width: min(100%, calc((100vh - var(--topbar-h) - 4.5rem - var(--bottom-nav-h)) * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; }
 .video-stage > .media-frame { position: absolute; inset: 0; aspect-ratio: auto; }
@@ -953,7 +953,20 @@ a.video-meta__item:hover { text-decoration: underline; }
 .playlist__head .small { color: var(--text-muted); }
 .playlist__head .input { margin-top: 0.75rem; }
 .video-list__scroll { max-height: calc(100vh - var(--topbar-h) - 15rem - var(--player-h)); min-height: 16rem; overflow-y: auto; overscroll-behavior: contain; position: relative; padding: 0.4rem; }
-@media (max-width: 800px) { .video-list__scroll { max-height: 22rem; } }
+.playlist__end { display: flex; align-items: center; gap: 0.35rem; }
+.playlist-backdrop { display: none; }
+/* phones and the app: the playlist waits behind the "Playlist" button and opens as a sheet from the bottom,
+   because under the notes nobody would ever scroll down to it */
+@media (max-width: 800px) {
+  .video-layout .playlist, :root[data-playlist="hidden"] .video-layout .playlist { display: none; }
+  :root[data-playlist-sheet="open"] .video-layout .playlist {
+    display: flex; flex-direction: column; position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 82;
+    max-height: 82dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-lg);
+  }
+  :root[data-playlist-sheet="open"] .video-list { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  :root[data-playlist-sheet="open"] .video-list__scroll { max-height: none; flex: 1; min-height: 0; padding-bottom: calc(0.4rem + env(safe-area-inset-bottom)); }
+  :root[data-playlist-sheet="open"] .playlist-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 81; background: rgb(0 0 0 / 0.45); }
+}
 .video-list__section { position: sticky; top: -0.4rem; z-index: 1; margin: 0; padding: 0.55rem 0.5rem 0.35rem; background: var(--surface); font-size: 0.75rem; font-weight: 850; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
 .video-list ol { list-style: none; margin: 0; padding: 0; }
 .video-list a {

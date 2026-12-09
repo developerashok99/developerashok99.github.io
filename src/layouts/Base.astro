@@ -184,8 +184,7 @@ const crumb = nav ? CRUMB[nav] : title;
         <span>Private study site for members. Your progress is saved to your <a href={`${base}account/`}>account</a>.</span>
         <span>
           <a href={`${base}about/`}>About &amp; help</a> ·
-          <a href={`${base}preferences/`}>Preferences</a> ·
-          Notes from <a href="https://github.com/developerashok99/green-c-mule-notes" rel="noopener">green-c-mule-notes</a>{manifest.commit && <> @ <code>{manifest.commit.slice(0, 7)}</code></>}
+          <a href={`${base}preferences/`}>Preferences</a>{manifest.commit && <> · Notes <code>{manifest.commit.slice(0, 7)}</code></>}
         </span>
       </footer>
     </div>

@@ -53,7 +53,7 @@ const first = animated ? "animated" : ep.videoUrl || !ep.audioUrl ? "video" : "a
       {/* the episode page sizes the player like the Videos tab (and can shrink it into the corner while reading) */}
       <div class:list={[{ "video-stage": standalone }]} data-video-stage={standalone ? "" : undefined}>
       <div class="media-frame">
-        <button class="yt-facade" type="button" data-yt={ep.animatedYoutubeId} data-start="0" data-watch={ep.animatedWatchUrl} data-title={`Animated video podcast: ${ep.title}`} aria-label={`Play animated video podcast: ${ep.title}`}>
+        <button class="yt-facade" type="button" data-yt={ep.animatedYoutubeId} data-start="0" data-title={`Animated video podcast: ${ep.title}`} aria-label={`Play animated video podcast: ${ep.title}`}>
           <span class="yt-facade__kicker">Summary podcast · animated</span>
           <span class="yt-facade__title">{ep.title}</span>
           <span class="yt-facade__play"><Icon name="play" /></span>
@@ -62,7 +62,6 @@ const first = animated ? "animated" : ep.videoUrl || !ep.audioUrl ? "video" : "a
       </div>
       {standalone && <button class="video-mini-close" type="button" data-video-mini-close aria-label="Close the small player and scroll back to the video" hidden><Icon name="close" /></button>}
       </div>
-      <p class="small" style="margin:.4rem 0 0"><a href={ep.animatedWatchUrl} target="_blank" rel="noopener noreferrer">Open the animated video on YouTube <Icon name="external" /></a></p>
     </div>
   )}
 
@@ -70,7 +69,7 @@ const first = animated ? "animated" : ep.videoUrl || !ep.audioUrl ? "video" : "a
   <div class:list={[{ "video-stage": standalone && !EMPTY }]} data-video-stage={standalone && !EMPTY ? "" : undefined}>
   <div class:list={["media-frame", { "media-frame--empty": EMPTY }]}>
     {ep.youtubeId ? (
-      <button class="yt-facade" type="button" data-yt={ep.youtubeId} data-start="0" data-watch={ep.watchUrl} data-title={`Video podcast: ${ep.title}`} aria-label={`Play video podcast: ${ep.title}`}>
+      <button class="yt-facade" type="button" data-yt={ep.youtubeId} data-start="0" data-title={`Video podcast: ${ep.title}`} aria-label={`Play video podcast: ${ep.title}`}>
         <span class="yt-facade__kicker">Summary podcast · video</span>
         <span class="yt-facade__title">{ep.title}</span>
         <span class="yt-facade__play"><Icon name="play" /></span>
@@ -79,7 +78,7 @@ const first = animated ? "animated" : ep.videoUrl || !ep.audioUrl ? "video" : "a
     ) : ep.videoUrl ? (
       <video controls playsinline preload="metadata" data-episode-video={ep.id} aria-label={`Video podcast: ${ep.title}`}>
         <source src={withBase(base, ep.videoUrl)} type={videoType} />
-        Your browser can't play this video. <a href={withBase(base, ep.videoUrl)}>Download it</a> instead.
+        Your browser can't play this video. <a href={withBase(base, ep.videoUrl)} download>Download it</a> instead.
       </video>
     ) : (
       <div class="media-state" role="status">
@@ -90,7 +89,6 @@ const first = animated ? "animated" : ep.videoUrl || !ep.audioUrl ? "video" : "a
   </div>
   {standalone && !EMPTY && <button class="video-mini-close" type="button" data-video-mini-close aria-label="Close the small player and scroll back to the video" hidden><Icon name="close" /></button>}
   </div>
-  {ep.watchUrl && <p class="small" style="margin:.4rem 0 0"><a href={ep.watchUrl} target="_blank" rel="noopener noreferrer">Open on YouTube <Icon name="external" /></a></p>}
   <p class="small muted" data-video-status={ep.id} aria-live="polite" style="min-height:1.2em;margin:.3rem 0 0"></p>
   </div>
 

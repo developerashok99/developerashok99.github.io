@@ -46,7 +46,7 @@ const name = `${current.label} — ${current.title}`;
       <div class="video-main">
         <div class="video-stage" data-video-stage>
           <div class="media-frame video-frame">
-            <button class="yt-facade" type="button" data-cc="te" data-yt={lecture.youtubeId} data-start={lecture.start} data-watch={lecture.watchUrl} data-title={`Lecture: ${name}`} aria-label={`Play video: ${name}`}>
+            <button class="yt-facade" type="button" data-cc="te" data-yt={lecture.youtubeId} data-start={lecture.start} data-title={`Lecture: ${name}`} aria-label={`Play video: ${name}`}>
               <span class="yt-facade__kicker">{course.title} · {current.label}</span>
               <span class="yt-facade__title">{current.title}</span>
               <span class="yt-facade__play"><Icon name="play" /></span>
@@ -65,6 +65,7 @@ const name = `${current.label} — ${current.title}`;
             <button class="btn btn--sm" type="button" data-video-done aria-pressed="false"><Icon name="check" /><span data-text>Mark complete</span></button>
             <button class="btn btn--sm" type="button" data-video-bookmark aria-pressed="false"><Icon name="bookmark" /><span data-text>Bookmark</span></button>
             <button class="btn btn--sm" type="button" data-together-start><Icon name="users" /><span>Watch together</span></button>
+            <button class="btn btn--sm show-phone" type="button" data-playlist-open aria-expanded="false" aria-controls="course-playlist"><Icon name="list" /><span>Playlist</span></button>
             <button class="btn btn--sm hide-phone" type="button" data-playlist-toggle aria-pressed="true" aria-controls="course-playlist"><Icon name="list" /><span data-text>Hide playlist</span></button>
           </div>
         </div>
@@ -75,7 +76,6 @@ const name = `${current.label} — ${current.title}`;
           <label class="switch"><input type="checkbox" role="switch" data-video-autoplay checked /> Play next automatically</label>
           <label class="switch" title="YouTube only lets you choose 720p / 1080p in its own controls"><input type="checkbox" role="switch" data-player-youtube /> YouTube's own controls (quality menu)</label>
           <a class="video-meta__item" href={withBase(base, lessonPath(current.id))}><Icon name="notes" /> Lesson page</a>
-          {lecture.watchUrl && <a class="video-meta__item" href={lecture.watchUrl} target="_blank" rel="noopener noreferrer"><Icon name="external" /> Open on YouTube</a>}
           <details class="video-keys" data-video-keys>
             <summary><kbd>?</kbd> Keyboard shortcuts</summary>
             <dl class="video-keys__list">
@@ -111,7 +111,7 @@ const name = `${current.label} — ${current.title}`;
           <div class="playlist__head">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
               <div><h2>Course playlist</h2><span class="small">{course.title} · {videos.length} lessons</span></div>
-              <span class="pill">Video {at + 1} / {videos.length}</span>
+              <span class="playlist__end"><span class="pill">Video {at + 1} / {videos.length}</span><button class="icon-btn show-phone" type="button" data-playlist-close aria-label="Close the playlist"><Icon name="close" /></button></span>
             </div>
             <label class="visually-hidden" for="video-filter">Filter videos</label>
             <input id="video-filter" class="input input--sm" type="search" placeholder="Filter lessons…" autocomplete="off" data-filter-text />
@@ -143,6 +143,7 @@ const name = `${current.label} — ${current.title}`;
           <a class="btn btn--sm" href={withBase(base, `courses/${course.id}/`)}>All lessons →</a>
         </div>
       </aside>
+      <div class="playlist-backdrop" data-playlist-backdrop hidden></div>
     </div>
   </div>
 </Base>
