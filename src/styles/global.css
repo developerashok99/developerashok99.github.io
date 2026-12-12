@@ -2029,3 +2029,11 @@ html[data-locked] .invite-pop { display: none !important; }
   .prose blockquote { padding: 0.6em 0.75em; }
   .qa__a { padding-inline: 0.75rem; }
 }
+/* the notes levels under a video always sit in one row, so the fourth ("Deep dive") never drops onto a second
+   line where it is easy to miss (narrow notes column beside the playlist, phones); a long label wraps inside its tab */
+.video-notes .segmented { display: grid; grid-auto-flow: column; max-width: 100%; }
+.video-notes .segmented button { line-height: 1.15; white-space: normal; }
+@media (max-width: 800px) {
+  .video-notes .segmented { grid-auto-columns: 1fr; width: 100%; }
+  .video-notes .segmented button { padding: 0.3rem 0.35rem; }
+}

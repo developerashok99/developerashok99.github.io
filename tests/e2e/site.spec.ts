@@ -63,6 +63,9 @@ test.describe("deep dive notes", () => {
   test("the notes under the Day 14 video offer the Deep dive too", async ({ page }) => {
     await page.goto("videos/day14/");
     const tab = page.getByRole("tab", { name: "Deep dive" });
+    // on phones all four levels sit in one row, so Deep dive is beside Super-detailed, not on a line of its own
+    const tops = await page.locator("[data-notes-level]").evaluateAll((b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
+    expect(new Set(tops).size, "all notes levels in one row").toBe(1);
     await tab.click();
     await expect(page.locator("[data-notes-body] h2").first()).toContainText("The problem in one minute", { timeout: 20_000 });
   });
