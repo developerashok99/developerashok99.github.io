@@ -5,21 +5,25 @@ export const VIEWS = {
   simple: "simple/",
   detailed: "detailed/",
   super: "super-detailed/",
+  deep: "deep-dive/",
   slides: "slides/",
   revise: "revise/",
 } as const;
 export type View = keyof typeof VIEWS;
-export type NoteLevel = "simple" | "detailed" | "super";
+export type NoteLevel = "simple" | "detailed" | "super" | "deep";
 
 export const NOTE_LEVELS: { level: NoteLevel; label: string; short: string; blurb: string }[] = [
   { level: "simple", label: "Simple notes", short: "Simple", blurb: "Concise revision summary" },
   { level: "detailed", label: "Detailed notes", short: "Detailed", blurb: "Explanations, diagrams and examples" },
   { level: "super", label: "Super-detailed notes", short: "Super-detailed", blurb: "Full lecture reference, demos and Q&A" },
+  // our own writing (content/deep-dive/), only for some lessons so far: why it works, what breaks, Linux, real projects
+  { level: "deep", label: "Deep dive notes", short: "Deep dive", blurb: "Why it works, what breaks, Linux and real projects" },
 ];
 
 /** The minimal lesson shape needed to know which resource tabs exist. */
 export interface ViewSource {
-  notes: Record<NoteLevel, boolean>;
+  /** deep is optional: only some lessons have Deep dive notes */
+  notes: Record<Exclude<NoteLevel, "deep">, boolean> & { deep?: boolean };
   slides: number;
   podcasts: { audioUrl: string | null; videoUrl: string | null }[];
 }
@@ -35,7 +39,7 @@ export function lessonHasView(l: ViewSource, v: View): boolean {
     case "revise":
       return l.notes.super || l.notes.detailed || l.notes.simple;
     default:
-      return l.notes[v];
+      return !!l.notes[v];
   }
 }
 

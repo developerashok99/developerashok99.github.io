@@ -23,28 +23,30 @@ export function getStaticPaths() {
 const { lesson } = Astro.props as { lesson: Lesson };
 const base = import.meta.env.BASE_URL;
 const known = knownIds();
-const LABEL: Record<NoteLevel, string> = { simple: "Simple notes", detailed: "Detailed notes", super: "Super-detailed notes" };
+// revision is built from the class notes only (not the Deep dive, which is our own writing about them)
+type ClassLevel = Exclude<NoteLevel, "deep">;
+const LABEL: Record<ClassLevel, string> = { simple: "Simple notes", detailed: "Detailed notes", super: "Super-detailed notes" };
 
 const src = { simple: readNote(lesson.id, "simple"), detailed: readNote(lesson.id, "detailed"), super: readNote(lesson.id, "super") };
-const full: Partial<Record<NoteLevel, RenderedDoc>> = {};
-for (const level of ["simple", "detailed", "super"] as NoteLevel[]) {
+const full: Partial<Record<ClassLevel, RenderedDoc>> = {};
+for (const level of ["simple", "detailed", "super"] as ClassLevel[]) {
   if (src[level]) full[level] = await renderMarkdown(src[level]!, { kind: level, sid: lesson.id, base, known });
 }
-const md = (text: string, level: NoteLevel) => renderMarkdown(text, { kind: level, sid: lesson.id, base, known });
+const md = (text: string, level: ClassLevel) => renderMarkdown(text, { kind: level, sid: lesson.id, base, known });
 /** link to a heading of a source document, matched by its text */
-const sourceLink = (level: NoteLevel, heading: string) => {
+const sourceLink = (level: ClassLevel, heading: string) => {
   const plain = heading.replace(/[`*_]/g, "").trim();
   const hit = full[level]?.toc.find((t) => t.text.trim() === plain);
   return withBase(base, lessonPath(lesson.id, level)) + (hit ? `#${hit.id}` : "");
 };
 
 // Outline: the most complete notes available
-const outlineLevel: NoteLevel = full.super ? "super" : full.detailed ? "detailed" : "simple";
+const outlineLevel: ClassLevel = full.super ? "super" : full.detailed ? "detailed" : "simple";
 const outline = full[outlineLevel]!.toc;
 
-type Block = { key: string; title: string; level: NoteLevel; heading: string; html: string };
+type Block = { key: string; title: string; level: ClassLevel; heading: string; html: string };
 const blocks: Block[] = [];
-async function add(key: string, title: string, level: NoteLevel, pattern: RegExp) {
+async function add(key: string, title: string, level: ClassLevel, pattern: RegExp) {
   const s = findSection(src[level], pattern);
   if (s && s.body) blocks.push({ key, title, level, heading: s.title, html: (await md(s.body, level)).html });
 }
@@ -59,8 +61,8 @@ if (!questions.length) await add("checklist", "Interview checklist", "super", /i
 
 // Code examples from the detailed and super-detailed notes (identical snippets shown once)
 const seen = new Set<string>();
-const examples: { level: NoteLevel; heading: string; html: string; lang: string }[] = [];
-for (const level of ["detailed", "super"] as NoteLevel[]) {
+const examples: { level: ClassLevel; heading: string; html: string; lang: string }[] = [];
+for (const level of ["detailed", "super"] as ClassLevel[]) {
   for (const ex of codeExamples(src[level])) {
     const key = ex.code.replace(/\s+/g, " ").trim();
     if (seen.has(key)) continue;

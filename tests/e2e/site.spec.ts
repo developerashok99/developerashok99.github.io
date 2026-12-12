@@ -42,6 +42,39 @@ const PAGES = [
   "videos/", "preferences/", "downloads/", "revise/dataweave/", "revise/concept-map/", "revise/build-the-flow/", "revise/mule-event/", "revise/mind-map/", "revise/mistakes/",
 ];
 
+test.describe("deep dive notes", () => {
+  test("Day 14 has a Deep dive tab with its own page; lessons without one show no tab", async ({ page }) => {
+    await page.goto("lessons/day14/");
+    const tabs = page.getByRole("navigation", { name: "Lesson resources" });
+    await tabs.getByRole("link", { name: "Deep dive" }).click();
+    await expect(page).toHaveURL(/lessons\/day14\/deep-dive\/$/);
+    await expect(page.locator("article.prose h1")).toContainText("Deep dive");
+    await expect(page.locator("article.prose h2").first()).toContainText("The problem in one minute");
+    // links written against the notes repo land on this site's lesson pages
+    const toSuper = page.locator('article.prose a[href*="lessons/day19/super-detailed/#92-error-1--missing-property"]');
+    await expect(toSuper.first()).toBeVisible();
+    // its diagram has our explanations like the detailed notes' diagrams
+    await expect(page.locator(".mermaid-block[data-explain]")).toHaveCount(1);
+    await page.goto("lessons/day15/");
+    await expect(page.getByRole("navigation", { name: "Lesson resources" }).getByText("Deep dive")).toHaveCount(0);
+  });
+
+  test("the notes under the Day 14 video offer the Deep dive too", async ({ page }) => {
+    await page.goto("videos/day14/");
+    const tab = page.getByRole("tab", { name: "Deep dive" });
+    await tab.click();
+    await expect(page.locator("[data-notes-body] h2").first()).toContainText("The problem in one minute", { timeout: 20_000 });
+  });
+
+  test("the Deep dive page has no accessibility violations", async ({ page }) => {
+    test.skip(page.viewportSize()!.width !== 1440, "checked once, at desktop width");
+    await page.goto("lessons/day14/deep-dive/");
+    await expect(page.locator("article.prose h2").first()).toBeVisible();
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
 test.describe("notes on phones", () => {
   test("the notes text uses most of a phone's width, on lesson pages and under videos", async ({ page }) => {
     const vw = page.viewportSize()!.width;

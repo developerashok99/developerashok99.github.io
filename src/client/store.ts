@@ -260,7 +260,7 @@ export interface Prefs {
   captions?: "off" | "orig" | "en";
   captionsLast?: "orig" | "en";
   /** Videos tab: which notes level shows under the video */
-  videoNotes?: "simple" | "detailed" | "super";
+  videoNotes?: "simple" | "detailed" | "super" | "deep";
   /** Revision: new flashcards to introduce per day (default 15) */
   newPerDay?: number;
   /** MuleBeats: songs shown in one language ("en", "te") or all ("") */

@@ -74,7 +74,7 @@ function setupNotes(page: HTMLElement) {
   };
 
   tabs.forEach((t) => t.addEventListener("click", () => {
-    setPrefs({ videoNotes: t.dataset.notesLevel as "simple" | "detailed" | "super" });
+    setPrefs({ videoNotes: t.dataset.notesLevel as "simple" | "detailed" | "super" | "deep" });
     void show(t);
   }, { signal }));
   // arrow keys move between the tabs (tablist pattern)

@@ -44,9 +44,10 @@ describe("diagram explanations", () => {
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
       const file = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as LessonDiagramNotes;
       expect(file.lesson, f).toBe(f.replace(/\.json$/, ""));
-      const notes = path.join(ROOT, ".notes/detailed", f.replace(/\.json$/, ".md"));
-      if (!fs.existsSync(notes)) continue;
-      const sources = [...fs.readFileSync(notes, "utf8").matchAll(/```mermaid\n([\s\S]*?)```/g)].map((m) => m[1]);
+      // the lesson's detailed notes and, where there is one, its Deep dive file
+      const files = [path.join(ROOT, ".notes/detailed", f.replace(/\.json$/, ".md")), path.join(ROOT, "content/deep-dive", f.replace(/\.json$/, ".md"))].filter((x) => fs.existsSync(x));
+      if (!files.length) continue;
+      const sources = files.flatMap((x) => [...fs.readFileSync(x, "utf8").matchAll(/```mermaid\n([\s\S]*?)```/g)].map((m) => m[1]));
       // a diagram changed in the notes repo just loses its explanations (stale is allowed); wrong ids are mistakes
       const wrong = checkNotes(file, sources).gaps.filter((g) => /unknown box id|message explanations for/.test(g));
       expect(wrong, f).toEqual([]);

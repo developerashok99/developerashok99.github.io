@@ -289,7 +289,7 @@ function setupCourse() {
   const lastBox = document.querySelector<HTMLElement>("[data-course-last]");
   const last = recent().find((r) => order.some((o) => o.id === r.id));
   if (lastBox && last) {
-    const VIEWS: Record<string, string> = { lecture: "Overview", podcast: "Podcast", simple: "Simple notes", detailed: "Detailed notes", super: "Super-detailed notes", slides: "Slides", revise: "Revise" };
+    const VIEWS: Record<string, string> = { lecture: "Overview", podcast: "Podcast", simple: "Simple notes", detailed: "Detailed notes", super: "Super-detailed notes", deep: "Deep dive notes", slides: "Slides", revise: "Revise" };
     const a = lastBox.querySelector("a")!;
     a.href = last.href;
     a.textContent = `${order.find((o) => o.id === last.id)!.label} · ${VIEWS[last.view] ?? "Lesson"}`;

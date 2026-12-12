@@ -23,6 +23,7 @@ for (const { level } of NOTE_LEVELS) {
   if (!src) continue;
   const doc = await renderMarkdown(src, { kind: level, sid: lesson.id, base, known: knownIds() });
   stats[level] = { minutes: Math.max(1, Math.round(doc.words / 220)) };
+  if (level === "deep") continue;
   const h2 = doc.toc.filter((t) => t.depth === 2).map((t) => t.text.replace(/^\d+(\.\d+)*\.?\s+/, ""));
   if (h2.length >= topics.length) topics = h2;
 }
@@ -87,7 +88,7 @@ const checks = await Promise.all(allChecks.slice(0, 3).map(async (c) => ({
     <aside class="card" aria-labelledby="res-h" style="align-self:start">
       <h2 id="res-h" class="card-title"><Icon name="notes" /> Study resources</h2>
       <ul class="resource-list">
-        {NOTE_LEVELS.map(({ level, label, blurb }) => (
+        {NOTE_LEVELS.filter(({ level }) => level !== "deep" || lesson.notes.deep).map(({ level, label, blurb }) => (
           <li>
             {lesson.notes[level] ? (
               <a href={withBase(base, lessonPath(lesson.id, level))}>

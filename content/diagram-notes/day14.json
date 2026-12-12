@@ -72,6 +72,19 @@
     "S4": "Paste the result into the file wrapped as ![...]. Those marks tell Mule this value is encrypted and must be decrypted before use; without them it's treated as plain text.",
     "S5": "Use the value as ${secure::key}. Forget the secure:: prefix and Mule hands the connector the still-encrypted text, so the login fails with a confusing error, the other mistake from the class."
    }
+  },
+  {
+   "hash": "dd45b1065efd",
+   "overview": "The order of events when a Mule app starts. Everything left of \"App deployed\" happens once, at start-up; only the last step happens on each request. That is why a change of environment needs a restart.",
+   "boxes": {
+    "Start": "You press Run, or the server deploys the app. Nothing has been read yet.",
+    "Env": "Mule looks for mule.env among the values it was started with: the Run Configuration, -D arguments, or Runtime Manager's Properties. If none has it, the app stops here.",
+    "File": "Now the half-written name config/${mule.env}.yaml can be completed. With mule.env = prod it becomes config/prod.yaml, and that file is loaded.",
+    "Fill": "Every ${...} in the connector and listener settings is replaced with its value from the file. A key that isn't found stops the deploy.",
+    "Ready": "The app is running with one environment's values fixed in place. Editing the file now changes nothing until the app is deployed again.",
+    "Req": "From here on, work happens per request, but the ${...} values were settled at start-up.",
+    "P": "p() is the one lookup that happens while a request runs, inside DataWeave. It reads the same values, and gives null instead of an error if the key is spelled wrong."
+   }
   }
  ]
 }

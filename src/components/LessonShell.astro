@@ -22,12 +22,14 @@ const compact = view !== "lecture" && view !== "podcast";
 const base = import.meta.env.BASE_URL;
 const u = (v: View, id = lesson.id) => withBase(base, lessonPath(id, v));
 const course = getCourses().find((c) => c.id === lesson.courseId)!;
-type Tab = { label: string; why: string } & ({ view: View } | { href: string | null });
+type Tab = { label: string; why: string; hideIfMissing?: boolean } & ({ view: View } | { href: string | null });
 const tabs: Tab[] = [
   { view: "lecture", label: "Overview", why: "" },
   { view: "simple", label: "Simple notes", why: "No simple notes for this lesson" },
   { view: "detailed", label: "Detailed notes", why: "No detailed notes for this lesson" },
   { view: "super", label: "Super-detailed", why: "No super-detailed notes for this lesson" },
+  // only a few lessons have one yet, so the tab is left out (not greyed out) elsewhere
+  { view: "deep", label: "Deep dive", why: "", hideIfMissing: true },
   { view: "slides", label: `Slides${lesson.slides ? ` (${lesson.slides})` : ""}`, why: "No slides for this lesson" },
   { href: lesson.lecture?.youtubeId ? withBase(base, `videos/${lesson.id}/`) : null, label: "Video", why: "No lecture video has been added for this lesson yet" },
   { view: "podcast", label: "Podcast", why: "No summary podcast has been added for this lesson yet" },
@@ -66,6 +68,7 @@ const sub = [
     <nav class="lesson-tabs" aria-label="Lesson resources">
       {tabs.map((t) => {
         const href = "view" in t ? (lessonHasView(lesson, t.view) ? u(t.view) : null) : t.href;
+        if (!href && t.hideIfMissing) return null;
         const current = "view" in t && t.view === view;
         return href
           ? <a href={href} aria-current={current ? "page" : undefined}>{t.label}</a>

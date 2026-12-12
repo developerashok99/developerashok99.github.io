@@ -1,5 +1,5 @@
 // Diagram explanations (content/diagram-notes/<lesson>.json):
-//   node scripts/diagram-notes.mjs extract day14   → the lesson's detailed-notes diagrams with their boxes, hashes and nearby text (JSON)
+//   node scripts/diagram-notes.mjs extract day14   → the lesson's detailed-notes and Deep dive diagrams with their boxes, hashes and nearby text (JSON)
 //   node scripts/diagram-notes.mjs check [day14]   → coverage: diagrams with no explanations, missing boxes, stale entries (exit 1 on stale/unknown)
 import fs from "node:fs";
 import path from "node:path";
@@ -12,7 +12,11 @@ const { diagramHash, parseDiagram, checkNotes } = await server.ssrLoadModule("/s
 
 /** the mermaid blocks of a notes file, each with the heading it sits under and the text around it */
 function diagramsOf(lesson) {
-  const file = path.join(ROOT, ".notes/detailed", `${lesson}.md`);
+  // the detailed notes, then the lesson's Deep dive notes (content/deep-dive/), which have their own diagrams
+  return [path.join(ROOT, ".notes/detailed", `${lesson}.md`), path.join(ROOT, "content/deep-dive", `${lesson}.md`)].flatMap(diagramsIn);
+}
+
+function diagramsIn(file) {
   if (!fs.existsSync(file)) return [];
   const text = fs.readFileSync(file, "utf8");
   const out = [];
