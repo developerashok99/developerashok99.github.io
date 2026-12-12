@@ -1,0 +1,74 @@
+{
+ "lesson": "day09",
+ "diagrams": [
+  {
+   "hash": "abd63d3d2860",
+   "overview": "The four main areas of the Anypoint Studio window. Learn where each one is, so you never hunt for a panel in the middle of real work.",
+   "boxes": {
+    "PE": "Every project in your workspace, listed alphabetically. You open XML files, pom.xml and property files from here. If a file seems missing, expand the project's src folders here first.",
+    "Canvas": "The big middle area where you build. It shows the file you opened, and its tabs switch between the visual flow, Global Elements and the raw Configuration XML.",
+    "Palette": "The list of connectors and components this project can use, such as HTTP, Logger and Transform Message. If a connector isn't there, use Add Modules to bring it in.",
+    "Bottom": "The Console shows the app starting and your Logger output, Problems lists errors, and the Mule Debugger opens when you stop at a breakpoint. If you close a tab by mistake, Window, Show View brings it back."
+   }
+  },
+  {
+   "hash": "f0a397145f3a",
+   "overview": "What Close and Delete really do to the files on disk. Watch the Delete branch: one checkbox decides whether the folder is truly gone.",
+   "boxes": {
+    "P": "Any project in Package Explorer. Its files live in a folder inside your workspace, for example ~/AnypointStudio/studio-workspace/my-project on Linux.",
+    "Close": "Close is for tidying up. Use it when you have too many projects open and want Studio to stop showing their tabs, but plan to come back later.",
+    "C1": "Nothing is lost. The project shows as closed and you can open it again with a double-click. Only Studio's view changed; the folder on disk is untouched.",
+    "Delete": "Delete asks you a question before it acts. What happens to the files depends entirely on the checkbox in that dialog.",
+    "D1": "This checkbox decides the branch. Leave it unticked and only Studio forgets the project; tick it and the folder is removed for good, which cannot be undone.",
+    "D2": "You end up here if the box was unticked. The project vanishes from Studio but its folder stays in the workspace, so creating a new project with the same name fails. Delete that leftover folder by hand to fix it.",
+    "D3": "You end up here if you ticked the box. Studio and disk are both clean, and the name is free to use again. Be sure first, because the files don't go to the trash."
+   }
+  },
+  {
+   "hash": "f5138f637cb0",
+   "overview": "How one developer hands a project to another without Git: export a jar, share the file, import it. Real teams use Git for this later, but the jar route always works.",
+   "messages": [
+    "Developer A packs the whole project into one deployable jar file. Choose the Mule Deployable Archive option so the project, with its pom.xml, can be imported again on the other side.",
+    "Developer A puts the jar somewhere both can reach, such as Teams or SharePoint. It's a single file, so it's easy to send.",
+    "Developer B downloads that jar to their own machine. Nothing is in Studio yet; it's just a file in their Downloads folder.",
+    "Developer B imports the jar through File, Import. If a project with the same name already exists in the workspace, Studio asks for a new name, like activemq-demo-1."
+   ]
+  },
+  {
+   "hash": "e9d14f439246",
+   "overview": "A workspace is a folder that holds projects, not a project itself. Two workspaces give you two completely separate project lists.",
+   "boxes": {
+    "WS": "The folder Studio stores your projects in. The instructor used D:\\WS APS on Windows; on Linux it is a normal folder such as ~/studio-workspace. Studio asks for it when it starts.",
+    "P1": "Each project is its own subfolder inside the workspace. Creating or importing a project while this workspace is active puts it here.",
+    "P2": "A second project in the same workspace. All projects here show together in Package Explorer, and you can close the ones you aren't using.",
+    "P3": "Projects in one workspace don't share code automatically; they're just neighbours. Grouping them is only about what you see in Studio.",
+    "WS2": "File, Switch Workspace restarts Studio on another folder, here D:\\WS Dummy. Use it to keep one client's work apart from another, or to start fresh if a workspace gets corrupted.",
+    "Empty": "After switching, Package Explorer shows only this workspace's projects. Your old projects aren't deleted; switch back and they're all there."
+   }
+  },
+  {
+   "hash": "ded0805fa7c2",
+   "overview": "The five menus you will actually use, and the one or two jobs each is good for. Run and Project matter more than they look.",
+   "boxes": {
+    "File": "The menu you'll open most. It covers making, sharing and switching: new projects, import, export and changing workspaces.",
+    "F1": "New Mule project, Import and Export of jars, Switch Workspace, and Restart. Restart is handy when Studio starts acting oddly after installing something.",
+    "Run": "The plain Run button always uses default settings. The Run menu lets you save a run setup with your own choices, which becomes important once you have property files per environment.",
+    "R1": "Here you set arguments for a run, for example mule.env=uat, so the app loads uat.yaml instead of dev.yaml. One saved configuration per environment saves retyping.",
+    "Project": "Controls how Studio builds your code. Usually you leave it alone until a build behaves strangely.",
+    "Pr1": "Build Automatically keeps compiling as you save. Clean throws away old build files; try it when Studio shows errors that you've already fixed.",
+    "Window": "Your rescue menu for a messy layout. It doesn't change your project, only how Studio's panels are arranged.",
+    "W1": "Show View reopens a closed panel such as Console or Problems. Reset Perspective puts every panel back to where it started.",
+    "Help": "Less frequent, but it's where you check versions and add plugins.",
+    "H1": "About shows the Studio version, like 7.12.0, which is different from the Mule runtime version. Install New Software adds plugins, for example EGit for Git support."
+   }
+  },
+  {
+   "hash": "6fa6272a4a0b",
+   "overview": "Studio has two layouts of the same window. You don't switch tools, only the arrangement of panels.",
+   "boxes": {
+    "Design": "The normal layout for building flows: Package Explorer, canvas and palette in view. You spend most of your day here.",
+    "Debug": "When you start a debug run and a breakpoint is hit, Studio moves the Mule Debugger to the front so you can see the payload and variables at each step. Switch back with the toggle at the top right."
+   }
+  }
+ ]
+}

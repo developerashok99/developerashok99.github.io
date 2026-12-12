@@ -1,0 +1,63 @@
+{
+ "lesson": "day55",
+ "diagrams": [
+  {
+   "hash": "0070b47815d1",
+   "overview": "How code reaches CloudHub, before and after CI/CD. So far you uploaded a jar by hand; in real projects a pipeline builds, tests and deploys it every time code is pushed.",
+   "boxes": {
+    "S1": "Until now you built the app in Studio on your own machine. That's fine for learning, but nobody else can see or review your code.",
+    "RM": "You exported a jar and uploaded it in Runtime Manager by hand. Manual steps are easy to forget or do differently each time, and there's no record of what was deployed.",
+    "S2": "In a real project you still write the Mule XML in Studio, but you don't deploy it yourself. Your job ends with pushing the code.",
+    "GH": "The code goes to a shared repository on GitHub or Bitbucket. Everyone works from it, and every change is kept as a version.",
+    "J": "A Jenkins pipeline, set up by the DevOps team, notices the push and starts on its own. It needs access to the repository, a Maven repository and CloudHub.",
+    "CH": "The pipeline builds the jar, runs the tests and deploys to CloudHub. If any step fails, the pipeline stops, so broken code never reaches the server."
+   }
+  },
+  {
+   "hash": "d1738e793a61",
+   "overview": "The stages a change passes through on its way to production. Each stage is a gate: fail it and the change goes no further.",
+   "boxes": {
+    "C": "A developer commits a change, such as a new field in a DataWeave mapping. Committing small changes often makes problems easy to find.",
+    "G": "The commit is pushed to the Git repository on GitHub. This is the single place the pipeline takes code from.",
+    "J": "Jenkins picks up the new commit and runs the pipeline steps in order. No one has to click deploy.",
+    "B": "Build compiles the project with Maven, using pom.xml, and packages the deployable jar. Missing dependencies or broken XML fail here.",
+    "T": "Test runs your MUnit tests, and SonarQube checks code quality against a set threshold, such as minimum coverage. Below the threshold, the pipeline stops.",
+    "St": "The jar is deployed to the staging environments first: dev, SIT and UAT. Testers and business users check it here, away from real customers.",
+    "P": "Only after passing every stage does it go to production, the live environment the public uses. With continuous deployment this step can also be automatic."
+   }
+  },
+  {
+   "hash": "463a475399c6",
+   "overview": "Why teams keep code in a repository: several people can work on one project, and every version is saved so a bad one can be undone.",
+   "boxes": {
+    "Repo": "One GitHub repository holds project X1, usually one repository per API. It's the shared copy everyone pulls from and pushes to.",
+    "D1": "Developer 1 builds feature 1 on their machine and pushes it. Their work doesn't wipe out anyone else's.",
+    "D2": "Developer 2 works on feature 2 at the same time and pushes too. Git merges both changes into the project.",
+    "V1": "Every push is kept as a version. Version 1 is known to work.",
+    "V2": "Version 2 breaks something. Because version 1 is still in the repository, you can roll back to it in minutes. In Studio alone, the old code would already be overwritten and gone."
+   }
+  },
+  {
+   "hash": "1e9f3db503c5",
+   "overview": "The software you install to try CI/CD on your own machine, and how the pieces connect. Check each one from a terminal before moving on.",
+   "boxes": {
+    "Jen": "Jenkins comes as a single file, jenkins.war. Start it with java -jar jenkins.war and open http://localhost:8080; add --httpPort=8899 if port 8080 is taken.",
+    "Java": "Jenkins and Maven both need Java; the class used JDK 11. Run java -version to check that the right version is found on your PATH.",
+    "Mvn": "Maven 3.8.6 builds Mule projects. On Windows set MAVEN_HOME and add its bin to Path in system variables; on Linux add export lines to ~/.bashrc. Open a new terminal, then check with mvn -v.",
+    "Git": "Git is the tool that pushes and pulls code. On Windows it comes with Git Bash; on Linux install it with your package manager, for example sudo apt install git.",
+    "GH": "Your GitHub account holds the remote repository. Git pushes your commits up to it and pulls other people's changes down.",
+    "Studio": "Studio has its own Java and Maven built in, so it can build without the ones you installed. It works with Git to commit and push the project to GitHub."
+   }
+  },
+  {
+   "hash": "12b2dc4279bb",
+   "overview": "Creating the repository for the practice project and adding a second branch. In real projects DevOps usually creates the repository for you.",
+   "boxes": {
+    "Acc": "Sign up for a GitHub account with your email and a password, then solve the puzzle and enter the code GitHub emails you.",
+    "NR": "Create a new repository named cicd-app-7303, marked Private so only invited people see your code, with a README and no .gitignore for now. Real names follow the API, like hr-employees-sys-api.",
+    "Main": "The repository starts with one branch, main, holding the README.md. In the branch-per-environment pattern, main is what goes to production.",
+    "Dev": "Create a develop branch from main. Day-to-day work goes here and deploys to dev, so unfinished changes never touch main."
+   }
+  }
+ ]
+}

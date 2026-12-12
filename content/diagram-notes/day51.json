@@ -1,0 +1,93 @@
+{
+ "lesson": "day51",
+ "diagrams": [
+  {
+   "hash": "d8effbe52c6d",
+   "overview": "The basic idea of messaging: the sender and the receiver never talk directly. A broker sits in the middle and holds the message until someone takes it.",
+   "boxes": {
+    "P": "The producer (also called publisher or sender) sends a message and moves on at once. It doesn't need to know who will read it, or even whether the reader is running right now.",
+    "B": "The broker, here ActiveMQ, stores the message in a queue or a topic. Because it holds the message, the two sides are decoupled: if the receiver is down, nothing is lost.",
+    "C": "The consumer (subscriber or receiver) picks up the message when it's ready and does the further work, such as inserting into SAP or a database. In Mule, the message headers become attributes and the body becomes the payload."
+   }
+  },
+  {
+   "hash": "44707b120e5c",
+   "overview": "The two kinds of destination. A queue gives each message to exactly one receiver; a topic gives a copy to every subscriber.",
+   "boxes": {
+    "S1": "The sender puts a message on a queue, for example an order to be processed.",
+    "QQ": "The queue keeps messages until a receiver takes them. Even if several apps listen, each message goes to only one of them, so nothing is processed twice.",
+    "R1": "One receiver gets the message, and once it's acknowledged the broker deletes it from the queue. Use a queue when the work must happen exactly once.",
+    "S2": "The sender publishes to a topic, for example a new employee event that several teams care about.",
+    "TT": "The topic hands a copy of each message to every subscriber. The sender sends once, no matter how many systems are listening.",
+    "RA": "Receiver 1, for example the Finance system, gets its own copy and processes it.",
+    "RB": "Receiver 2, say Payroll, gets the same message independently. A slow Payroll doesn't hold up Finance.",
+    "RC": "Receiver 3 also gets a copy. Adding a new subscriber later needs no change to the sender."
+   }
+  },
+  {
+   "hash": "c8db751224c4",
+   "overview": "When HR adds a new employee, three other systems need to know. Publishing to a topic lets HR answer quickly instead of waiting for all three calls.",
+   "boxes": {
+    "HR": "An HR person fills in the new employee form in the HR front end. They want a quick confirmation that the employee was saved.",
+    "L": "The HTTP Listener of your HR API receives the new employee details.",
+    "DB": "The employee is saved in the HR database first. This is the record of truth; if publishing fails later, you can republish from here.",
+    "Resp": "The response goes back to HR after about 200 ms. Calling Finance, Payroll and Marketing one after another would make it about 1150 ms.",
+    "Pub": "One publish to a topic replaces three API calls. It's asynchronous, so HR doesn't wait, and the flow doesn't depend on whether the other systems are up.",
+    "F": "The Finance API subscribes to the topic and receives the new employee in near real time.",
+    "Py": "The Payroll API gets its own copy and sets up salary. If it's down for a while, the other systems aren't affected.",
+    "Mk": "The Marketing API also gets a copy. Batch would be the wrong tool here: it's one record, not a huge volume."
+   }
+  },
+  {
+   "hash": "b0f6dcabea6d",
+   "overview": "The operations of the JMS connector, and the acknowledgement modes for its listener. The ack mode decides when the broker may delete a message.",
+   "boxes": {
+    "Ops": "The JMS connector, added from Add Modules, gives you these operations. With an ActiveMQ Connection it talks to the broker you run.",
+    "Pub": "Publish sends a message and doesn't wait for anyone to read it. The flow carries on at once.",
+    "Con": "Consume reads a message in the middle of a flow, only when the flow reaches that step. Useful when you need a message at a specific moment, not whenever one arrives.",
+    "ONM": "On New Message is a source, like an HTTP Listener: it starts the flow every time a message lands on the queue or topic.",
+    "PC": "Publish Consume sends a message and then waits for a reply on another destination, so it's synchronous. The difference between Publish and Publish Consume is a certification topic.",
+    "Ack": "The Ack operation tells the broker that a message is done. You only need it with MANUAL mode.",
+    "Modes": "The ack mode on On New Message decides when the broker treats a message as delivered and removes it. AUTO and MANUAL are the ones you'll use most.",
+    "A1": "AUTO is the default: the message is acknowledged when the flow finishes successfully. If the flow fails, the message is delivered again, so nothing is lost.",
+    "A2": "IMMEDIATE acknowledges as soon as the message arrives, before your flow runs. If the flow then fails, the message is already gone.",
+    "A3": "DUPS_OK is like AUTO but acknowledges lazily, so the same message may arrive twice. Only use it when duplicates do no harm.",
+    "A4": "MANUAL leaves it to you: call the Ack operation with attributes.ackId when you decide the work is done. Good for full control, but forget the Ack and the message is redelivered."
+   }
+  },
+  {
+   "hash": "c3605ba6f063",
+   "overview": "Getting a free ActiveMQ broker running on your own machine and checking it in the web console. Pick the version that matches your Java.",
+   "boxes": {
+    "D": "Download ActiveMQ Classic from the Apache site. The version must match your Java: 5.18.6 needs Java 11, 5.16 works with Java 8, 6.1.5 needs Java 17. Check yours with java -version.",
+    "X": "Extract the archive and open its bin folder. On Windows go into bin/win64; on Linux use the tar.gz download and stay in bin, where the activemq script lives.",
+    "Bat": "Start the broker: activemq.bat on Windows, or ./activemq console on Linux (./activemq start runs it in the background). It listens for clients on port 61616, the OpenWire port your Mule app connects to.",
+    "Web": "Open the web console at http://localhost:8161 and log in with admin / admin. Here you can see and manage everything on the broker.",
+    "QT": "Create a queue q.test and a topic t.test. The columns pending, consumers, enqueued and dequeued show what's waiting, who's listening, and how many messages came in and went out."
+   }
+  },
+  {
+   "hash": "f1f6ea04b307",
+   "overview": "A message's trip from Postman, through ActiveMQ and back into your Mule app. Watch the queue counters: the message stays pending until the flow finishes.",
+   "messages": [
+    "Postman calls GET /publish on your Mule app. This flow's only job is to put a message on the queue.",
+    "The Publish operation sends the message to q.test over tcp://localhost:61616 and doesn't wait. The console now shows pending 1 and enqueued 1.",
+    "A second flow with On New Message, in AUTO mode, is listening on q.test, so the broker delivers the message to it and that flow starts.",
+    "The flow is processing. With a breakpoint you can hold it here and see that the message is still pending in the console, because AUTO hasn't acknowledged it yet.",
+    "When the flow completes successfully, the acknowledgement goes to the broker. Only now does the console show dequeued 1, and the message is gone."
+   ]
+  },
+  {
+   "hash": "ce22f30b995a",
+   "overview": "VM queues pass messages between flows inside one Mule app; a broker passes them between different apps. Pick by asking whether the message leaves the app.",
+   "boxes": {
+    "F1": "Flow A finishes its part and uses VM Publish to hand the message on, instead of calling Flow B directly.",
+    "VMQ": "The VM queue lives inside the Mule runtime, not on any external server. No broker to install, but other applications can't see it.",
+    "F2": "Flow B starts from a VM Listener when a message arrives, so Flow A doesn't have to wait for it.",
+    "App1": "Everything inside this box is one application. VM works only here, between its own flows.",
+    "Br": "To reach a different application, you need a real broker: ActiveMQ with the JMS connector, or Anypoint MQ.",
+    "App2": "A second application consumes from the broker. It can be deployed, restarted or scaled separately from Application 1."
+   }
+  }
+ ]
+}

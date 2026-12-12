@@ -1,0 +1,89 @@
+{
+ "lesson": "day03",
+ "diagrams": [
+  {
+   "hash": "08dac76ac248",
+   "overview": "One question decides whether an API is also a web service: which network carries the request. The code can be identical in both cases.",
+   "boxes": {
+    "API": "Any piece of code that lets two systems talk and exchange data is an API. That is the wide family; web services are one member of it.",
+    "Q": "Ask how the request travels from the caller to the API. Think of the network as the vehicle; the API itself does not change, only the road it is reached by.",
+    "WS": "If callers reach it over the internet, it is a web service, and it is usually REST or SOAP. Being public, it needs proper security.",
+    "PA": "If it is only reachable inside the company's private network, it stays a plain API. For example, an internal HR lookup that outside users can never reach."
+   }
+  },
+  {
+   "hash": "36a550b71c43",
+   "overview": "The waiter idea with real values: three different apps ask the same ICICI API for a balance. The API serves them all and is the only thing that talks to the database.",
+   "boxes": {
+    "WA": "The net banking website, written in JavaScript, sends {acNo: 1234, reqType: Balcheck} and gets back {acNo: 1234, Bal: 25000}. It never connects to the database itself.",
+    "API": "The one API (a web service here, since it runs over the internet) accepts requests from any app. It doesn't care which device asked; it just needs a valid request.",
+    "AND": "The Android app uses the same API and gets 15000 for its customer. The bank did not build a separate backend for Android.",
+    "IOS": "The iOS app, a third technology again, uses the same API and gets 10000. One API serving many front-ends saves writing the same logic three times.",
+    "DB": "The bank's database, on the Java side, is only reached through the API. That keeps it away from attackers and hides its technology from the apps."
+   }
+  },
+  {
+   "hash": "b988e2ca0a31",
+   "overview": "REST and SOAP side by side, one fact per row. Read across each row to compare them; almost every row explains why new APIs are built in REST.",
+   "boxes": {
+    "R1": "REST accepts many formats, so you can send JSON to a mobile app and XML to an old system from the same style of API. JSON is the usual choice.",
+    "R2": "REST APIs are designed in RAML in this course, written in Design Center before you build the flow.",
+    "R3": "REST messages are small, especially in JSON with no closing tags, so they use less bandwidth and less server power. That matters on mobile networks.",
+    "R4": "A REST response can be cached and reused when the same request comes again, saving trips to the database.",
+    "R5": "Nearly all new APIs you build will be REST. Expect most of your project work to be here.",
+    "S1": "SOAP only speaks XML, wrapped in an envelope. Every request and response is XML, even for a tiny question.",
+    "S2": "A SOAP service is described by a WSDL file, which lists its operations and message shapes. You import the WSDL to call it.",
+    "S3": "All those XML tags and envelopes make SOAP messages bigger, so they need more bandwidth and processing.",
+    "S4": "SOAP's design makes caching responses impractical, so every request goes all the way to the backend.",
+    "S5": "You will meet SOAP in older banking and enterprise systems. Usually you only call those services; you rarely build new ones."
+   }
+  },
+  {
+   "hash": "025e7079b680",
+   "overview": "A simple test for caching: can the answer to this exact question ever change? If not, keep the first answer and reuse it.",
+   "boxes": {
+    "Q": "The class example: who resigned on 15 Oct 2024? It returned 5 employees (105, 106, 108, 109, 112), and the same request came 20 times a day.",
+    "A": "This question decides the branch. Data about a fixed date in the past is frozen; data about today can change any minute.",
+    "Cache": "You end up here when the answer is fixed, like resignations on a past date. Store it once and serve the other 19 requests from the cache, without touching the database.",
+    "NoCache": "You end up here when the answer can change, like resignations as of today. A cached copy could be stale, so each request must query the database fresh."
+   }
+  },
+  {
+   "hash": "548890831af3",
+   "overview": "The instructor's sketch of one API being tested: Postman sends a request, the API calls a database and Salesforce, and the response comes back. Each environment needs its own copy of these backends.",
+   "boxes": {
+    "PM": "As a developer you test your API with Postman: you send the request yourself and check the response, before any tester sees it.",
+    "API": "The API receives the request and calls the systems behind it. In each environment it must point to that environment's own database and Salesforce.",
+    "DB": "The database the API reads or writes. In Dev you use a Dev database, so your experiments can't spoil anyone else's data.",
+    "SFDC": "Salesforce (SFDC) is a second backend for the same request. Companies keep separate Salesforce sandboxes per environment for the same reason as separate databases."
+   }
+  },
+  {
+   "hash": "e2b233bf4082",
+   "overview": "The road your code travels from your laptop to real users. Each stop is a separate environment with its own people and its own question to answer.",
+   "boxes": {
+    "Dev": "Your own environment. You check that the code works at a basic level, and it's fine to break things here.",
+    "SIT": "Testers try hard cases here: wrong data types, missing fields, error paths. They use their own isolated systems so their tests stay reliable.",
+    "UAT": "The business users or client check that it does what they asked for. Passing here means they accept it.",
+    "PreProd": "A copy close to production, used for performance tests: can it handle the real load, say thousands of requests a minute?",
+    "Prod": "The live system that real customers use. Mistakes here cost money and trust, which is why the earlier stops exist.",
+    "DR": "A synced copy in another city's data center, for example Hyderabad if production is in Mumbai. If the main site goes down, traffic moves here instead of the business stopping for days."
+   }
+  },
+  {
+   "hash": "b0550ddfc772",
+   "overview": "Two ways to set up databases. The top half shares one database between teams and gets into trouble; the bottom half gives each environment its own.",
+   "boxes": {
+    "D1": "A developer testing rough code writes odd rows, deletes records or changes values. On a shared database, that mess lands where others are working.",
+    "SharedDB": "One database for everyone means one team's test can quietly break another's. A QA test may fail only because a developer changed the data.",
+    "Q1": "The QA team expects the data to be as they prepared it. On the shared database, their results can't be trusted.",
+    "D2": "Now the developer has a Dev database to themselves. Break whatever you like; no other team is affected.",
+    "DevDB": "Holds only development data. Its connection details differ from QA and Prod, which is why later lessons move them into property files.",
+    "Q2": "QA tests against its own database, so when a test fails, it fails because of the code, not because someone else touched the data.",
+    "QADB": "Holds the testers' prepared data, separate from Dev and Prod. Smaller companies may skip some environments to save cost.",
+    "P2": "Production uses real customer data, which must never be touched by testing.",
+    "ProdDB": "The live database. Keeping it separate means no test anywhere can corrupt real customer records."
+   }
+  }
+ ]
+}

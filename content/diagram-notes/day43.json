@@ -1,0 +1,40 @@
+{
+ "lesson": "day43",
+ "diagrams": [
+  {
+   "hash": "ebf5752a2142",
+   "overview": "A loan application where the customer gets an answer quickly while the slow document upload carries on in the background. The dotted line is the part nobody waits for.",
+   "boxes": {
+    "C": "The customer sends the loan request together with scanned documents. They want a quick yes or no, not to stare at a spinner while files upload.",
+    "L": "The HTTP Listener receives the request and starts the flow. Everything after it decides how long the customer waits.",
+    "P": "The eligibility checks (PAN, Aadhaar, CIBIL score) take about 500 ms. The answer depends on them, so they must finish before you reply.",
+    "A": "The document upload is wrapped in an Async scope. Mule hands it a copy of the event and moves on at once, so this slow step no longer delays the response.",
+    "R": "The customer hears loan accepted after about half a second. Without Async they would wait the extra 4 seconds for the upload too.",
+    "FTP": "The upload to the FTP or SFTP server finishes about 4 seconds later. If it fails, the customer is never told, so log it or use a queue for retries; design it to be reliable."
+   }
+  },
+  {
+   "hash": "838c3d9f4233",
+   "overview": "The same call twice: first with a plain Flow Reference, where the parent waits and takes the child's result; then inside Async, where the parent answers at once and keeps its own payload.",
+   "messages": [
+    "Postman calls GET /async. This first run uses a plain Flow Reference to the child flow.",
+    "The parent calls the child flow and stops to wait. The child works on the same event, so anything it changes is what the parent continues with.",
+    "The child finishes and returns its payload, child flow payload, plus any variables it set. They replace the parent's payload and add to its vars.",
+    "So Postman receives 200 with the child's payload. The response took as long as the parent and child together.",
+    "The same request again, but now the Flow Reference sits inside an Async scope.",
+    "Async gives the child a copy of the event and does not wait. Fire and forget: nothing the child does comes back to the parent.",
+    "The parent carries on with its own payload and answers right away, so Postman sees parent flow payload. Any error in the child will never reach the caller.",
+    "The child keeps running on its own and finishes later. Its payload and variables are simply thrown away when it ends."
+   ]
+  },
+  {
+   "hash": "8ccaff74eeff",
+   "overview": "Every DataWeave script has the same two parts, split by three dashes. The header says what comes in and what goes out; the body says how.",
+   "boxes": {
+    "H": "The header holds directives: %dw 2.0 for the language version, an optional input line, and the output type such as output csv header=false. Writer options like header=false or skipNullOn go here too.",
+    "D": "The three dashes separate the header from the body. Leave them out when you have directives and the script won't compile.",
+    "B": "The body is the actual transformation: the expression that builds the output from payload, vars and attributes. Its result is written in the format the header asked for."
+   }
+  }
+ ]
+}

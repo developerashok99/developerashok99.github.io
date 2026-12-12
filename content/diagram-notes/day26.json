@@ -1,0 +1,122 @@
+{
+ "lesson": "day26",
+ "diagrams": [
+  {
+   "hash": "5e64c1b51534",
+   "overview": "Why a finished spec goes to Exchange right away. Keeping it unpublished is possible, but two other parts of the platform expect to find it in Exchange.",
+   "boxes": {
+    "Spec": "The Employee API spec is done: root RAML, data types, examples and the headers fragment as a dependency. It still lives only in Design Center.",
+    "Q": "You could leave it there, so the question is whether anyone else needs it. In a real project the answer is almost always yes: Studio and API Manager both do.",
+    "Unpub": "Leaving it unpublished works for you alone, but nobody can import it, find it or apply policies to it. Teams treat this as unfinished work.",
+    "Publish": "Publish to Exchange as soon as the spec is ready. Every developer in your organization can then see it, without any extra sharing step.",
+    "R1": "When you create the Mule project in Studio, the usual import option pulls the spec from Exchange. No published asset means nothing to import.",
+    "R2": "Later, API Manager creates the managed API from the same Exchange asset and attaches policies like Client ID Enforcement to it. Exchange is the shared source for both."
+   }
+  },
+  {
+   "hash": "d96a08a90d23",
+   "overview": "The main views you see in Exchange. They differ in who made the asset and who can see it.",
+   "boxes": {
+    "Exchange": "Exchange is Anypoint's central catalogue where MuleSoft assets are saved and published. Think of it as an app store for APIs, connectors and reusable pieces.",
+    "All": "All Assets shows everything you can access: MuleSoft's own connectors and templates plus what your organization published. Filter by type to find things faster.",
+    "Mine": "Your organization's view lists the REST APIs and fragments your team published, like hr-employees-sapi-7303 and common-headers-fragment.",
+    "Shared": "Shared with me lists assets that someone added you to as a collaborator, by email. You see them here only after they share them with you.",
+    "MyApps": "My Applications lists client applications that requested access to APIs, with their client ID and secret. You'll use those later when policies such as Client ID Enforcement are applied.",
+    "Types": "Assets have types: connectors, DataWeave libraries, examples, policies, fragments, REST and SOAP APIs, templates and more. The type controls how Studio or API Manager can use the asset."
+   }
+  },
+  {
+   "hash": "10d634daed99",
+   "overview": "How an asset gets its type when you publish. From Design Center it's detected for you; publishing from scratch means you fill it in yourself.",
+   "boxes": {
+    "A": "When you click Publish in Design Center, or publish from inside Exchange, the platform already knows what the project is.",
+    "B": "An API spec project becomes a REST API asset; a fragment project becomes a fragment. You only confirm the version and lifecycle state.",
+    "C": "If you create a new asset directly in Exchange from your own files, nothing is known about it yet, so you describe it.",
+    "D": "You enter the name, choose the asset type, such as REST API, SOAP API, AsyncAPI or example, and set the lifecycle to Development or Stable. Pick the wrong type and Studio may not import it."
+   }
+  },
+  {
+   "hash": "c593b05a1ae6",
+   "overview": "Two ways to let others test your spec from Exchange: invite named people, or open a public portal that works without any login.",
+   "boxes": {
+    "Share": "From the asset's Share menu you choose who gets access. Inside your own organization everyone can already see it, so this is for people outside it.",
+    "Collab": "Add collaborators by email; the asset then shows up in their Shared with me view. Good for named developers who have Anypoint accounts.",
+    "Portal": "In the public portal settings you mark a chosen version as Public and save. Only that version is exposed, not your whole organization.",
+    "URL": "You get a link to the public portal page with the documentation and a tester. Treat the link carefully, because anyone who has it can use it.",
+    "Anyone": "Testers and business users open the link and send requests with no Anypoint login. In class, removing a comma from the body gave an Invalid schema error, proving validation runs there too."
+   }
+  },
+  {
+   "hash": "d357880ab41d",
+   "overview": "Three ways to bring the spec into a new Mule project in Studio. Importing the published API from Exchange is the one you'll use most.",
+   "boxes": {
+    "New": "In Studio choose New Mule Project and, in the API section, point it at your spec. Studio then scaffolds flows from it, so the choice here decides where the spec comes from.",
+    "Opt1": "Import a published API: click + next to the dependencies, choose From Exchange, add your Anypoint account and pick the version, such as 1.0.0. The spec is added to the project as a pom.xml dependency.",
+    "Opt2": "Import from a local file: download the spec from Design Center as a zip and pick it in Studio. This works even when Studio can't log in to Anypoint.",
+    "Opt3": "Download from Design Center: Studio connects to Design Center directly and fetches the project. It works, but it skips the published, versioned asset everyone else uses.",
+    "Used": "Most teams use the Exchange import because everyone builds from the same published version, and updating to a new version later is a simple dependency change.",
+    "Fallback": "Use the zip import when SSL, proxy or network problems stop Studio from reaching the platform, for example on a locked-down office network. You lose the automatic link to Exchange.",
+    "Seamless": "The Design Center route is fine, but Exchange keeps versions in step more smoothly. When the spec changes, Exchange gives you a clear new version to update to."
+   }
+  },
+  {
+   "hash": "6c5778e2cc28",
+   "overview": "What Studio generates when it scaffolds from the spec: one entry flow with a listener and the APIkit Router, plus one empty flow per resource and method.",
+   "boxes": {
+    "Import": "Once the spec is in the project, Studio reads every resource, method, header and data type in it. That's all it needs to build the skeleton.",
+    "Scaffold": "Scaffolding writes the flows for you. A badly broken spec fails here with a red error, but a quietly wrong spec can scaffold cleanly, so still test every flow.",
+    "Listener": "The main flow has one HTTP Listener on /api/*, so every request to the API arrives in the same place. The listener no longer checks paths; the router does.",
+    "Router": "The APIkit Router compares each request with the spec: path, method, headers and body schema. Anything that doesn't match is rejected here, before your logic runs.",
+    "Flows": "One flow per resource and method, such as post:\\employees:application\\json:hr-employees-sapi-7303-config. Each starts with a sample response; you replace it with the real logic."
+   }
+  },
+  {
+   "hash": "29d9104dadc0",
+   "overview": "The router finds flows by their generated names. Change the name and the link between a request and its flow breaks.",
+   "boxes": {
+    "Spec": "The resource paths, methods and media types in the spec decide the names Studio gives to the flows.",
+    "Names": "A name like post:\\employees:application\\json:hr-employees-sapi-7303-config holds the method, the path, the media type and the router config. Each part has a meaning, in a fixed order.",
+    "Router": "When a POST to /api/employees arrives with a JSON body, the router builds the same pattern and looks for a flow with exactly that name.",
+    "Rename": "Renaming the flow to something friendly like createEmployee, or swapping the order of its parts, looks harmless in Studio. There's no error when you save.",
+    "Break": "At runtime the router can't find a matching flow, so the request isn't routed. Calls that worked before fail, often with a Not Implemented error. Leave these names exactly as generated."
+   }
+  },
+  {
+   "hash": "1c5f02d1e295",
+   "overview": "Which flow names you may change and which you must leave alone.",
+   "boxes": {
+    "Safe": "Private flows and sub flows you add yourself, like a db-insert-employee flow, are called with Flow Reference by name. Rename them freely, as long as you update the Flow Reference.",
+    "Unsafe": "The generated resource and method flows, like post:\\employees:..., are matched by the router through their names. Never rename them. To add a resource, change the spec, republish and re-import instead."
+   }
+  },
+  {
+   "hash": "bc6bb14eea84",
+   "overview": "Three kinds of flow, told apart by two things: whether they have a source and whether they have error handling.",
+   "boxes": {
+    "Main": "A main flow starts on its own when something happens, like an HTTP request. The scaffolded hr-employees-sapi-7303-main flow is one.",
+    "Source": "The source is the first component, such as an HTTP Listener or Scheduler. Having a source is what lets the flow start without being called by another flow.",
+    "ErrH": "A main flow has its own error handling section. In the scaffolded main flow it holds an On Error Propagate for each APIKIT error type, mapping them to 400, 404, 405 and so on.",
+    "Private": "A private flow has no source, so it runs only when another flow calls it with Flow Reference. The scaffolded resource flows are private flows called by the router.",
+    "PErr": "A private flow can still have its own error handling, so it can catch and handle its own errors before they go back to the caller.",
+    "Sub": "A sub flow is the simplest: just a list of components you reuse by Flow Reference. It runs inside the caller's context.",
+    "NoSource": "A sub flow has no source and no error handling of its own. If something fails inside it, the error goes straight to the calling flow's error handler."
+   }
+  },
+  {
+   "hash": "6a9131d4fb41",
+   "overview": "Three test requests run in debug mode. The first one succeeds; the other two are rejected by the APIkit Router before any resource flow runs.",
+   "messages": [
+    "The client sends GET /api/employees/1000 with the required headers. The path and method exist in the spec, so this one should work.",
+    "The listener on /api/* accepts it and hands it to the router. The listener checks nothing beyond the base path.",
+    "The router finds that GET on /employees/{empid} matches the spec and the headers are valid, so it calls the get:\\employees\\(empid) flow.",
+    "The GET flow returns 200 with the employee details. At this stage it is the example data from the flow, since no database is connected yet.",
+    "Now the client calls /api/employees1, a typo in the path. Watch where this one gets stopped.",
+    "The listener still accepts it, because /api/* matches any path under /api. Before APIkit, a fixed listener path would have rejected it here.",
+    "The router finds no such resource in the spec and returns 404 with the message Resource not found. No resource flow ran, so the rejection happened at router level.",
+    "The client sends POST /api/employees with a malformed body, for example a missing comma or a missing required field.",
+    "The listener passes the request to the router as usual, since it doesn't look at the body.",
+    "The router checks the body against the data type, fails, and raises APIKIT:BAD_REQUEST. The main flow's error handler turns that into a 400 Bad Request, so your POST flow never sees bad data."
+   ]
+  }
+ ]
+}

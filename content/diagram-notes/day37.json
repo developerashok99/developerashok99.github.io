@@ -1,0 +1,49 @@
+{
+ "lesson": "day37",
+ "diagrams": [
+  {
+   "hash": "f0e9c72b01b6",
+   "overview": "How the IP allowlist and blocklist policies decide. The gateway reads the caller's address from a header and either lets the request through or answers 403.",
+   "boxes": {
+    "PM": "Postman calls the API on CloudHub. You don't add any IP header yourself; the load balancer in front of the app adds X-Forwarded-For with your public IP.",
+    "GW": "The policy reads the address with attributes.headers['x-forwarded-for'] and compares it with the list. You can give single IPs or a CIDR range like 10.1.25.0/24.",
+    "App": "With an allowlist, your IP is on it; with a blocklist, your IP is not on it. Either way the request reaches policies-demo-api and returns 200.",
+    "R": "Otherwise the gateway answers 403 The IP Address is invalid, showing the IP it saw. In class, adding that exact IP to the allowlist fixed it. Use these policies with care: cloud callers can change IP when their servers are replaced."
+   }
+  },
+  {
+   "hash": "688dd0c2df1d",
+   "overview": "JSON Threat Protection checks the body's size and shape at the gateway. A body that breaks a limit is rejected before your app spends memory on it.",
+   "boxes": {
+    "Req": "A body with very deep nesting, very long strings or thousands of keys can eat memory and CPU. It may be an attack, or just a broken client.",
+    "GW": "The policy has limits like max container depth, max string length, max key name length and max entries per object. In class depth was 1 and strings 25 characters; -1 means no limit.",
+    "L": "A body inside every limit goes on to the Listener, APIkit Router and your flow as usual. The policy adds very little delay for normal requests.",
+    "R": "A body over any limit gets 400, for example Container depth has been exceeded. The Listener never reads it, which is safer than waiting for APIkit's RAML check."
+   }
+  },
+  {
+   "hash": "bae1f15ddbe3",
+   "overview": "Setting up Rate Limiting SLA from tiers to enforcement. Each consumer's limit comes from the tier it chose when asking for access.",
+   "boxes": {
+    "T": "In API Manager you define SLA tiers on the API: silver allows 2 requests per 30 seconds, gold 3 and diamond 5. A tier can be approved automatically or need manual approval.",
+    "RA": "A consumer clicks Request access in Exchange, picks its application and chooses a tier. The tier choice is what sets its limit later.",
+    "C": "The request becomes a contract in API Manager. For a manual tier, you approve it there. To move a consumer to another tier, revoke and delete the contract, then request again.",
+    "P": "The Rate Limiting SLA policy reads each caller's client ID and applies that consumer's tier limit. It already checks client IDs, so don't add a separate Client ID Enforcement policy with it.",
+    "E": "When a consumer goes over its own tier, for example a 3rd request in 30 seconds on silver, it gets 429 Quota has been exceeded. Other consumers keep working."
+   }
+  },
+  {
+   "hash": "79c4d2b63ab4",
+   "overview": "Spike Control's decision loop with the class values: 5 requests per 10 seconds, wait 1000 ms, at most 2 waits. Follow a request that arrives when the window is full.",
+   "boxes": {
+    "In": "A request reaches the gateway. Spike Control counts how many requests came in during the last 10 seconds, a window that slides with time.",
+    "Q": "If fewer than 5 requests arrived in the last 10 seconds, there is room. This check runs again after each wait.",
+    "OK": "There is room, so the request goes to the app and the client gets 200. In class, extra requests also ended here, just a bit later.",
+    "QL": "No room right now, so the gateway tries to hold the request in a queue. If the queue is already full, there is nowhere to hold it.",
+    "Rej": "The request is turned away with a too-many-requests error. This only happens after Spike Control has tried to wait, unlike Rate Limiting which rejects at once.",
+    "W": "The request waits for the delay time, 1000 ms, while the window slides and old requests drop out. Keep this short because the client is waiting for a reply.",
+    "A": "With delay attempts set to 2, the request may wait twice. If attempts are left, it goes back to check for room; if not, it is rejected."
+   }
+  }
+ ]
+}

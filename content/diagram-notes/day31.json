@@ -1,0 +1,86 @@
+{
+ "lesson": "day31",
+ "diagrams": [
+  {
+   "hash": "6fbe11cd145e",
+   "overview": "Where the course stands after about 40 hours. The middle box is today's turning point: from building APIs to protecting them.",
+   "boxes": {
+    "Done": "You can already build, transform, deploy and configure an API: flows, basic DataWeave, deploying locally and to CloudHub, calling REST APIs, property files, Choice and APIkit scaffolding. That is the full build-an-API skill set.",
+    "Now": "Security and policies start now. A working API that anyone can call, as often as they like, is not ready for real users, so this part decides who gets in and how much.",
+    "Pending": "Still ahead are more connectors and patterns, such as SOAP, File and FTP, Object Store, Scatter-Gather, batch and Salesforce, plus CI/CD and a deeper DataWeave block. Each builds on what you already know."
+   }
+  },
+  {
+   "hash": "f279254b489d",
+   "overview": "A gateway stands in front of your API like a watchman at a gate. Notice that a rejected request goes straight back to the client and never touches your flow.",
+   "messages": [
+    "The client sends its request along with whatever proof the API asks for, such as a client ID and secret or a token. The client talks to the gateway, not directly to your flow.",
+    "The gateway runs every policy attached to the API: is this a known client, is the body shaped correctly, has it gone over its limit? This all happens before your code runs.",
+    "Only a request that passes every check is handed on to the Mule flow. Your flow can focus on business logic because the security checks are already done.",
+    "The API processes the request and the client gets the normal response, for example 200 with the employee data.",
+    "If any check fails, the gateway answers right away with an error like 401 or 429. Your flow never sees the request, so it uses no CPU or memory on it."
+   ]
+  },
+  {
+   "hash": "5375659e8522",
+   "overview": "Choosing between MuleSoft's two gateways. One question decides it: are all your APIs Mule apps, or do you also have APIs built in other technologies?",
+   "boxes": {
+    "Q": "Look at what the gateway has to protect. If every API is a Mule app, the simple built-in option works. If some are Java Spring Boot or Node apps, you need something that sits outside Mule.",
+    "Mule": "The Mule Gateway is built into the Mule runtime, so a Mule app gets policies with no extra server. The limit is that a non-Mule app has no Mule runtime, so it cannot use it.",
+    "Flex": "Flex Gateway runs on its own, on a server or container you manage, and can protect any HTTP API. That makes it a rival to Kong and Tyk when a company compares gateways."
+   }
+  },
+  {
+   "hash": "3bef71f0cd67",
+   "overview": "Where a proxy is worth paying for in an API-led design. Only the outside-facing edge gets one; the internal layers are governed without extra apps.",
+   "boxes": {
+    "Ext": "A mobile app, partner or website calling from outside your network. This is the traffic you trust least, so it is where protection matters most.",
+    "Proxy": "A proxy is a separate small Mule app placed in front of the real API that enforces the policies. It needs its own workers, CPU and memory, so it costs real money.",
+    "Exp": "The Experience API is the one exposed to outside consumers. Putting the proxy in front means outsiders never reach it directly.",
+    "Proc": "The Process API is called only by the Experience API inside your network. Adding another proxy here would cost resources and add little safety.",
+    "Sys": "The System API talks to the database for the layers above it. It is also internal, so its policies are applied directly to the app.",
+    "DB": "The database itself is never exposed. Only the System API holds the credentials to reach it.",
+    "NoProxy": "For internal apps, API Autodiscovery links the running Mule app to its API in API Manager, and the policies run inside that app's built-in gateway. No second app is needed."
+   }
+  },
+  {
+   "hash": "c82cd168fad1",
+   "overview": "How a deployed app and API Manager find each other. There are two separate handshakes: first prove you belong to the organisation, then say which API you are.",
+   "messages": [
+    "When you deploy, you add the organisation's Anypoint client ID and secret as properties. They let the app's runtime log in to the control plane; without them API Manager will not talk to it at all.",
+    "The app then sends its API instance ID, set in the API Autodiscovery global element. This tells API Manager exactly which API entry, and so which policies, belong to this app.",
+    "API Manager sends back the policies attached to that instance, and the app's gateway starts enforcing them on every request.",
+    "Once the app has connected, the API's status in API Manager changes from Unregistered to Active. If it stays Unregistered, check the client ID, secret and instance ID first."
+   ]
+  },
+  {
+   "hash": "ae07b094318d",
+   "overview": "The policy catalogue sorted into four groups. Knowing which group a policy belongs to helps you answer interview questions about why you would use it.",
+   "boxes": {
+    "Security": "These decide who may call the API and what they may send: OAuth and JWT check tokens, Basic Auth checks a username and password, threat protection blocks dangerous bodies, IP lists filter by address.",
+    "QoS": "Quality of Service policies protect the API from too much traffic and speed it up. Rate limiting and spike control cap requests; caching answers repeated questions without running the flow.",
+    "Compliance": "Client ID Enforcement makes every consumer identify itself with an ID and secret. CORS controls which browser websites may call the API.",
+    "Trouble": "These help you investigate problems: Message Logging records requests and responses, and Header Injection or Removal adds or strips headers as traffic passes through."
+   }
+  },
+  {
+   "hash": "f434d656ac4f",
+   "overview": "Why Basic Authentication is the weakest option. Follow the arrows to see how one shared password makes consumers impossible to tell apart.",
+   "boxes": {
+    "BA": "The Basic Auth policy asks every caller for a username and password and checks it at the gateway. It is quick to set up, which is why it is common.",
+    "Same": "There is usually just one pair of credentials for the API, and every consumer gets the same pair. The API cannot tell which consumer is which.",
+    "Risk": "If Consumer 1 passes the password to Consumer 4, Consumer 4 gets full access and the logs look the same. Client ID Enforcement fixes this by giving each consumer its own ID."
+   }
+  },
+  {
+   "hash": "6fa4da351b36",
+   "overview": "Security should match how exposed each layer is. The arrows show strong protection at the outside edge and lighter checks on internal calls.",
+   "boxes": {
+    "Ext": "Outside consumers come over the internet, where anyone could be listening or pretending. That is why this hop gets the strongest security.",
+    "Exp": "The Experience API faces the outside, so it uses HTTPS to encrypt traffic and OAuth to check who the caller is. Basic Auth alone would be too weak here.",
+    "Proc": "The Process API is reached only from inside the company network. Lighter checks like Client ID Enforcement are usually enough, though banks may still need more because auditors require it.",
+    "Sys": "The System API is the deepest layer and is called only by Process APIs. It still gets basic protection, but strong external-style security here would mostly add cost."
+   }
+  }
+ ]
+}

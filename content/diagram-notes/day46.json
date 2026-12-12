@@ -1,0 +1,38 @@
+{
+ "lesson": "day46",
+ "diagrams": [
+  {
+   "hash": "97dcfb018718",
+   "overview": "A customer's journey with a business, and Salesforce recording each stage. That's why so many integrations read from or write to Salesforce.",
+   "boxes": {
+    "M": "Marketing campaigns, ads and events bring in people who might buy. This is where the journey starts.",
+    "L": "A lead is someone interested but not yet buying; you know their phone or email. Sales teams follow up on leads.",
+    "C": "When the lead buys, they become a customer. Orders, accounts and contacts are now recorded about them.",
+    "S": "After the sale come returns, warranty claims and complaints. The service team needs the full history to help.",
+    "SF": "Salesforce is a CRM sold as SaaS: it stores every stage in one place, in objects such as Lead, Account and Case. As a Mule developer you don't build Salesforce screens; you move data in and out of it."
+   }
+  },
+  {
+   "hash": "0b8057aa0498",
+   "overview": "A simple Mule app that queries Salesforce and returns accounts as JSON. Watch the login: Basic Authentication needs three things, not two.",
+   "messages": [
+    "Postman calls GET /sfquery on the salesforce-demo app, running locally on port 8081.",
+    "The Salesforce Query operation runs a SOQL query. With Basic Authentication it logs in using username, password and the security token; without the token the login is refused.",
+    "Salesforce returns the matching records as a Java collection. Postman can't show Java directly, so it must be converted.",
+    "A Transform with output json turns the Java records into JSON. You can also pick only the fields you need here.",
+    "Postman gets 200 with an array of account objects: Id, type, Name, Website and Type, matching the fields in your SELECT."
+   ]
+  },
+  {
+   "hash": "c79e6abb1eb5",
+   "overview": "A Query always returns an array, however many records match. Plan your DataWeave for that, even when you expect exactly one record.",
+   "boxes": {
+    "Q": "The Query operation runs your SOQL, for example SELECT Id, Name FROM Account WHERE Name = 'A Company'.",
+    "N": "How many records match the WHERE clause decides the shape of the result, but it is always an array.",
+    "E": "No records matched: you get an empty array, not an error and not null. Check for this with isEmpty(payload) if the next step needs a record.",
+    "O": "One record matched: you still get an array with one object inside. Use payload[0] to reach it, not payload.Name directly.",
+    "H": "100 records matched: an array of 100 objects. Use map to transform each one."
+   }
+  }
+ ]
+}

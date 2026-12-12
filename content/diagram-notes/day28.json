@@ -1,0 +1,133 @@
+{
+ "lesson": "day28",
+ "diagrams": [
+  {
+   "hash": "9b627912fd08",
+   "overview": "Why you copy request details into variables at the start of a flow. The first outbound HTTP call replaces the attributes, but variables survive.",
+   "messages": [
+    "The request arrives with its headers, query parameters and URI parameters in attributes, such as the transaction-id header and empid. Right now they hold the caller's values.",
+    "At the start of the flow you copy them into variables, with Set Variable or one Transform Message. In class this was a sub flow called initialize-variables-sub-flow.",
+    "Later the flow calls another system with the HTTP Request connector, for example a third-party API. That call sends a request of its own.",
+    "When the response comes back, attributes now describe that response: its status code and headers. The original transaction-id and URI params are no longer in attributes.",
+    "Variables only change if you change them, so vars.headers still holds the caller's values. Your loggers and final response can keep using them safely."
+   ]
+  },
+  {
+   "hash": "9b2e3abe51bf",
+   "overview": "Four ways to build the same starting variables. They all work; your team's existing convention decides which one you use.",
+   "boxes": {
+    "Need": "The flow needs headers, URI params, query params, a correlation ID and the transaction ID saved early, so later steps can use them after attributes change.",
+    "M1": "Five Set Variable components, one per value. Very easy to read in the canvas, but the flow gets long and you have five components to maintain.",
+    "M2": "One Transform Message with five outputs, each written to its own variable. Compact, and one place to look, which is why many teams prefer it.",
+    "M3": "One variable holding an object with fields like queryParams, uriParams and headers. You then read vars.request.headers, and everything travels together under one name.",
+    "M4": "Some teams also store the incoming payload in a variable, such as vars.requestPayload. Later steps change the payload, so this keeps the original body for logging or the final response.",
+    "Verdict": "None of these is wrong. Before writing your own, clone an existing project from your company's repository and follow the pattern it already uses."
+   }
+  },
+  {
+   "hash": "85e595063a05",
+   "overview": "The one rule when making many variables in a single Transform Message: they can't depend on each other. A dependent value needs a separate, later step.",
+   "boxes": {
+    "Q": "Say the query-param variable needs the value of the URI-param variable, for example to build a filter from empid. One value needs the other to exist first.",
+    "Fail": "Inside one Transform Message, every output is worked out from the same starting state. The new URI-param variable doesn't exist yet, so the dependent one gets null or an error.",
+    "Fix": "Create the URI-param variable first, in its own Set Variable or Transform Message. After that step finishes, vars has the value.",
+    "Then": "Now a second step builds the query-param variable from it. The order of components decides what each step can see.",
+    "Indep": "Values that only read from attributes or payload, not from each other, have no such ordering problem.",
+    "Together": "Those can all be made in one Transform Message at once, like headers, uriParams and queryParams copied straight from attributes. That's the usual case."
+   }
+  },
+  {
+   "hash": "596c2bc9ce95",
+   "overview": "JSON Logger is a connector from Exchange with one shared configuration that every logger uses. In class it was explained, while the project kept the core Logger writing JSON.",
+   "boxes": {
+    "Global": "You create the JSON Logger configuration once as a global element. Many organisations build or customise it and publish it to Exchange, then every project imports it.",
+    "L1": "The logger in the POST flow picks that configuration from a drop-down. It doesn't repeat any settings of its own.",
+    "L2": "The PATCH flow's logger selects the same configuration, so its output has the same format as POST's.",
+    "L3": "The GET flow's logger does too. Change a setting in the global configuration and all three loggers follow at once.",
+    "Mask": "The shared settings include things like whether JSON is indented and which fields to mask, such as salary or PAN. Masking is covered properly on Day 29."
+   }
+  },
+  {
+   "hash": "563641d92217",
+   "overview": "The indent setting decides whether JSON output is spread across lines or packed into one. It's a trade between easy reading and small size.",
+   "boxes": {
+    "True": "By default DataWeave writes JSON with indent = true. You don't need to set anything to get it.",
+    "Pretty": "Each field sits on its own line with spacing, so a person reading a log or a response can scan it easily. But every line break and space adds bytes.",
+    "False": "Writing output application/json indent = false in DataWeave turns the formatting off. The class loggers used exactly this.",
+    "Compact": "The whole JSON goes on one line. It's harder to read by eye, but lighter to send and store, and one log event stays on one line, which log tools handle better."
+   }
+  },
+  {
+   "hash": "cb37392c6148",
+   "overview": "A first look at log levels. An INFO logger always prints with the default setup; a DEBUG logger stays silent unless you switch DEBUG on.",
+   "boxes": {
+    "Info": "Set a Logger to INFO for messages you always want, like flow start and end. The default log4j2.xml has the root level at INFO.",
+    "Always": "Because the configured level is INFO, every INFO message is written, in Studio's console and in the deployed app's logs.",
+    "Debug": "Set a Logger to DEBUG for detail you only need while hunting a problem, like the full database result. It prints only if that category is set to DEBUG in log4j2.xml.",
+    "Rare": "Normally DEBUG lines are skipped, which saves log space. When something goes wrong you turn DEBUG on, collect the detail, then turn it off again. It has nothing to do with whether an error happened."
+   }
+  },
+  {
+   "hash": "001d26c72ea3",
+   "overview": "Typing the flow name into a log message breaks as soon as you copy the logger. The flow.name and app.name values always tell the truth.",
+   "boxes": {
+    "Hardcode": "You write \"flowName\": \"post-employee-flow\" as fixed text in the logger. It looks fine in the flow where you wrote it.",
+    "Risk": "Copy that logger into the PATCH flow and it still says post-employee-flow. Someone reading production logs would look in the wrong flow for the problem.",
+    "Dynamic": "Write \"flowName\": flow.name and \"applicationName\": app.name instead. Mule fills these in at runtime from wherever the logger actually is.",
+    "Auto": "Paste the same logger anywhere and it reports the right flow and app automatically. That makes one logger template safe to reuse across every flow."
+   }
+  },
+  {
+   "hash": "570ff66ffa16",
+   "overview": "Four loggers around one database call, each with its own tracePoint. Reading the trace points in the logs shows how far a request got.",
+   "boxes": {
+    "Start": "The first logger marks tracePoint START with the app name, flow name, transaction ID and employee ID. Seeing it proves the request entered the flow.",
+    "BeforeDB": "The Before HR DB logger marks BEFORE_DB, with source front-end, destination HR DB and startDBTime: now(). If you see this but no AFTER_DB, the database call is where it stopped.",
+    "DB": "The Insert writes the employee into the HR database. It's an external call, so it's the step most likely to be slow or to fail.",
+    "AfterDB": "The After DB logger marks AFTER_DB with endDBTime: now(). Comparing it with the BEFORE_DB time tells you how long the database took.",
+    "End": "The END logger marks the response being sent. Search the logs by transaction ID and you see all four trace points for one request in order."
+   }
+  },
+  {
+   "hash": "5e1d450bcdf7",
+   "overview": "Using now() at key points to measure how long the whole flow and the database call took. Useful when someone reports that an API is slow.",
+   "messages": [
+    "At the start, store now() as startTime. now() returns the current date and time on the server where the app runs.",
+    "Just before the database call, record startDbTime with now(). The gap between startTime and this is your own processing time.",
+    "The database call runs. If the API is slow, this is usually the first place to suspect, so it gets its own timing.",
+    "Right after it returns, record endDbTime. endDbTime minus startDbTime is how long the database took for this request.",
+    "At the end, record endTime; minus startTime gives the total. Remember now() uses the server's time zone: your own machine locally, UTC on CloudHub, which is why the class saw 2 AM."
+   ]
+  },
+  {
+   "hash": "3e62a35480cb",
+   "overview": "Loggers don't slow your API much because logging is asynchronous. The flow hands over the message and moves on; the writing happens in the background.",
+   "boxes": {
+    "Component": "When the flow reaches a Logger, it passes the message to the logging system, taking about 1 ms in the class illustration.",
+    "Continue": "The flow goes straight on to the next component without waiting for the line to be written. So adding loggers doesn't noticeably hurt response time.",
+    "Logger": "The logging system works through its queue on its own, like a printer printing 100 pages one by one while you carry on working. The default log4j2.xml uses AsyncRoot for this.",
+    "Written": "The line reaches the log file a little later, maybe 5 ms. If the app crashes in that gap, the last few lines may be lost, which is rarely a problem."
+   }
+  },
+  {
+   "hash": "6559e3082453",
+   "overview": "Production logs don't stay around forever. Keep that in mind when you plan to rely on them to investigate a problem.",
+   "boxes": {
+    "Prod": "Something goes wrong in production and you need the logs to find out what happened. That's when you learn what the logs actually contain.",
+    "Handoff": "The instructor mentioned a recent production case where the logs had been removed, so they weren't there when needed. Don't assume old logs will be there; log the important facts clearly while they're fresh.",
+    "Cost": "Storing large amounts of logs costs money every month, so companies keep them only for a limited time. That's another reason to log useful, compact lines instead of whole payloads."
+   }
+  },
+  {
+   "hash": "414ced885235",
+   "overview": "Logging the whole payload can put private data into plain text logs. The picture shows two kinds of damage and the fix that comes next session.",
+   "boxes": {
+    "Payload": "Many developers log the full request because it's easy and helps debugging. In the Employee API that payload includes empSalary.",
+    "Leak": "Now Aadhaar numbers, PAN, mobile numbers or salaries sit in plain text in the logs. Anyone who can read logs can read them.",
+    "Risk1": "Inside the company, dozens of developers can see production logs. The instructor saw a new colleague's salary this way, which is exactly what must not happen.",
+    "Risk2": "Regulators such as the RBI can audit a bank and ask to see production logs; you can't refuse. Unmasked sensitive data leads to formal warnings and damages the company's name.",
+    "Fix": "Mask the data before logging it: hide the whole value, or show only the last four digits of a mobile number. DataWeave's mask function comes on Day 29; JSON Logger can also mask chosen fields."
+   }
+  }
+ ]
+}

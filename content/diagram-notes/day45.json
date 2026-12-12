@@ -1,0 +1,42 @@
+{
+ "lesson": "day45",
+ "diagrams": [
+  {
+   "hash": "cecff66a30fa",
+   "overview": "A map of DataWeave functions by input and output shape. Before you choose a function, ask what you have (array or object) and what you want back.",
+   "boxes": {
+    "A": "You start with an array, like a list of employees. Most of the everyday functions in this lesson work on arrays.",
+    "A2": "map, filter, distinctBy and orderBy all give back an array. They change, remove, de-duplicate or sort items, but the result is still a list.",
+    "O1": "groupBy turns the array into an object: each key is a group (say a department) and its value is an array of the items in that group.",
+    "O2": "reduce with acc = {} builds one object from the array, for example name as key and id as value. Without the {} starting value, acc would begin as the first item.",
+    "N": "reduce can also boil the array down to a single value, like the total of all salaries or one joined string.",
+    "O": "You start with an object, like one employee record with keys and values. Array functions such as map don't fit here.",
+    "O3": "mapObject changes keys or values (for example upper-case every key); filterObject keeps only some key-value pairs. Both return an object.",
+    "A3": "pluck walks over an object and gives you an array, for example all its keys or all its values. Handy when the next step needs a list."
+   }
+  },
+  {
+   "hash": "406d27c1a530",
+   "overview": "Two runs of reduce adding up [5, 2, 3]. The top one has no starting value, so acc begins as the first item; the bottom one starts acc at 12.",
+   "boxes": {
+    "S": "No default is given for acc. DataWeave then uses the first item, 5, as the starting acc and begins looping from the second item.",
+    "I1": "First step: acc is 5, item is 2, so the new acc is 7. Whatever the lambda returns becomes acc for the next item.",
+    "I2": "Second step: acc 7 plus item 3 gives 10. No items are left, so reduce returns 10.",
+    "D": "Here acc = 12 is set as the starting value. Now every item, including the first, gets added.",
+    "J1": "First item: 12 + 5 = 17. Note that 5 is used as an item this time, not as the starting acc.",
+    "J2": "Next item: 17 + 2 = 19.",
+    "J3": "Last item: 19 + 3 = 22, and that is the result. Compare with 10 above: the starting value changes both where you begin and which items are looped."
+   }
+  },
+  {
+   "hash": "63401d639a7c",
+   "overview": "To change a date's format you must go through a real Date first. Jumping straight from one string format to another doesn't work.",
+   "boxes": {
+    "S": "\"10-01-2025\" is just text to DataWeave. It doesn't know which part is the day and which is the month until you tell it the format.",
+    "D": "Use as Date with the format the string already has, here dd-MM-yyyy. Now DataWeave holds a real date it understands. Remember MM in capitals is month; small mm means minutes.",
+    "N": "Use as String with the new format, yyyy-MM-dd, to write the date out again. The result is \"2025-01-10\".",
+    "X": "Applying the new format straight to the old string fails, because a String has no date parts to rearrange. Always parse first, then format."
+   }
+  }
+ ]
+}

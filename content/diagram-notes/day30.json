@@ -1,0 +1,89 @@
+{
+ "lesson": "day30",
+ "diagrams": [
+  {
+   "hash": "fc486a414897",
+   "overview": "One small step for memory. When a large variable has done its job, removing it lets Mule reuse that memory for the rest of the flow.",
+   "boxes": {
+    "Var": "Variables stay alive until the flow ends. If you stored a big payload copy, say a list of 10,000 employees, it keeps using memory even after the step that needed it is finished.",
+    "Freed": "Remove Variable, with the variable's name, drops it right away so that memory can be used for other requests. For small variables it hardly matters; it is worth doing for heavy ones."
+   }
+  },
+  {
+   "hash": "7d76bb089b26",
+   "overview": "The left and right sides of an Input Parameters entry, which many developers mix up. Left must match the query, right is where the data comes from.",
+   "boxes": {
+    "Left": "The keys you write on the left must match the :placeholders in your SQL, such as :emp_salary. Using the column name for each keeps the query and the mapping easy to compare.",
+    "Right": "The values on the right are DataWeave expressions that read the request, like payload.empSalary. Swap the sides and the query looks for placeholders that do not exist, so the update fails."
+   }
+  },
+  {
+   "hash": "625b4a83bc31",
+   "overview": "How a change to the API spec travels from Design Center to your Studio project. Watch the last two steps: Studio needs two separate updates, and missing either one breaks the app.",
+   "messages": [
+    "You change the RAML in Design Center so the response example and data type include transactionId and employeeId. Now the spec describes what the implementation really returns, so consumers are not confused.",
+    "Publishing to Exchange creates a new asset version, 1.0.1. The old 1.0.0 stays in Exchange unchanged, which is why Studio does not see your edit on its own.",
+    "In Studio, Manage Modules (or the version in pom.xml) moves the project to the 1.0.1 spec. Existing private flows are kept; only brand new resources would get empty flows.",
+    "The APIkit Router's configuration has its own API Definition field that still names 1.0.0. Update it to 1.0.1 too, or the router looks for a spec version the project no longer has."
+   ]
+  },
+  {
+   "hash": "722be85f3575",
+   "overview": "The live bug from class, step by step. The lesson is in the diagnosis: the error came from the router's configuration, not from the flow you were editing.",
+   "boxes": {
+    "Bump": "The pom.xml dependency was changed to the newly published 1.0.1 spec. That looks like the whole job, which is why the next failure is confusing.",
+    "Test": "A PATCH request is sent from Postman to check the update endpoint. This is the first call that makes the router load the spec.",
+    "Fail": "The router reports it cannot find the RAML resource. The flow code never ran, so looking inside the PATCH flow for the bug would waste your time.",
+    "Diagnose": "When the error mentions the RAML or resource lookup, check the APIkit Router's global configuration. It is a separate place that also points to a spec version.",
+    "Found": "The Router Config's API Definition field still pointed to the old version string. Bumping pom.xml does not change this field automatically.",
+    "Fix": "Open the Router Config global element and set the API Definition to the 1.0.1 asset. Now both version pointers agree.",
+    "Success": "The PATCH runs and the update works. Next time you publish a new spec version, update both places together."
+   }
+  },
+  {
+   "hash": "489a857e4833",
+   "overview": "Turning a vague validation error into a meaningful custom error. Follow the error from the Is number check, through Error Mapping, into the shared error handler.",
+   "boxes": {
+    "IsNumber": "After the update, payload.affectedRows tells how many rows changed. Is number with min 1 and max 1 checks that exactly one employee was updated; 0 means the emp_id did not exist.",
+    "DefaultErr": "When the check fails, the Validation module raises VALIDATION:INVALID_NUMBER. That name says a number was wrong, but not that the employee is missing.",
+    "Custom": "Error Mapping on the validator renames that error to DATABASE:NO_DATA_FOUND, following the NAMESPACE:IDENTIFIER pattern. Defining it and mapping it are both needed; without the mapping, the type does not exist and deploy fails.",
+    "Handler": "The common error handler from Day 27 has an On Error Propagate for DATABASE:NO_DATA_FOUND. It builds the response Employee doesn't exist in HR database, so every flow handles this case the same way."
+   }
+  },
+  {
+   "hash": "818128bca57c",
+   "overview": "What a database Select returns and how you turn it into the API's JSON. The key point is the array: even one row comes back inside a list.",
+   "boxes": {
+    "Select": "The Select runs select * from EMPLOYEES_INFO where emp_id = :emp_id, with emp_id taken from the URI parameter. Only one employee can match because emp_id is the primary key.",
+    "JavaArr": "The result is always a Java list of row objects, with keys named after the columns. One match gives a list of one, no match gives an empty list.",
+    "First": "payload[0] picks the first row out of the list. Without it, payload.emp_id would try to read a field from the list itself, which does not work the way you expect.",
+    "TM": "Map each column to the API's field: empId from payload[0].emp_id, and so on. Read the column names, not the API names; payload[0].empId gave all nulls in class.",
+    "Final": "The client gets one clean JSON object with empId, empName, active and the other fields. The database's column names stay hidden inside the API."
+   }
+  },
+  {
+   "hash": "a50be25268c6",
+   "overview": "How the GET API answers when the employee may or may not exist. Both paths return 200; only the message changes.",
+   "boxes": {
+    "SelectResult": "The Select returns a list of rows, possibly empty. The Choice router looks at that list before any mapping happens, so you never try to read payload[0] from nothing.",
+    "Choice": "!isEmpty(payload) is true when at least one row came back. isEmpty is preferred over sizeOf(payload) == 0 because it does not need to count a possibly large list.",
+    "Normal": "A row exists, so the flow maps it to the employee JSON and returns 200 with the details. This is the usual path.",
+    "NotFound": "No row matched, so the flow returns 200 with the message employee details not found. The search worked correctly; it just found nothing, so it is not treated as an error."
+   }
+  },
+  {
+   "hash": "5241fb6254f2",
+   "overview": "The day's test results in four small pairs. Three show the APIs working as designed; the last is a build error a student hit, with its fix.",
+   "boxes": {
+    "PatchTest": "A PATCH changes one employee's salary to 1 lakh (100000) and designation to senior software engineer. It tests the update query and its left/right parameter mapping.",
+    "PatchOK": "affectedRows: 1 means exactly one row changed, which is what you want. It also means the Is number check passes, so no custom error is raised.",
+    "GetFound": "A GET for an emp_id that exists in the table. It tests the Select, the payload[0] access and the column-to-field mapping.",
+    "GetOK": "All fields come back filled, not null. Seeing real values confirms the mapping reads the column names like emp_id correctly.",
+    "GetMissing": "A GET for 1000111, an id that is not in the table. This checks the empty-result path of the Choice router.",
+    "GetNF": "The Select returned an empty list, so the flow sends 200 with employee details not found in the database. This is a success response by design, not an error.",
+    "Bug": "A student's project would not build: line 8 of common-error-handling.xml had a second top-level error-handler with no name. Mule requires every global element to have a name so others can refer to it.",
+    "BugFix": "Give that error-handler a name attribute, or move its On Error blocks into the existing named handler. After saving, the build error goes away."
+   }
+  }
+ ]
+}

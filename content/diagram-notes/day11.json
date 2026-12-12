@@ -1,0 +1,80 @@
+{
+ "lesson": "day11",
+ "diagrams": [
+  {
+   "hash": "677fd02df94a",
+   "overview": "One API with traffic coming in on the left and going out on the right. The Listener receives; the Request calls out. Both are HTTP, but they face opposite directions.",
+   "boxes": {
+    "L": "The Listener is how your API is reached: it waits on a host, port and path, like 0.0.0.0:8081/weather. It can only be the source of a flow, and you usually need one per API.",
+    "P": "Your own steps between receiving and calling out: logging, building the outgoing data, choosing what to call. Any number of components can sit here.",
+    "R": "The HTTP Request calls another REST service and waits for its answer. It lives only in the process section, and a Mule developer uses it almost every day.",
+    "Caller": "Whoever calls your API, such as Postman, a mobile app or another API. It's also called the consumer or client, and your Listener's response goes back to it.",
+    "ThirdParty": "The outside service your flow depends on, such as OpenWeatherMap. To it, your Mule app is simply one more client sending a request."
+   }
+  },
+  {
+   "hash": "d42428715b7f",
+   "overview": "What \"one API calls another\" really means. There's no special API-to-API link, just an ordinary HTTP call from inside a flow.",
+   "boxes": {
+    "APIA": "API A's flow has an HTTP Request step pointing at API B's URL. To API A, B is just another REST service, exactly like calling OpenWeatherMap.",
+    "APIB": "API B has its own Listener and doesn't know or care that the caller is another Mule API. It answers API A the same way it would answer Postman."
+   }
+  },
+  {
+   "hash": "c76e5486b534",
+   "overview": "One mobile request travelling down the API-led layers and back. Count the HTTP Request steps: every arrow between layers is one.",
+   "messages": [
+    "The mobile app calls the Experience API, the only layer it knows about. It has no idea how many systems sit behind it.",
+    "The Experience API uses an HTTP Request to pass the job to the Process API, which owns the business logic.",
+    "The Process API calls the first System API, which wraps a third-party REST service.",
+    "The first System API sends back its data. The Process API keeps it, usually in a variable, because the next call will overwrite the payload.",
+    "Next the Process API calls the Salesforce System API. Each call is its own HTTP Request with its own URL and config.",
+    "Salesforce data comes back through the System API, already in a simple REST form the Process API can use.",
+    "The third HTTP Request goes to the Database System API, which hides the SQL details from the layers above.",
+    "The database records come back. Now the Process API has all three pieces it needs.",
+    "The Process API merges the three answers into one, often with DataWeave, and returns it to the Experience API.",
+    "The Experience API shapes the result for the mobile screen and sends it back. The app made one call; four HTTP Requests happened behind it."
+   ]
+  },
+  {
+   "hash": "9d3ec57218c3",
+   "overview": "The human side of calling someone else's API. Docs are often unclear, so the path to an answer runs through a person.",
+   "boxes": {
+    "You": "You need to call an API you didn't build. Start by asking the owning team for their documentation and, ideally, a Postman collection you can test before writing any Mule code.",
+    "Them": "The other team or company owns the API. What they send is often incomplete, so you'll try calls in Postman and still get stuck on things like a field's format.",
+    "SPOC": "Instead of guessing, find the single point of contact, the one person on their side who answers questions about this API. Ask specific questions, such as which header a 400 error is complaining about.",
+    "Resolution": "With clear answers you can configure the HTTP Request correctly. A good API owner explains a 400 Bad Request exactly, like a wrong type or missing field, so you can fix it yourself."
+   }
+  },
+  {
+   "hash": "ff4acbc40f80",
+   "overview": "The class build: a city name goes in, live weather comes out. Your flow sits in the middle and calls OpenWeatherMap with an HTTP Request.",
+   "boxes": {
+    "PM": "You test from Postman, sending the city name, for example {\"city\": \"Mumbai\"}, to localhost:8081/weather. The final response comes back here too.",
+    "L": "The Listener on 0.0.0.0:8081 with path /weather receives the call. Its error response returns error.description as plain text, so you see a readable message if something fails.",
+    "Log": "A Logger prints what arrived, so you can confirm the city before the outside call. If the result looks wrong, check the Console here first.",
+    "Req": "GET to api.openweathermap.org on port 80 (HTTP; HTTPS would be 443), path /data/2.5/weather. q comes from payload.city and changes per request; appid, the API key, is hardcoded because it never changes.",
+    "TM": "Transform Message shapes the weather response before it goes back to Postman. Note the payload here is already the weather data, because the HTTP Request replaced the original."
+   }
+  },
+  {
+   "hash": "81a1c2e8eb70",
+   "overview": "What the HTTP Request does to the message. Payload and attributes are both replaced; only variables survive.",
+   "messages": [
+    "Before the call, the payload holds the caller's input, {city: Mumbai}, and attributes hold the original headers and query parameters.",
+    "The HTTP Request sends its call to OpenWeatherMap and waits for the answer.",
+    "The weather response becomes the new payload. The city JSON is gone; if a later step reads payload.city, it gets nothing.",
+    "Attributes are replaced too, now holding the weather API's status code and headers instead of your caller's. Every connector does this, not just HTTP."
+   ]
+  },
+  {
+   "hash": "e8c153558326",
+   "overview": "The fix for the overwrite problem: copy what you still need into a variable before the connector runs.",
+   "boxes": {
+    "A": "Before calling out, a Set Variable stores the current payload as originalPayload. Variables are never touched by connectors, so this copy is safe.",
+    "B": "The HTTP Request replaces payload and attributes with the weather response, as always. Your saved variable is unaffected.",
+    "C": "Later steps read the city from vars.originalPayload.city instead of payload.city. Without the Set Variable step, that value would be lost for good."
+   }
+  }
+ ]
+}

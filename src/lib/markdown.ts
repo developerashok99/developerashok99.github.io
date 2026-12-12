@@ -6,6 +6,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeStringify from "rehype-stringify";
 import { visit, SKIP } from "unist-util-visit";
+import { diagramHash, diagramNotesByHash, explainPayload } from "./diagramNotes";
 import { createHighlighter, type Highlighter } from "shiki";
 import type { Root as MdRoot, Code, Html } from "mdast";
 import type { Root as HRoot, Element, ElementContent } from "hast";
@@ -42,6 +43,11 @@ function textOf(node: ElementContent | HRoot): string {
   return "";
 }
 
+function explainProps(source: string): Record<string, string> {
+  const note = diagramNotesByHash().get(diagramHash(source));
+  return note ? { "data-explain": explainPayload(note) } : {};
+}
+
 /** mdast: raw HTML in the notes is meant literally (e.g. "<your name>"), code blocks get Shiki, mermaid stays as source. */
 function remarkBlocks(hl: Highlighter, counter: { mermaid: number }) {
   const loaded = new Set(hl.getLoadedLanguages());
@@ -62,7 +68,13 @@ function remarkBlocks(hl: Highlighter, counter: { mermaid: number }) {
           data: {
             hName: "div",
             // the first diagram of a page is the target of the lessons' "Interactive diagrams" link
-            hProperties: { className: ["mermaid-block"], "data-mermaid": "", ...(counter.mermaid === 1 ? { id: "first-diagram" } : {}) },
+            hProperties: {
+              className: ["mermaid-block"],
+              "data-mermaid": "",
+              ...(counter.mermaid === 1 ? { id: "first-diagram" } : {}),
+              // our own human explanations for this diagram's boxes, when written (content/diagram-notes)
+              ...explainProps(code.value),
+            },
             hChildren: [{ type: "element", tagName: "pre", properties: { className: ["mermaid-src"] }, children: [{ type: "text", value: code.value }] }],
           },
         } as never;

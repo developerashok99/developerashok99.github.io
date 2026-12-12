@@ -1,0 +1,66 @@
+{
+ "lesson": "day48",
+ "diagrams": [
+  {
+   "hash": "f70d3232b08d",
+   "overview": "How For Each walks through a list one item at a time. The surprise is at the end: the flow continues with the original input, not with what the loop produced.",
+   "boxes": {
+    "In": "For Each needs a collection, here [1,2,3,4,5]. It can be a JSON array, repeating XML elements or a Java list; by default it loops over #[payload].",
+    "FE": "For Each starts the loop. It works sequentially, in array order, on a single thread, so item 2 never starts before item 1 is finished.",
+    "RM": "Mule saves the whole input in rootMessage and keeps a counter starting at 1. Inside the loop, payload is just the current item, so rootMessage is how you still reach the full list.",
+    "It": "Every component inside the scope runs once per item: a Transform, a DB insert, a Logger, anything. Then the next item comes in and the same steps run again.",
+    "Out": "After the last item, the next processor sees the original input again, [1,2,3,4,5]. For Each has no response, so if you need the results you must collect them in a variable yourself."
+   }
+  },
+  {
+   "hash": "64e08de07bb7",
+   "overview": "Batch Size decides how many items each loop pass gets. Above 1, each pass gets a small array, and your logic inside must expect an array.",
+   "boxes": {
+    "A": "The same input list of five numbers. Only the Batch Size setting changes between the two paths.",
+    "B1": "With the default batch size 1, each pass gets one item as the payload: 1, then 2, then 3, and so on. Five passes in total.",
+    "B2": "With batch size 2, each pass gets an array of up to two items: [1,2], then [3,4], then [5]. The last batch is smaller because nothing is left. Only three passes now.",
+    "W": "Logic written for one item breaks: payload * 10 fails because payload is now an array. Change the logic to handle a group, for example map over it or send it as one bulk insert."
+   }
+  },
+  {
+   "hash": "92a868bda44a",
+   "overview": "A loop that multiplies each item by 20, over a list that mixes numbers with the letters 'a' and 'b', run with and without a Try. Without it, one bad item ends the whole loop; with it, bad items are logged and the rest carry on.",
+   "boxes": {
+    "a1": "The first item, 1, times 20 gives 20. All good so far.",
+    "a2": "The second item, 2, gives 40. Still fine.",
+    "a3": "The item 'a' is a string, and 'a' * 20 throws an error: You called the function '*' with these arguments. Nothing inside the loop catches it.",
+    "stop": "The error leaves the For Each and the loop stops for good. The items after 'a' are never processed, even though most of them are fine numbers.",
+    "b1": "With a Try and On Error Continue around the work, the first item still gives 20 as usual.",
+    "b2": "The second item gives 40. The Try costs nothing when there's no error.",
+    "b3": "'a' fails again, but now On Error Continue catches it inside this pass. You log it (or save it to an error list) and the loop is not stopped.",
+    "b4": "The loop moves on to the next number and multiplies it as usual. This is the whole point of the Try: one bad record shouldn't block the good ones.",
+    "b5": "'b' is another string and fails the same way. It's caught and logged just like 'a'.",
+    "b6": "The last item, 5, gives 100. Every good item was processed and every bad one was recorded."
+   }
+  },
+  {
+   "hash": "55aed8352f63",
+   "overview": "How to get results out of a For Each, which has no response of its own. Where you create the variable makes all the difference.",
+   "boxes": {
+    "Bad": "If you set the variable inside the loop, each pass sets it again, so you replace the value instead of adding to it.",
+    "Last": "At the end the variable only holds the last pass's value: success = 100 and error = 'b'. Every earlier result is gone.",
+    "Good": "Create successResponse = [] and errorResponse = [] before the For Each. They start empty and live outside the loop, so changes made inside are kept.",
+    "Acc": "Inside the loop, set the same variable names, adding to them: vars.successResponse ++ payload for good items, and in On Error Continue, vars.errorResponse ++ payload for bad ones. Each pass grows the lists.",
+    "Res": "After the loop, build the response from the two variables. The caller gets 200 with every successful result and every failed item, not just the last one."
+   }
+  },
+  {
+   "hash": "59a64f811e0b",
+   "overview": "The design for inserting a list of employees one by one and reporting which worked and which failed. It joins everything from this lesson; it is run for real on Day 49.",
+   "boxes": {
+    "L": "The HTTP Listener receives a JSON array of employees from the caller.",
+    "V": "Is not empty collection checks the array first. If nothing was sent, it fails early with the message No data to process, instead of looping over nothing.",
+    "I": "Create the two empty lists before the loop: one for successes and one for errors. Doing it here, outside the loop, is what lets them collect every result.",
+    "F": "For Each goes through the employees; inside, a Try wraps the Insert into EMPLOYEES_INFO. One bad record, like a duplicate ID, can't stop the others.",
+    "S": "When the insert works, add this employee to the success list. The insert itself only returns affected rows, so you add the record you sent, not the DB response.",
+    "E": "When the insert fails, On Error Continue adds the employee plus an errorReason from error.description, such as a duplicate key message. Now you know exactly why it failed.",
+    "R": "After the loop, return both lists in one response. The caller sees which employees went in and which didn't, and why."
+   }
+  }
+ ]
+}

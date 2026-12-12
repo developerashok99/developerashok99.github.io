@@ -1,0 +1,124 @@
+{
+ "lesson": "day07",
+ "diagrams": [
+  {
+   "hash": "2e8696a09025",
+   "overview": "What the HTTP Listener does with an incoming request: it turns it into a Mule Event, and that event is what every later component works with.",
+   "boxes": {
+    "HTTP": "The raw request as Postman sends it: a body, headers, query params and maybe URI params. Mule components can't use it in this form.",
+    "L": "The HTTP Listener receives the request and converts it into a Mule Event. That conversion is its whole job, and it is why every API flow starts with it.",
+    "ME": "Inside Mule, the data now lives in three places: payload, attributes and variables. Knowing which part holds what is the key to this lesson.",
+    "Next": "The next component, such as a Logger or Database Select, receives this Mule Event, works on it, and passes it on."
+   }
+  },
+  {
+   "hash": "82eb9353a642",
+   "overview": "Exactly where each part of an HTTP request lands in the Mule Event. Body goes to payload, the other three go to attributes, and nothing goes to variables.",
+   "boxes": {
+    "Body": "The main data the caller sends, like {\"empid\": 120}. It becomes the payload.",
+    "Headers": "Information about the request, such as content-type or user-agent. They land inside attributes.headers.",
+    "QP": "Values after the ?, like ?empid=123. They land inside attributes.queryParams, always as text.",
+    "UP": "Values inside the path, like the 100 in /employees/100. They land inside attributes.uriParams.",
+    "Payload": "Read it with payload, lowercase. It holds the body now, but the next component that produces output will replace it.",
+    "Attributes": "One place for headers, query params and URI params, read as attributes.headers, attributes.queryParams and attributes.uriParams. It describes the request, not its main data.",
+    "Variables": "Always empty when the flow starts; nothing from outside lands here. It only holds what you put in yourself, which is why it is safe from overwrites."
+   }
+  },
+  {
+   "hash": "ead1c971b8e7",
+   "overview": "The trap that confuses most beginners. Follow the Mule Event through the Listener and the Database Select, and see what happens to payload and attributes.",
+   "messages": [
+    "The request arrives with a body of {empid: 120}, nine headers and a query param empid=123. Two different empid values, in two different places.",
+    "The Listener builds the Mule Event: payload is the body {empid: 120}, attributes hold the headers and queryParams {empid: 123}, and variables are empty.",
+    "The whole Mule Event, all three parts, moves on to the Database Select.",
+    "The select runs and its result becomes the new payload. The old payload is gone, and attributes are cleared too, so attributes.queryParams.empid no longer exists. Only variables come through untouched."
+   ]
+  },
+  {
+   "hash": "f8394fe9ae8e",
+   "overview": "The fix for the overwrite problem: copy what you need into a variable before the component that wipes it. Follow the value 123 down the flow.",
+   "boxes": {
+    "Start": "The caller sent ?empid=123, so right now it sits in attributes.queryParams.empid. It won't stay there for long.",
+    "Save": "Set Variable copies it into vars.employeeID before anything can wipe it. Do this before any connector call, not after.",
+    "DBCall": "The Database Select replaces payload with its result and clears attributes. Without the variable, 123 would be lost here.",
+    "Later": "Further down, vars.employeeID still holds 123 because variables are not touched by connectors. A variable lasts until the flow ends or you remove it."
+   }
+  },
+  {
+   "hash": "b4fa562e1ab7",
+   "overview": "How to point at each part of the Mule Event in a DataWeave expression. The names are case-sensitive, so one wrong capital letter gives an error.",
+   "boxes": {
+    "Expr": "Any field in a component that takes an expression, such as a Logger message written as #[payload], reads from these three places.",
+    "P": "Write payload in lowercase; Payload with a capital P fails. Use payload.empid to reach one field inside it.",
+    "A": "Use attributes.queryParams.empid or attributes.uriParams.empid; note the capital P in Params. For headers with a dash in the name, quote it: attributes.headers.'content-type'.",
+    "V": "Use vars.employeeID, with the vars. prefix. Writing just employeeID won't find it. Try expressions live with the debugger's evaluate button while paused at a breakpoint."
+   }
+  },
+  {
+   "hash": "6df0809073b8",
+   "overview": "Three components that put data into the Mule Event, and how much each one can set. Transform Message can do everything the other two can, and more.",
+   "boxes": {
+    "SP": "Set Payload replaces the payload with one value, like the text Hello World. It is simple and its name says clearly what it does.",
+    "SV": "Set Variable creates or updates one variable, like employeeID. Use it to save a value before a connector wipes payload and attributes.",
+    "TM": "Transform Message writes DataWeave and can set the payload plus several variables, and even attributes, using Add Target. Choose it when one component needs to produce more than one thing."
+   }
+  },
+  {
+   "hash": "e3a1985bd12a",
+   "overview": "The pattern shown in class: save the query param into a variable, run the database call, and still use the value afterwards. The Loggers let you check each stage in the debugger.",
+   "boxes": {
+    "L": "The Listener turns the request into a Mule Event; the query param empid is now in attributes.queryParams.",
+    "Lg": "The first Logger is a checkpoint. In the debugger you can see payload, attributes and the empty variables here.",
+    "SV2": "Set Variable with name employeeID and value attributes.queryParams.empid copies the value to safety before the database step.",
+    "DB2": "The Database Select puts its rows in payload and clears attributes. The query param is no longer in attributes after this.",
+    "Lg2": "This Logger shows the change: payload is now the database result and attributes are gone, but vars.employeeID is still there.",
+    "TM2": "Transform Message can still use vars.employeeID, for example to add the requested ID to the response.",
+    "Lg3": "The final Logger confirms the flow finished. Compare it with the earlier Loggers to see how the event changed."
+   }
+  },
+  {
+   "hash": "670a541a5e7e",
+   "overview": "Four steps to get a working Studio. The class showed Windows; the same steps work on Linux with a different file to run.",
+   "boxes": {
+    "Signup": "Create a free trial account at anypoint.mulesoft.com with any email. The trial lasts about 30 days, so you may need a new email later.",
+    "Download": "Download Anypoint Studio and pick your operating system. On Linux you get a .tar.gz archive instead of the Windows .zip.",
+    "Unzip": "On Windows, extract close to C:\\ because very long paths can break Studio. On Linux, a folder like ~/AnypointStudio works: tar -xzf the file there.",
+    "Open": "On Windows double-click AnypointStudio.exe; on Linux run ./AnypointStudio inside the extracted folder. Java and Maven come built in, so you don't install them separately."
+   }
+  },
+  {
+   "hash": "04639d87db64",
+   "overview": "The Anypoint modules and what each one is for. As a developer you live in Studio and touch a few of the others; the admin modules are mostly someone else's job.",
+   "boxes": {
+    "AP": "Anypoint Platform is the umbrella for all MuleSoft tools. Most modules run in the browser; Studio is the desktop one.",
+    "Studio": "Where you build, run and debug Mule apps. Almost all of your daily development time is spent here.",
+    "DC": "Where you write the RAML specification of an API before building it, so everyone agrees on the request and response first.",
+    "Ex": "A shared library for your company: API specs, connectors and templates. Look here first so you reuse instead of rebuilding.",
+    "RM": "Deploy your app, start or stop it, and read its logs. When an app misbehaves on a server, its logs are here.",
+    "AM": "Add security policies, such as client ID enforcement or rate limiting, to a running API without changing its code.",
+    "Mon": "Charts of CPU, memory and request numbers for your apps, so you can see when one is slow, failing or overloaded.",
+    "Admin": "User access, roles and stored secrets for the organisation. Admins handle this; as a developer you rarely open it."
+   }
+  },
+  {
+   "hash": "87286357833a",
+   "overview": "The four roles on a MuleSoft team and how many jobs each has. The boxes are not connected because they are separate career paths, not steps.",
+   "boxes": {
+    "Dev": "Most MuleSoft job openings are for developers who build and test the flows. It is the easiest way in, which is why this course focuses on it.",
+    "Admin": "Very few pure admin jobs exist. Setting up servers, users and deployment is usually done by the DevOps team.",
+    "Arch": "Architects and leads design the overall solution and guide developers. Companies expect several years of hands-on experience first.",
+    "Tester": "Some companies hire dedicated MuleSoft testers, but often the general QA team tests the APIs along with everything else."
+   }
+  },
+  {
+   "hash": "b9612fa07626",
+   "overview": "The smallest useful Mule app, built at the end of class: a request comes in, the flow sets a reply, and a Logger records it.",
+   "boxes": {
+    "PM": "Send GET localhost:8081/helloworld from Postman. If you get 404 No listener, an older app may still be the one deployed; ECONNREFUSED means the runtime is restarting, so wait.",
+    "L": "The Listener answers only the path /helloworld on port 8081. A different path in Postman means the flow never starts.",
+    "SP": "Set Payload sets the reply text, such as Hello World. The last payload in the flow is what the caller receives.",
+    "Lg": "The Logger prints a line to the console, so you can see the flow ran. Wait for the console to show the app as DEPLOYED before testing."
+   }
+  }
+ ]
+}

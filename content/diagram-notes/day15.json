@@ -1,0 +1,92 @@
+{
+ "lesson": "day15",
+ "diagrams": [
+  {
+   "hash": "478aeeec9222",
+   "overview": "Three ways a flow can end. Whether an error happened, and whether you wrote a handler for it, decides which path the response takes.",
+   "boxes": {
+    "Flow": "Your flow runs its steps as usual: the listener receives, the HTTP Request calls OpenWeatherMap, DataWeave shapes the result.",
+    "Error": "The branch depends on two things: did any step fail, and if so, is there a custom handler whose type matches that error?",
+    "Success": "No error, so the Listener's normal Response section sends the payload back, usually with status 200.",
+    "Default": "An error with no matching handler of yours lands here. Mule still answers the caller, usually a 500 with its own error message, but you have no control over the wording. Earlier lessons quietly relied on this.",
+    "Custom": "Your own handler catches the error and decides what the caller sees: a clear JSON message, the right status code such as 400, and a log line for support.",
+    "ErrResp": "Either way, the reply leaves through the Listener's Error Response section. Your handler's job is to prepare the payload and variables that section sends."
+   }
+  },
+  {
+   "hash": "fd0eb8907bdc",
+   "overview": "The HTTP Listener has two reply sections with the same four fields. Mule uses one or the other depending on whether the flow failed.",
+   "boxes": {
+    "L": "The Listener both receives the request and sends the final reply. On its Responses tab you'll find the two sections below.",
+    "Resp": "Used when the flow finishes without an error. Whatever you set here is what a successful caller receives.",
+    "ErrResp": "Used when the flow ends with an error. Configure it separately, or the caller gets Mule's default error reply.",
+    "RB": "The success body, normally just payload, the result your flow built.",
+    "RH": "Extra headers to send back on success, such as a correlation ID. Often left empty.",
+    "RS": "The success status code. Left blank, it's 200; you might set 201 after creating a record.",
+    "RR": "The short text that goes with the status code, like OK. Rarely changed on success.",
+    "EB": "The error body. In class it was set to payload so the JSON shaped in the error handler is returned; a simple option is error.description as plain text.",
+    "EH": "Headers to send with the error reply. Usually left empty, like on the success side.",
+    "ES": "The error status code. In class it read vars.statusCode, so the handler could choose 400 or 500 for each kind of error.",
+    "ER": "The text next to the error code, from vars.reasonPhrase in class. If it doesn't match the code you get odd replies like 404 Bad Request, which the class saw once."
+   }
+  },
+  {
+   "hash": "00aecd430cca",
+   "overview": "The error object and the fields you'll read from it. It only exists while an error is being handled.",
+   "boxes": {
+    "Normal": "When every step succeeds, there's nothing wrong to describe.",
+    "X1": "So there is no error object at all. Reading error.description in a normal step gives you nothing useful; use it only inside an error handler or the Error Response.",
+    "Failure": "The moment a component fails, for example OpenWeatherMap returns 404 for a misspelt city, Mule stops the normal steps.",
+    "ErrObj": "Mule builds an error object describing what went wrong and hands it to your error handler as the variable error.",
+    "Desc": "A short human-readable message, such as the HTTP GET on the weather URL failed: not found (404). Handy for logs and for the message you return.",
+    "DetDesc": "A longer version of the message. In most cases it's the same text as description.",
+    "Type": "The error's type, like HTTP:NOT_FOUND or MULE:EXPRESSION. This is what handlers match on, so always check the real type rather than assuming it.",
+    "NS": "The part before the colon names the module the error came from: HTTP, DB, MULE and so on.",
+    "ID": "The part after the colon names the exact problem, like NOT_FOUND or TIMEOUT. Together with the namespace it gives the full type."
+   }
+  },
+  {
+   "hash": "bb982aaccb91",
+   "overview": "How one On Error Propagate handler decides whether to act, and what it does when it does.",
+   "boxes": {
+    "Err": "Something fails, here OpenWeatherMap answers 404 because the city name, like \"M\", doesn't exist.",
+    "Handler": "The handler's type field decides the branch. If it's set to HTTP:NOT_FOUND and the error's errorType matches, this handler takes it; otherwise Mule looks further.",
+    "Inside": "Your steps run: a Logger records what happened, and a Transform Message builds the JSON body and sets statusCode and reasonPhrase variables. In class, the 404 became a 400 because the client sent a bad city.",
+    "Listener": "On Error Propagate passes the error back to the Listener, which sends the shaped body with vars.statusCode. Postman shows errorStatusCode 400 and a clear message.",
+    "NextHandler": "If the type doesn't match, Mule tries the next handler below. If none match, the default error handler answers."
+   }
+  },
+  {
+   "hash": "aa5e2a072f1b",
+   "overview": "The correct order of error handlers: specific types first, ANY last. Mule checks them from top to bottom and stops at the first match.",
+   "boxes": {
+    "E1": "An error happens in the flow. Mule now walks down the list of handlers in the order they appear.",
+    "C1": "First check: is it HTTP:NOT_FOUND? It is when the weather API can't find the city.",
+    "H1": "A not-found from a bad city is the caller's mistake, so you reply with 400 and a clear message telling them to fix the input.",
+    "C2": "Not a 404, so Mule tries the next one: is it a DataWeave failure, MULE:EXPRESSION?",
+    "H2": "An expression error is a problem in your own code, not the caller's, so it's answered as a 500 server error.",
+    "C3": "Anything that matched neither ends up here. ANY catches every type, which is exactly why it must sit at the bottom.",
+    "H3": "A general safe reply for unexpected errors, like a 500 with a short message, plus a log entry so you can investigate."
+   }
+  },
+  {
+   "hash": "3b5fc49a6b59",
+   "overview": "The mistake to avoid: ANY placed above more specific handlers. Studio gives no warning, but the handlers below it never run.",
+   "boxes": {
+    "E2": "The same HTTP:NOT_FOUND error as before. Mule again checks handlers from the top down.",
+    "C4": "ANY is first, and it matches every error type, so the search stops here at once, every time.",
+    "H4": "Your HTTP:NOT_FOUND handler still exists but can never be reached. The caller gets the generic reply instead of the 400 you designed. Move ANY to the bottom to fix it."
+   }
+  },
+  {
+   "hash": "c55e5ae620b8",
+   "overview": "An unplanned moment from class: an error no handler expected. It shows that unmatched errors go to Mule's default handler rather than vanishing.",
+   "boxes": {
+    "Err": "The class expected HTTP:UNAUTHORIZED, but a secure property failed to decrypt and raised MULE:EXPRESSION instead. Real errors don't always match what you planned for.",
+    "Check": "Mule compares the error's type with each configured handler. At that point only HTTP:NOT_FOUND existed, and there was no ANY catch-all.",
+    "Default": "No match, so the default error handler answered with its generic reply. Nothing crashed silently, but you get Mule's message, not yours. Adding ANY at the bottom prevents this.",
+    "Custom": "Had a handler for MULE:EXPRESSION or ANY existed, your own logic would run here and send your shaped error response."
+   }
+  }
+ ]
+}

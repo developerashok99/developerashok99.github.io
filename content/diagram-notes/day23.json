@@ -1,0 +1,91 @@
+{
+ "lesson": "day23",
+ "diagrams": [
+  {
+   "hash": "832c5dc084c2",
+   "overview": "The four choices you see when you click Create New in Design Center. For this course you almost always pick the first one, a new API specification.",
+   "boxes": {
+    "New": "In Design Center you click Create New to start a project. Your choice here decides what kind of file you get, so pick based on whether you're writing a whole API or only a piece of one.",
+    "Spec": "A new API specification is the full blueprint: resources, methods, headers, bodies, responses and examples. You choose RAML or OAS when you create it. The Employee API is built this way.",
+    "Frag": "A fragment holds a reusable piece of RAML, such as a common header set or data type, that several specs can share. It comes in a later session, once the spec gets long and repetitive.",
+    "Async": "AsyncAPI is for event-based APIs, where messages flow through queues or topics instead of request and response. It is newer and you will rarely meet it in typical MuleSoft projects.",
+    "Import": "If the RAML already exists, you import the file or sync it from a GitHub repository instead of retyping it. Useful when a spec was written elsewhere or handed over by another team."
+   }
+  },
+  {
+   "hash": "43c31a74591e",
+   "overview": "The same three operations named two ways. On the left the action sits in the path; on the right one plural noun is used and the HTTP method carries the action.",
+   "boxes": {
+    "W1": "/employees/add puts a verb in the URL. It works, but POST already means create, so the word add repeats what the method says and makes the API look untidy.",
+    "W2": "/employees/update again repeats the method's job in the path. Every new action would need a new path, and consumers have to remember all of them.",
+    "W3": "/employees/fetch is the same mistake for reading. Some teams still allow names like this if the architect doesn't insist, but it isn't the standard.",
+    "R": "/employees is a plural noun naming the thing you work on. All operations hang off this single resource, which keeps the API small and predictable.",
+    "M1": "POST on /employees creates a new employee from the JSON body. The class returned 201 Created on success.",
+    "M2": "PATCH on /employees updates only the fields you send, such as designation and salary after a promotion. That partial change is why PATCH is used here, not PUT.",
+    "Sub": "/{empid} is a nested resource holding a URI parameter. In a real call it becomes a value, like /employees/1000, so the URL itself names which employee you mean.",
+    "M3": "GET on /employees/{empid} fetches one employee by ID and returns 200 with the details. The ID travels in the path, not in a body."
+   }
+  },
+  {
+   "hash": "235b77d4e35c",
+   "overview": "RAML is YAML, so indentation decides what belongs to what. Each method sits one level inside its resource; the nested resource and its GET go one level deeper again.",
+   "boxes": {
+    "Employees": "The resource line starts at the left edge. Everything indented under it belongs to it, so a careless shift to the left would make the next line a separate item.",
+    "Post": "post is indented one level, so it belongs to /employees. Design Center turns your Tab key into spaces; real tab characters are not allowed in YAML and give parse errors.",
+    "Patch": "patch sits at exactly the same indent as post, which makes them siblings under /employees. If it were indented further, RAML would read it as something inside post.",
+    "Sub": "/{empid} is also one level in, so it becomes a child resource: /employees/{empid}. It shares the indent of post and patch, but it is a path, not a method.",
+    "Get": "get is two levels in, under /{empid}. Moving it one level left would attach GET to /employees instead, which silently changes your API. Select lines and press Tab or Shift+Tab to realign."
+   }
+  },
+  {
+   "hash": "562ce8c93446",
+   "overview": "Where to put additionalProperties: false in a body definition. In class, putting it after the properties block gave errors like \"Expecting !!bool, !!null provided\"; putting it right after type: object worked.",
+   "boxes": {
+    "Obj1": "type: object starts the body definition, same as in the working version. The problem isn't this line, it's where the next lines end up.",
+    "Props1": "The properties block lists empId, empName, empSalary and the rest, each deeply indented. After a long block like this it is easy to lose track of the indent level.",
+    "AddProps1": "Written after the properties block, the line easily lands at the wrong indent, so RAML reads it as part of properties instead of a rule for the object. Design Center then showed errors such as \"Expecting !!bool, !!null provided\".",
+    "Obj2": "In the working version type: object comes first too. Right under it you state the rules for the whole object before listing the fields.",
+    "AddProps2": "Placed straight after type: object, at the same indent, additionalProperties: false clearly belongs to the object. Now any field not in the list, like a stray bonus field, gets a 400.",
+    "Props2": "The properties follow and the error disappears. Make this order a habit: type, then additionalProperties, then properties. It is easy to read and hard to misindent."
+   }
+  },
+  {
+   "hash": "e31e5025262f",
+   "overview": "A bug the instructor could not solve in class: Try It rejected a value even though it was allowed. Watch how he moves on instead of getting stuck.",
+   "boxes": {
+    "Test": "In Try It, origin shows a drop-down with only mobile and web, the enum values. Picking one of them should be accepted without question.",
+    "Fail": "Every send still came back 400 Bad Request with a request validation error about the enum. Removing a required field changed the error, which proved validation itself was working.",
+    "Response": "The instructor said he couldn't trace it, and that he had seen it in two or three batches. Without the enum it worked. Saying \"I don't know yet\" is honest and normal at work.",
+    "Pivot": "Instead of waiting for Try It to behave, testing moves to a separate mocking service in the next session. When one tool misbehaves, find another way to verify your work."
+   }
+  },
+  {
+   "hash": "6ffcf1412132",
+   "overview": "Field names must match the spec exactly, letter case included. One wrong capital letter turns a valid request into a 400.",
+   "boxes": {
+    "Spec": "The spec names the field transactionId with a small t and capital I. This exact spelling becomes the contract every consumer must follow.",
+    "Sent": "A consumer sends TransactionId or transactionID. To a person it looks the same, but to the API it is a different name, so the required field counts as missing.",
+    "Result": "The API rejects the call with 400 Bad Request. That is correct behaviour, not a bug. Fix it on the consumer side; don't loosen the spec to accept every spelling."
+   }
+  },
+  {
+   "hash": "aef0faa118f1",
+   "overview": "An optional header can still cause errors when it's missing or null. Adding a default gives it a clear value to fall back on.",
+   "boxes": {
+    "Optional": "The language header is marked required: false with type string. You might think that means \"send it or don't, both fine\", and usually it does.",
+    "Problem": "What decides the outcome is what the caller actually sends. If language comes empty or as null, the API still checks it against type string.",
+    "Issue": "A null is not a string, so validation fails with an \"expecting string\" error and the call gets a 400, even though the header was supposed to be optional.",
+    "Fix": "Add default: null, or a sensible default like english, to the header in RAML. Now a missing or empty language has a defined value, and the request passes."
+   }
+  },
+  {
+   "hash": "db6e006f99ad",
+   "overview": "Writing the RAML gives you two things for free: readable documentation and a built-in tester. Neither needs any extra work from you.",
+   "boxes": {
+    "RAML": "The specification you write in Design Center is the single source. Change one line, and everything generated from it updates.",
+    "Docs": "The right panel shows documentation built from the RAML: title, version, resources, methods, which headers are mandatory, and body schemas. Consumers read this instead of a separate Word file that goes out of date.",
+    "TryIt": "Try It lets you send requests to a mock of your API from the browser, like Postman. Mandatory headers are listed, optional ones sit under Show optional, and the body is pre-filled from your example."
+   }
+  }
+ ]
+}

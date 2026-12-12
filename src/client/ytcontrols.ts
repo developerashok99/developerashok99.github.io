@@ -61,6 +61,8 @@ export interface YtControlsPlayer {
 
 /** controls disappear this long after the last mouse movement while the video plays */
 export const HIDE_AFTER_MS = 1000;
+/** …and this long after a touch: a finger needs time to reach a button once the bar appears */
+export const HIDE_AFTER_TOUCH_MS = 3000;
 
 const svg = (body: string) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const ICON = {
@@ -159,6 +161,9 @@ export function attachControls(frame: HTMLElement, player: YtControlsPlayer, tit
   let dragging = false;
   let hideTimer = 0;
   let osdTimer = 0;
+  /** were the controls showing when the finger went down? (showing them on pointerdown must not turn the tap into Pause) */
+  let shownAtDown = false;
+  let lastTouch = false;
 
   const menuOpen = () => !menu.hidden;
   /** a keyboard user is on one of our controls: hiding them would drop the focus (mouse clicks don't count) */
@@ -168,14 +173,14 @@ export function attachControls(frame: HTMLElement, player: YtControlsPlayer, tit
   };
   const hide = () => {
     if (!playing() || dragging || menuOpen()) return;
-    if (keyboardInside()) { hideTimer = window.setTimeout(hide, HIDE_AFTER_MS); return; }
+    if (keyboardInside()) { hideTimer = window.setTimeout(hide, lastTouch ? HIDE_AFTER_TOUCH_MS : HIDE_AFTER_MS); return; }
     frame.classList.remove("yt-show");
   };
   /** show the controls; while playing they go away again after HIDE_AFTER_MS without movement */
   const show = () => {
     frame.classList.add("yt-show");
     clearTimeout(hideTimer);
-    hideTimer = window.setTimeout(hide, HIDE_AFTER_MS);
+    hideTimer = window.setTimeout(hide, lastTouch ? HIDE_AFTER_TOUCH_MS : HIDE_AFTER_MS);
   };
   const flash = (text: string) => {
     osd.textContent = text;
@@ -319,8 +324,8 @@ export function attachControls(frame: HTMLElement, player: YtControlsPlayer, tit
     }
     if (c === "shield") {
       // a tap on a phone first brings the controls back; a click (or a tap with them showing) plays / pauses
-      const touch = (e as PointerEvent).pointerType === "touch";
-      if (touch && !frame.classList.contains("yt-show")) return show();
+      const touch = (e as PointerEvent).pointerType === "touch" || lastTouch;
+      if (touch && !shownAtDown) return show();
       toggle();
     } else if (c === "play") toggle();
     else if (c === "back") seekBy(-10);
@@ -363,8 +368,12 @@ export function attachControls(frame: HTMLElement, player: YtControlsPlayer, tit
   // YouTube (re)loads its captions module when playback starts or when its own settings say so: re-apply ours
   document.addEventListener("mls:yt-api", () => applyCaptions(false), { signal });
   $<HTMLElement>(".yt-shield").addEventListener("dblclick", toggleFull, { signal });
-  frame.addEventListener("pointermove", show, { signal });
-  frame.addEventListener("pointerdown", show, { signal });
+  frame.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { lastTouch = false; show(); } }, { signal });
+  frame.addEventListener("pointerdown", (e) => {
+    lastTouch = e.pointerType !== "mouse";
+    shownAtDown = frame.classList.contains("yt-show");
+    show();
+  }, { signal });
   frame.addEventListener("focusin", show, { signal });
   frame.addEventListener("pointerleave", () => playing() && frame.classList.remove("yt-show"), { signal });
   range.addEventListener("input", () => {

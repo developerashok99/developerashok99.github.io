@@ -39,6 +39,9 @@ test.describe("interactive diagrams", () => {
     const block = await flowchart(page);
     await block.getByRole("button", { name: "HTTP Listener" }).click();
     const panel = block.locator(".mm-panel");
+    // with a written explanation the glossary meanings are folded under "Related terms"
+    const related = panel.getByText(/^Related terms/);
+    if (await related.isVisible().catch(() => false)) await related.click();
     await expect(panel.locator(".mm-def b")).toHaveText("HTTP Listener");
     await expect(panel.locator(".mm-def a").first()).toHaveAttribute("href", /lessons\/day\d+\/super-detailed\/$/);
     await block.getByRole("button", { name: "Close" }).click();
@@ -46,6 +49,7 @@ test.describe("interactive diagrams", () => {
     // the keyboard works too
     await block.getByRole("button", { name: /^Mule Event/ }).focus();
     await page.keyboard.press("Enter");
+    if (await related.isVisible().catch(() => false)) await related.click();
     await expect(panel.locator(".mm-def b").first()).toHaveText("Mule event");
   });
 
@@ -89,6 +93,90 @@ test.describe("interactive diagrams", () => {
     test.skip((page.viewportSize()?.width ?? 0) !== 390, "checked at one size");
     const block = await flowchart(page);
     await block.getByRole("button", { name: "▶ Step through" }).click();
+    const results = await new AxeBuilder({ page }).include("[data-mermaid]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  });
+});
+
+/** day 14's first diagram: one app with a hardcoded host, deployed to Dev, UAT and Prod (explained in content/diagram-notes/day14.json) */
+async function explained(page: Page): Promise<Locator> {
+  await page.goto("lessons/day14/detailed/");
+  const block = page.locator("[data-mermaid][data-explain]").first();
+  await block.scrollIntoViewIfNeeded();
+  await expect(block.locator(".mm-tools")).toBeVisible({ timeout: 20_000 });
+  return block;
+}
+
+test.describe("diagram explanations", () => {
+  test("step through explains each box in plain words, and the arrow keys move through it", async ({ page }) => {
+    const block = await explained(page);
+    const step = block.getByRole("button", { name: "▶ Step through" });
+    await step.click();
+    const panel = block.locator(".mm-panel");
+    await expect(panel).toContainText("Step 1 of 4");
+    await expect(panel.locator(".mm-overview")).toContainText("One build of the app goes to three environments");
+    await expect(panel.locator(".mm-why")).toContainText("The database host is written straight into the app");
+    await page.keyboard.press("ArrowRight");
+    await expect(panel).toContainText("Step 2 of 4");
+    await expect(panel.locator(".mm-overview")).toHaveCount(0);
+    await page.keyboard.press("ArrowDown");
+    await expect(panel).toContainText("Step 3 of 4");
+    await page.keyboard.press("ArrowLeft");
+    await expect(panel).toContainText("Step 2 of 4");
+    await page.keyboard.press("End");
+    await expect(panel).toContainText("Step 4 of 4");
+    await page.keyboard.press("Home");
+    await expect(panel).toContainText("Step 1 of 4");
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(step).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("the explanation card stays on screen next to the lit box", async ({ page }) => {
+    const block = await explained(page);
+    await block.getByRole("button", { name: "▶ Step through" }).click();
+    const panel = block.locator(".mm-panel");
+    for (let n = 0; n < 3; n++) {
+      await expect(panel).toBeInViewport();
+      await expect(block.locator("g.node.mm-current")).toBeInViewport();
+      await page.keyboard.press("ArrowRight");
+    }
+  });
+
+  test("hovering a box shows its explanation beside it", async ({ page, isMobile }) => {
+    test.skip(!!isMobile, "no mouse on phones: a tap opens the explanation instead");
+    const block = await explained(page);
+    await block.getByRole("button", { name: /^✅ Works/ }).hover();
+    const tip = block.locator(".mm-tip");
+    await expect(tip).toBeVisible();
+    await expect(tip).toContainText("In Dev the hardcoded host happens to be right");
+    await block.locator(".mm-tools").hover();
+    await expect(tip).toBeHidden();
+  });
+
+  test("a tapped box shows its explanation, with the glossary folded away", async ({ page }) => {
+    const block = await explained(page);
+    await block.getByRole("button", { name: /^Application with HARDCODED/ }).click();
+    const panel = block.locator(".mm-panel");
+    await expect(panel.locator(".mm-why")).toContainText("The database host is written straight into the app");
+    await panel.getByRole("button", { name: "▶ Step through from here" }).click();
+    await expect(panel).toContainText("Step 1 of 4");
+  });
+
+  test("arrow keys on a focused box start the walk-through from that box", async ({ page }) => {
+    const block = await explained(page);
+    await block.getByRole("button", { name: /^✅ Works/ }).focus();
+    await page.keyboard.press("ArrowRight");
+    const panel = block.locator(".mm-panel");
+    await expect(panel).toContainText("✅ Works");
+    await expect(panel.locator(".mm-why")).toContainText("In Dev the hardcoded host");
+  });
+
+  test("a diagram with explanations has no serious accessibility problems", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) !== 1440, "checked at one size");
+    const block = await explained(page);
+    await block.getByRole("button", { name: "▶ Step through" }).click();
+    await block.getByRole("button", { name: /^✅ Works/ }).hover();
     const results = await new AxeBuilder({ page }).include("[data-mermaid]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   });

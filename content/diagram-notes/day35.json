@@ -1,0 +1,47 @@
+{
+ "lesson": "day35",
+ "diagrams": [
+  {
+   "hash": "eb7ca5bcd314",
+   "overview": "The same five-step path applies to every policy you will ever attach. Learn it once; only the policy you pick at the end changes.",
+   "boxes": {
+    "A": "If the API has a RAML spec, you publish it from Design Center to Exchange first, so API Manager can find it. When there is no spec, you can skip this and create the API directly.",
+    "B": "In API Manager you add the API, and it gets a numeric API instance ID. Policies are attached to this instance, so the ID is how everything else finds them.",
+    "C": "In Studio, the API Autodiscovery global element holds that instance ID and names the main flow (the one with the listener). This is how the app says which API it is.",
+    "D": "Deploy the app and add anypoint.platform.client_id and anypoint.platform.client_secret as properties. These are the organisation's credentials, so the runtime is allowed to talk to API Manager.",
+    "E": "When the app starts, it connects to API Manager, downloads the instance's policies and starts enforcing them. The status turns from Unregistered to Active."
+   }
+  },
+  {
+   "hash": "f02e498c7a14",
+   "overview": "The screens you click through to create an API in API Manager without an Exchange spec. The result you need at the end is the instance ID.",
+   "boxes": {
+    "Add": "Open API Manager in the right environment, such as Sandbox, and choose Add new API. The environment matters, because the app must be deployed to that same environment.",
+    "GW": "Choose Mule Gateway because the API is a Mule app, then connect to an existing application, on Mule 4. The policies will run inside the app itself, with no proxy.",
+    "New": "With no spec in Exchange, choose Create new API, give it the app's name to keep things easy to match, and pick HTTP API as the asset type.",
+    "CP": "The client provider issues client IDs and secrets to consumers. Anypoint is the default; Okta or Auth0 appear only if your admins have set them up.",
+    "Save": "Saving gives the instance ID, 20128624 in class, and the status Unregistered. It stays Unregistered until a running app connects with this ID."
+   }
+  },
+  {
+   "hash": "021b9945713d",
+   "overview": "The two things a deployed app needs before API Manager will accept it. One proves the app belongs to the organisation; the other says which API it is.",
+   "boxes": {
+    "RM": "The app is deployed through Runtime Manager to CloudHub 2.0. On its own it has no idea API Manager exists.",
+    "Auth": "The properties anypoint.platform.client_id and client_secret, copied from Access Management, let the runtime log in to your organisation. Use underscores exactly; clientid without the underscore is a different key.",
+    "Find": "The instance ID in API Autodiscovery points to one API entry. API Manager sends that entry's policies, so the wrong ID means the app is linked to nothing."
+   }
+  },
+  {
+   "hash": "648a48047dc4",
+   "overview": "The deployment that never finished in class. It shows how a few small typos can look like a platform problem; the real causes are listed in the last box and fixed on Day 36.",
+   "boxes": {
+    "Dep": "The policies-demo-app jar was uploaded to CloudHub 2.0 with the platform properties and an Autodiscovery ID. This should take a minute or two.",
+    "Wait": "The app stayed in the deploying state and wrote no logs at all. With no error message, there was nothing obvious to fix.",
+    "T1": "Other accounts, environments, re-typed properties and a new API entry were tried. Changing many things at once made it harder to see which one mattered.",
+    "Still": "The class ended with the app still deploying. A hang like this usually means the app cannot finish connecting, not that the code is broken.",
+    "Fix": "Day 36 found three causes: the keys must be client_id and client_secret, the instance ID had stray digits, and the app name clashed with an Exchange asset. Renaming meant changing both the project and its artifactId."
+   }
+  }
+ ]
+}

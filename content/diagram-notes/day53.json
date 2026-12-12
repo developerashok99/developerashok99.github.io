@@ -1,0 +1,36 @@
+{
+ "lesson": "day53",
+ "diagrams": [
+  {
+   "hash": "7aa14e849f2f",
+   "overview": "The watermark flow from Day 52, now built with the Object Store's Retrieve and Store. The Choice at the bottom is there because of an error found while running it.",
+   "boxes": {
+    "Sch": "A Scheduler starts the flow every 5 minutes. Each run should pick up only employees added since the last run.",
+    "R": "Retrieve reads the key empWatermark from the Object Store into vars.empWatermark. The very first time there is no value, so the default 99 is used instead of an error.",
+    "S": "The Select gets only rows with emp_id greater than the watermark. :emp_id is an input parameter you set to vars.empWatermark, which keeps the query safe from SQL injection.",
+    "Ch": "The Choice checks sizeOf(payload) > 0, so it asks whether the Select found any new rows. This decides whether there is anything to send and a new watermark to save.",
+    "SF": "New rows were found, so they are sent to Salesforce with Create. This branch only runs when there is real data, so Salesforce never gets an empty call.",
+    "St": "Store saves max(payload.emp_id) as the new empWatermark. The next run starts after this ID, so no employee is sent twice.",
+    "L": "No new rows this time. You just log no data and leave the watermark as it was. Without this branch, max of an empty result fails."
+   }
+  },
+  {
+   "hash": "18ce714560d8",
+   "overview": "Two Object Store settings that are easy to mix up. Entry TTL says when a value becomes expired; the expiration interval says how often expired values are actually deleted.",
+   "messages": [
+    "The value stored at 10:00 with a 1-hour TTL expires at 11:00, but it isn't removed yet. The background check, running every 30 minutes, deletes it at its next run. With a 2-hour interval it would hang around until 12:00, so keep the interval shorter than the TTL."
+   ]
+  },
+  {
+   "hash": "00b0f6882b4d",
+   "overview": "Two real runs of the watermark flow. The first shows the persistent store at work; the second shows what breaks when no new rows come back.",
+   "boxes": {
+    "DB": "The EMPLOYEES_INFO table holds employees with IDs from 100 to 120 and from 1000 to 1009. IDs don't need to be continuous, but they must keep growing, or the watermark idea fails.",
+    "R1": "The first run of the day didn't start at 99. It found 120, saved by an earlier run, because the store is persistent and survived the redeploy.",
+    "Rec": "The Select returned only the rows above 120. The highest ID among them, 1009, was stored as the new watermark.",
+    "R2": "Five minutes later the Scheduler runs again and reads 1009. No employees were added in between.",
+    "E": "The Select returns an empty array, so payload.emp_id is null and max(null) fails with You called the function 'max' with these arguments: Null. The fix is the Choice that only stores when rows were found."
+   }
+  }
+ ]
+}

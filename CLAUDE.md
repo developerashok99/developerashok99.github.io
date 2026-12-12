@@ -13,7 +13,7 @@ A personal MuleSoft (Mule 4) study platform: a website plus an Android app built
 ```bash
 npm run dev            # sync notes + astro dev
 npm run check          # astro check (0 errors expected; one known deprecation warning in native.ts)
-npm test               # vitest unit tests (216)
+npm test               # vitest unit tests (223)
 npm run build:test     # site build WITH the test-fixture podcast episode; e2e tests need this build
 npm run test:e2e       # Playwright, 5 projects: phone-360, phone-390, tablet-768, tablet-1024, desktop-1440 (~730 tests)
 npm run verify         # everything: check, unit, sync, build:test, links, e2e, build:site
@@ -46,7 +46,8 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - `src/client/ytcontrols.ts`, function `attachControls`:
   - A clear shield covers the iframe, so YouTube never sees the mouse.
   - Big play button, on-screen messages (OSD), a control bar (play, ±10 s, mute/volume hidden on phones, time, CC, gear, fullscreen), and a settings menu with speed, captions and quality.
-  - The controls auto-hide after 1 s.
+  - The controls auto-hide after 1 s (3 s after a touch: `HIDE_AFTER_TOUCH_MS`).
+  - On touch, the first tap on a playing video only shows the controls. `shownAtDown` records whether they were showing at pointerdown, because the pointerdown handler shows them before the click is handled. Without it, that tap paused the video and the Pause button then resumed it (app 1.23 fix; e2e "on a touch screen the first tap shows the controls…").
   - Quick ±10 s presses add up (`lastSeek`).
   - Fullscreen turns the screen to landscape through `window.mlsOrientation` (in the app) or `screen.orientation.lock`.
 - `src/lib/player.ts` has the pure helpers: `SPEEDS`, `keyAction` (YouTube's keys plus `c` for captions), `captionChoices`, `captionTrack`, and others.
@@ -73,6 +74,24 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - Members stay inside the site: there is no "Open on YouTube" link (not even on the video error screen), no YouTube playlist buttons, and no GitHub links (footer, About, lesson transcripts / source notes).
 - Links in the notes to YouTube or GitHub become plain text (`isOffSiteSource` in `src/lib/markdown.ts`). The web-only "Download MP3" buttons still point at the release files; that's the audio itself.
 - YouTube's own logo is still in the player when "YouTube's own controls" is on; our controls cover it otherwise.
+
+### Diagram explanations (app 1.23)
+
+- Every Mermaid flowchart and sequence diagram in the detailed notes (412 diagrams, about 2,600 texts) has human explanations in `content/diagram-notes/<lesson>.json`: an `overview`, plus `boxes` (Mermaid node id → text) or `messages` (one per message, in order). This is our own writing, not note text.
+- A diagram is matched by `diagramHash` (sha1 of its trimmed source, 12 hex chars; `src/lib/diagramNotes.ts`). When the notes repo changes a diagram, its old explanations stop matching and the page falls back to the glossary.
+- At build time `markdown.ts` puts the matching note on the block as `data-explain` (inside `<main>`, so it is encrypted).
+- `src/client/diagrams.ts`:
+  - The step-through card is sticky at the bottom of the screen, above the tabs and the player. The drawing scrolls sideways inside `.mm-canvas`.
+  - Keys while stepping: → ↓ next, ← ↑ back, Home, End, Esc. Arrows on a focused box start the walk-through from that box. Only one diagram steps at a time (event `mls:diagram-step`).
+  - Hovering a box with the mouse shows `.mm-tip`. A tap shows the explanation, with "Step through from here".
+  - Glossary terms are folded under "Related terms".
+- `node scripts/diagram-notes.mjs extract <lesson>` lists diagrams, ids, labels and nearby text (for writing explanations). `node scripts/diagram-notes.mjs check [lesson]` reports coverage, gaps and stale entries.
+- `parseDiagram` must agree with the ids Mermaid draws. Edge labels (`|x|`, `-- x -->`, `-.x.->`, `== x ==>`) are not boxes. Ids like `BT` and `RL` are valid boxes.
+- Tests: `tests/unit/diagram-notes.test.ts` (wrong ids fail; stale is allowed so a notes change never blocks a deploy) and the "diagram explanations" tests in `tests/e2e/interactive.spec.ts` (Day 14).
+
+### Notes on phones
+
+- At ≤800px the notes use about 90% of the screen width. The rules at the end of `global.css` set a smaller page margin, card padding and list/quote indents (it was about 75%). Tested by the e2e test "the notes text uses most of a phone's width…".
 
 ### Watch together (YouTube in sync with a friend)
 
@@ -159,7 +178,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 22 / versionName "1.22"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 23 / versionName "1.23"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -170,7 +189,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.22** (1.5–1.11 were skipped).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.23** (1.5–1.11 were skipped).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk

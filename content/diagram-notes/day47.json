@@ -1,0 +1,39 @@
+{
+ "lesson": "day47",
+ "diagrams": [
+  {
+   "hash": "a4a44deddb8f",
+   "overview": "Creating Salesforce accounts from a JSON list. The first Transform shapes the data the way Salesforce wants it; the last one makes the result readable.",
+   "boxes": {
+    "PM": "The caller posts an array of accounts in JSON to /create. A single call can create up to 200 records; for more, split into batches or use a bulk job.",
+    "T": "Map each item to Salesforce field names (Name, AnnualRevenue) using the Salesforce team's mapping sheet. Output Java to avoid type conflicts, and use as Number because AnnualRevenue is a number field.",
+    "C": "The Salesforce Create operation with Type Account and Records set to payload. It sends all the records in one call.",
+    "R": "The result is a Java object. successful tells you if every record went in; items holds one entry per record with its own successful flag, id or error.",
+    "J": "Convert the result to JSON so the caller can read which records were created and which failed."
+   }
+  },
+  {
+   "hash": "99b525089b9b",
+   "overview": "Instead of someone calling your API, Mule watches a Salesforce object and reacts when records are added or changed. Each record arrives as its own event.",
+   "boxes": {
+    "U": "A Salesforce user creates or edits an Account in the Salesforce screens. Your Mule app doesn't need to be told; it will notice.",
+    "SF": "The Account object in Salesforce holds the records. Both sources keep asking it what has changed.",
+    "N": "On New Object polls for new records, here every 1000 ms. Each new Account starts the flow once, with that one record as the payload.",
+    "M": "On Modified Object polls for records that were updated. Use reconnection forever on these sources so the app keeps listening after a network blip.",
+    "T": "The Transform maps one record at a time, for example from 55 Salesforce fields to only the columns your table needs.",
+    "DB": "The record is inserted or updated in the database, keeping it in step with Salesforce. Another option is a Scheduler plus Query that remembers the last record seen in an Object Store."
+   }
+  },
+  {
+   "hash": "8519605e32c8",
+   "overview": "A scheduled integration: nothing calls it; it wakes up at a fixed time and copies data from one database to another.",
+   "boxes": {
+    "S": "The Scheduler uses a cron expression so the flow runs every day at 10:00. Set the time zone; otherwise it uses the server's, and CloudHub servers run on UTC.",
+    "D1": "A Select reads the rows from the first database. Without a filter it reads everything each day, so a real job would select only new or changed rows.",
+    "T": "The Transform reshapes the rows into the columns of the target table.",
+    "D2": "The rows are inserted into the second database. With many rows, a bulk insert is much faster than one insert per row.",
+    "L": "There's no caller waiting for an answer, so the flow ends with a Logger. That's what makes this an integration rather than an API."
+   }
+  }
+ ]
+}

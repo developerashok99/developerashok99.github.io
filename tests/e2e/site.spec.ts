@@ -42,6 +42,26 @@ const PAGES = [
   "videos/", "preferences/", "downloads/", "revise/dataweave/", "revise/concept-map/", "revise/build-the-flow/", "revise/mule-event/", "revise/mind-map/", "revise/mistakes/",
 ];
 
+test.describe("notes on phones", () => {
+  test("the notes text uses most of a phone's width, on lesson pages and under videos", async ({ page }) => {
+    const vw = page.viewportSize()!.width;
+    test.skip(vw > 800, "phones and the app only");
+    for (const path of ["lessons/day14/detailed/", "lessons/day14/super-detailed/"]) {
+      await page.goto(path);
+      const w = await page.locator("article.prose > p").first().evaluate((p) => p.getBoundingClientRect().width);
+      expect(w / vw, path).toBeGreaterThan(0.86);
+    }
+    await page.goto("videos/day14/");
+    // the notes load on demand and are re-rendered once, so measure through a poll, not a held element
+    await expect
+      .poll(() => page.evaluate(() => {
+        const p = document.querySelector("[data-notes-body] > p, .video-notes__body > p");
+        return p ? p.getBoundingClientRect().width / innerWidth : 0;
+      }), { timeout: 20_000 })
+      .toBeGreaterThan(0.86);
+  });
+});
+
 test.describe("pages", () => {
   test("old /mule-learning-web/ links open the same page at the new address", async ({ page }) => {
     await page.goto("mule-learning-web/lessons/day05/simple/?from=old#overview");

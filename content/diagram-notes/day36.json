@@ -1,0 +1,62 @@
+{
+ "lesson": "day36",
+ "diagrams": [
+  {
+   "hash": "ec0375214f4a",
+   "overview": "Why Day 35's deployment hung, as three separate mistakes. Any one of them can stop the app from connecting, so all three had to be fixed.",
+   "boxes": {
+    "Hang": "On CloudHub 2.0 the app neither failed nor started; it just stayed deploying. A hang usually points to something the app cannot connect to or resolve, not a code error.",
+    "K": "The properties were typed as anypoint.platform.clientid. The runtime only looks for client_id and client_secret with underscores, so it never found the organisation's credentials.",
+    "ID": "The API ID in the Autodiscovery element had extra digits, so it pointed to an API that does not exist. Copy it straight from API Manager instead of typing it.",
+    "Name": "The app's name matched an asset already in Exchange. Renaming fixed it, but only when both the project name and the artifactId in pom.xml changed.",
+    "OK": "With all three fixed, the app deploys, connects to API Manager and the API turns Active. Now policies can be tested."
+   }
+  },
+  {
+   "hash": "fd59bce3130b",
+   "overview": "A project's name and its artifactId are two different things. The left part shows what a rename changes; the right part shows what happens when two projects share an artifactId.",
+   "boxes": {
+    "Rename": "In Studio, right-click the project and choose Refactor, then Rename. It feels like a full rename, but it only changes part of the project's identity.",
+    "N": "The folder name and the name element in pom.xml change. These are labels for people; systems mostly ignore them.",
+    "A": "The artifactId in pom.xml stays the old value. You must edit it yourself if the new name should really take effect.",
+    "Repo": "Maven, Exchange and other repositories identify a project by groupId, artifactId and version. That is why the artifactId, not the name, is what really counts.",
+    "Two": "If you copy a project, the copy keeps the same artifactId as the original. Now two projects claim the same identity in your workspace.",
+    "Err": "Studio shows Conflicting Maven coordinates with red marks on both projects, because it cannot tell them apart.",
+    "Fix": "Change the artifactId in one of the pom.xml files and save; the error disappears. Keeping the artifactId equal to the app name avoids this confusion."
+   }
+  },
+  {
+   "hash": "595c87532c2a",
+   "overview": "The working deployment of policies-demo-api, in order. Each step hands something to the next: the instance ID, the jar, the credentials, then the Active status.",
+   "messages": [
+    "Create the API in API Manager and note its instance ID, 20129892. It shows Unregistered because no app has connected yet.",
+    "Put 20129892 in the API Autodiscovery global element in Studio and select the main flow, the one with the HTTP Listener, so the policies guard the entry point.",
+    "Export the project as a deployable jar and upload it in Runtime Manager to a shared space. Shared space is fine for practice; companies use private spaces.",
+    "Add anypoint.platform.client_id and client_secret as properties, with underscores. Protect value hides them, but then they can only be deleted and re-entered, not viewed.",
+    "When the app starts, its built-in gateway connects to API Manager and downloads the policies for that instance. The logs show a line like Applied policy when one is active.",
+    "API Manager now shows the API as Active. From here, any policy you add or remove reaches the running app without redeploying."
+   ]
+  },
+  {
+   "hash": "b3910b386a52",
+   "overview": "What the Basic Authentication policy does with each request. Only a request with the right username and password reaches the app; everything else stops at the gateway.",
+   "boxes": {
+    "PM": "Postman sends GET to the API with an Authorization header. Postman's Basic Auth tab builds the header for you from the username and password.",
+    "GW": "The gateway decodes the header and compares it with the username and password set in the policy, here akash and akash@123. The word Basic must be spelt exactly.",
+    "App": "The credentials match, so the request reaches policies-demo-api and returns 200. The flow itself has no security code; the policy did the work.",
+    "R": "A wrong password, a missing header or a misspelt header name gets 401 Authentication Attempt Failed. The app's flow never runs for these requests."
+   }
+  },
+  {
+   "hash": "67597c11e569",
+   "overview": "How each consumer gets its own client ID and secret for Client ID Enforcement. Every approved request becomes a contract you can see in API Manager.",
+   "boxes": {
+    "Ex": "A consumer finds policies-demo-api in Exchange and clicks Request access. This is how a calling team asks for permission instead of being handed a shared password.",
+    "App1": "The request is made for an application, consumer-1, which gets its own client ID and secret. Requests from it can now be told apart from everyone else's.",
+    "App2": "A second consumer creates consumer-2 and gets a different pair. If consumer-2 misuses the API, you can cut it off without touching consumer-1.",
+    "C": "Each approved request shows under Contracts in API Manager, such as consumer-1 Approved. Revoke the contract and that client ID stops working at the gateway.",
+    "MyApps": "The consumer can see its secret later under Exchange, My applications. Callers then send client_id and client_secret headers, or whatever header names the policy is set to."
+   }
+  }
+ ]
+}

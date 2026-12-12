@@ -1,0 +1,75 @@
+{
+ "lesson": "day20",
+ "diagrams": [
+  {
+   "hash": "a28b69d93b79",
+   "overview": "Hybrid splits MuleSoft in two: the management screens live in MuleSoft's cloud, while the runtime and your apps stay on your own server. Watch the dotted line: the cloud only manages, it never runs your code.",
+   "boxes": {
+    "RM": "Runtime Manager is the cloud screen where you start, stop, restart and deploy apps. In Hybrid it does this for a server in your own data center, so you no longer need to log in to that server for every small task.",
+    "AM": "API Manager also stays in the cloud. From here you can apply policies and see API details for apps that physically run on your servers. It manages, but no request traffic passes through it.",
+    "MR": "The Mule runtime sits on your company's own machine, so the app, its code, connectors and logs never leave your data center. That is why banks like this model: the data stays inside, but management is easy.",
+    "Agent": "The Runtime Agent is a small piece installed inside the Mule runtime. It is the messenger between your server and the cloud, and two-way SSL makes sure both sides prove who they are before any command is accepted."
+   }
+  },
+  {
+   "hash": "ad37ccfb5ca1",
+   "overview": "How a server on your own network gets linked to Runtime Manager. Only three moves, but the last one, the SSL handshake, is where the live class got stuck.",
+   "messages": [
+    "In Runtime Manager you open Servers, click Add Server and give it a name such as mule4. Nothing is connected yet; you are only telling the cloud to expect a new server.",
+    "Runtime Manager shows a command that contains a one-time registration token. Copy it as it is; the token is tied to your organization and environment, so an old or reused command will not work.",
+    "On the server you open a terminal in the runtime's bin folder and run the command. On Linux it starts with ./amc_setup; on Windows the instructor had to drop the leading ./ . It installs the Runtime Agent into the runtime.",
+    "The agent and the cloud exchange certificates and each checks the other. Only when this succeeds does the server show as Running with start and stop buttons. If it fails, the server stays at Created with only a Delete option."
+   ]
+  },
+  {
+   "hash": "4b0eaf10eaec",
+   "overview": "A real bug from the class, left unresolved. Notice the loop: three attempts all end at the same error, and only checking the official docs removed one suspect for certain.",
+   "boxes": {
+    "Attempt1": "The instructor ran the registration command on the local runtime from Day 19. It began creating a keystore and asking the cloud for a certificate, which is the normal first step.",
+    "Error": "The command reported that the certificate from Anypoint was not valid and warned of a possible man-in-the-middle attack. In plain words, the two sides could not trust each other, so the two-way SSL link was never made.",
+    "Attempt2": "Deleting the server in Runtime Manager and adding it again gives a fresh token and a clean start. It is a sensible first retry, but here the same certificate error came back.",
+    "Attempt3": "The next guess was that runtime 4.4.0 was too old for today's control plane, so a fresh 4.8.1 runtime was downloaded. The server got created, but the error did not change, so the runtime version was not the cause.",
+    "Attempt4": "Instead of guessing, the instructor opened MuleSoft's official support table. It says Mule 4.8 supports Java 8, 11 and 17. Checking a fact like this takes two minutes and saves hours of wrong fixes.",
+    "Ruled": "The machine had Java 11, which is on the list, so Java was crossed off. Ruling things out is real progress: each removed suspect makes the remaining ones easier to see.",
+    "Unresolved": "The class ended with the bug still open and extra sessions planned to fix it. Real projects are like this too. In companies, admins or DevOps usually register servers, but if you get the chance, take it."
+   }
+  },
+  {
+   "hash": "9c06e0606b26",
+   "overview": "Two routes when you are stuck: a problem-solving route through docs and the community forum, and a long-term route through local meetups. The first fixes today's error; the second grows your career.",
+   "boxes": {
+    "Issue": "You start here with an error message you don't understand. Copy the exact text of the error first; it is the best search phrase you have.",
+    "Docs": "Search MuleSoft's official documentation and Help Center before anything else. They describe supported versions, settings and known issues, which is exactly how Java was ruled out in the live bug.",
+    "Solved1": "From the instructor's experience, around 60 to 70 percent of problems end here. Apply the fix, and note what worked so you recognise the error next time.",
+    "Community": "If the docs don't help, post on the MuleSoft Community forum. Include the full error, your runtime and Java versions and what you already tried, so people can answer without guessing.",
+    "Solved2": "Experienced developers and MuleSoft experts often reply with a fix or a hint. Reading other people's questions there also teaches you errors you haven't met yet.",
+    "Meetups": "MuleSoft Meetups are free, city-based groups run by volunteer Meetup Leaders. You join, attend talks and meet working developers in person, not only when you have a bug.",
+    "Growth": "Over time meetups build your name: people know you, and you may get chances to speak. That visibility helps when you look for projects or jobs."
+   }
+  },
+  {
+   "hash": "12dc2df8af60",
+   "overview": "Why this course doesn't try to teach everything. A small part of MuleSoft covers most of what real projects use, and that part is the target.",
+   "boxes": {
+    "All": "MuleSoft sells many products, including RPA, IDP and more. Trying to master all of them would take years and most of it you would never use on a typical integration project.",
+    "Slice": "Even the instructor uses only about 20 to 25 percent of the tools in daily work. So not knowing every product is normal, not a weakness.",
+    "Coverage": "That small slice, such as Studio, flows, connectors, DataWeave, error handling and deployment, is what 80 to 90 percent of real work is made of. Being strong here matters more than being thin everywhere.",
+    "Course": "The course aims straight at that high-use slice. If you learn it deeply, you can handle most real tasks and pick up the rarer products later when a project needs them."
+   }
+  },
+  {
+   "hash": "454bbd641f9f",
+   "overview": "An order to follow when you hit an error at work. Asking a colleague is the last step on purpose: each earlier step builds your own skill.",
+   "boxes": {
+    "A": "Something failed: a deploy, a test call or a server registration. Don't panic and don't message someone yet; the next steps usually solve it.",
+    "B": "Read the whole error slowly. Many errors already say what is wrong, such as a missing property, a wrong port or an invalid certificate. Skipping past the message is the most common reason people stay stuck.",
+    "C": "Search the exact error in MuleSoft docs and on Google. You learn more from finding the answer yourself, and next time you'll know where to look.",
+    "D": "Ask honestly: did the fix work when you tested again? If the error is gone, you are done; if not, move one step up the ladder.",
+    "Done": "Apply the fix and continue with your task. It helps to write a short note of the error and the fix for yourself or your team.",
+    "E": "Post the problem on the MuleSoft Community with the error text, versions and what you tried. Someone who has seen it before can often point you to the cause.",
+    "F": "Check whether the community answer solved it. If yes, you're finished; if nobody could help, then it's fair to go to a colleague.",
+    "G": "Now ask a colleague, and show what you already tried. The instructor's point: if you ask first every time, you stay dependent; working through the steps first makes you independent within a year or two."
+   }
+  }
+ ]
+}

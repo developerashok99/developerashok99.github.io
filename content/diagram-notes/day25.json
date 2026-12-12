@@ -1,0 +1,76 @@
+{
+ "lesson": "day25",
+ "diagrams": [
+  {
+   "hash": "57c3ac1e9596",
+   "overview": "A trait shares one block, here the headers, among the methods of a single API spec. Notice that everything stays inside the Employee spec.",
+   "boxes": {
+    "T1": "The Employee API spec is the boundary. A trait declared here can be used by any method in this spec, but no other API can see it.",
+    "Trait": "The trait holds the three headers every method needs: transactionId, origin and language. You write them once in traits/headersTraits.raml instead of three times in the root file.",
+    "M1": "POST lists the trait under is:, and it gets all three headers as if you had typed them there. The old inline headers block is deleted.",
+    "M2": "PATCH uses the same trait. If you later add a header to the trait, PATCH picks it up automatically, so POST and PATCH can never drift apart.",
+    "M3": "GET on /{empid} applies it too. The name in is: must match the name under traits: exactly; in class that was headersTraits, and a mismatch gives an error."
+   }
+  },
+  {
+   "hash": "98dd51dac5c3",
+   "overview": "A fragment is published to Exchange, so any API spec in the organization can use it. Compare with the trait picture: the reuse now crosses project boundaries.",
+   "boxes": {
+    "Frag": "The fragment is its own Design Center project, published to Exchange as an asset. In class it was common-headers-fragment, holding the business headers origin and language.",
+    "SpecA": "The Employee API adds the fragment as a dependency and uses its trait instead of a local copy. It no longer owns those headers; it borrows them.",
+    "SpecB": "An Order API, built by another team, can add the same fragment. Both APIs now ask for origin and language the same way.",
+    "SpecC": "Any other spec in the organization can do the same. This is the reuse a trait alone can't give you, because a trait stays inside one spec."
+   }
+  },
+  {
+   "hash": "43297bcf52a9",
+   "overview": "The four steps to build and use a trait. The last two are easy to mix up: you declare the trait once at the top, then apply it at every method.",
+   "boxes": {
+    "Create": "Make a traits folder and a new RAML file whose type is Trait, such as headersTraits.raml. Design Center adds the right first line for that file type.",
+    "Define": "Move the headers block from a method into this file: transactionId, origin with its enum, and language with required: false. It is the same RAML you had before, just in its own home.",
+    "Import": "In the root RAML, under traits:, write headersTraits: !include /traits/headersTraits.raml. This gives the file a name the spec can use, but it doesn't add headers to any method yet.",
+    "Apply": "At each method add is: with the trait name, then delete the old headers block. Now adding one header in the trait updates all three methods at once."
+   }
+  },
+  {
+   "hash": "3a7b550b967b",
+   "overview": "From an empty fragment project to another spec using it. Watch the last two steps: versions go up on each publish, and consumers don't move to the new version by themselves.",
+   "boxes": {
+    "New": "In Design Center choose New Fragment, not New API Specification. A fragment has no title or resources of its own; it only holds pieces for others to reuse.",
+    "Name": "Give it a name that says what's inside. The class used common-headers-fragment with a trait file called businessHeadersTraits.raml, because origin and language describe the business side of the request.",
+    "Build": "Inside the fragment you create the trait file exactly as you did in the Employee spec. Nothing new to learn; only the location changes.",
+    "Publish": "Publish to Exchange and pick a lifecycle state: Development while it may still change, Stable when it's final. Only then can other projects find it.",
+    "Version": "Each new publish gets a higher version, 1.0.1, then 1.0.2. Publish only when something really changed, or consumers will face a long list of near-identical versions.",
+    "Consume": "In the other spec open Dependencies, add the fragment, and it appears under exchange_modules. Point your traits entry at the file there. When a new version comes out, you must update this reference yourself."
+   }
+  },
+  {
+   "hash": "ed978edeeb65",
+   "overview": "How business people test an API that isn't built yet. Making the mock public gives them a link they can call without an Anypoint login.",
+   "boxes": {
+    "Mock": "Design Center's mocking service answers calls using the examples in your RAML. It already checks headers and bodies, so it behaves much like the real API will.",
+    "URL": "Turn on Make public in the mocking service settings and you get a public URL. Anyone with the link can call it, so share only with the people who need it.",
+    "Business": "The business user calls the URL from Postman or a browser and sees real-looking responses. A missing transactionId or a wrong origin returns an error, so they can check the rules too."
+   }
+  },
+  {
+   "hash": "1cf6fed4e4d5",
+   "overview": "Sharing Postman collections safely. The decision is which account you use, because logging in moves your saved requests to Postman's servers.",
+   "boxes": {
+    "Postman": "A collection groups your saved requests, with URLs, headers and bodies, often including tokens or internal hostnames. That is useful to share and also sensitive.",
+    "Q": "Newer Postman versions push you to log in. What decides the risk is whose account it is: a personal or free one, or one your company has approved.",
+    "Risk": "Logged in on a personal account, your collections sync to Postman's cloud. Company API details, and maybe credentials, now sit outside the company, which can break policy and expose data.",
+    "Safe": "Export the collection to a file and let colleagues import it, or log in with the office account if your company allows it. Ask your team how they use Postman before you start."
+   }
+  },
+  {
+   "hash": "2cce398beb99",
+   "overview": "Postman is only one of several testing tools. The skills you learn in it carry over to the others.",
+   "boxes": {
+    "Postman": "In Postman you set the method, URL, headers, body and query parameters, then read the status and response. Most companies use it, so it's the right one to learn first.",
+    "SoapUI": "SoapUI looks different, but you still fill in the same method, URL, headers and body. It's common where SOAP services are tested, and you'll adjust to it in an hour.",
+    "Other": "Any other REST client, or curl in a Linux terminal, works on the same ideas. Understand HTTP well and the tool becomes a small detail."
+   }
+  }
+ ]
+}

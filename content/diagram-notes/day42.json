@@ -1,0 +1,39 @@
+{
+ "lesson": "day42",
+ "diagrams": [
+  {
+   "hash": "bfdaca16e4d2",
+   "overview": "Scatter-Gather calls three shopping sites at the same time instead of one after another. The total wait is set by the slowest route (400 ms), not by adding them all up.",
+   "boxes": {
+    "In": "A customer wants the iPhone price from three sites. The three lookups don't depend on each other, which is exactly when parallel calls make sense.",
+    "SG": "Scatter-Gather sends a copy of the same payload, attributes and variables to every route and runs them in parallel. It needs at least two routes.",
+    "A": "Route 0 calls Amazon and finishes in 250 ms. It then waits at the gather point, because Scatter-Gather only moves on when every route is done.",
+    "F": "Route 1 calls Flipkart, 350 ms. It runs at the same time as the other routes, so its time doesn't add to Amazon's.",
+    "T": "Route 2, Tata Cliq, is the slowest at 400 ms. This route alone decides how long the whole Scatter-Gather takes.",
+    "G": "When all routes finish, their results are collected into one object keyed 0, 1, 2. If any route fails, the whole Scatter-Gather raises an error unless you handle it inside the route.",
+    "Out": "The rest of the flow runs once, with the gathered result. Total: 400 + 200 = 600 ms, against 1200 ms if the three calls ran one after another."
+   }
+  },
+  {
+   "hash": "299e3832c62e",
+   "overview": "What the payload looks like right after a Scatter-Gather: one object holding a full result per route. Note it's an object keyed by route number, not an array.",
+   "boxes": {
+    "SG": "In the debugger the result is a Java LinkedHashMap with 3 entries, one per route. Being Java, Postman can't show it nicely; add a Transform with output application/json first.",
+    "K0": "Key 0 holds route 0's whole message: its payload and its attributes. Read it with payload['0'].payload, for example.",
+    "K1": "Key 1 is route 1's result, with the same structure. Each route keeps its own payload, so nothing is overwritten.",
+    "K2": "Key 2 is the last route. Because routes run in parallel, don't rely on which finished first; rely on the key number, and label each route's result if order matters to you."
+   }
+  },
+  {
+   "hash": "ee1ee089c923",
+   "overview": "Two stories: on top, one failing route makes the whole call return 500. Below, a Try inside each route turns the failure into data so you still get 200 with every result.",
+   "boxes": {
+    "R2": "Route 2 multiplies 1 by the string \"a\", which DataWeave can't do, so the route throws an error. In real life this could be one shopping site being down.",
+    "Others": "The failure doesn't stop the other routes. They still run to the end; Scatter-Gather waits for all of them before deciding what happened.",
+    "CR": "Because one route failed, Scatter-Gather raises MULE:COMPOSITE_ROUTING, and the caller gets 500 with the message Exception(s) were found for route(s): Route 2. All the good results are lost.",
+    "Fix": "Wrap each route's work in a Try with On Error Continue, and set a payload like an errorMessage saying the route failed. The error is caught inside the route, so Scatter-Gather sees no failure.",
+    "OK": "Now the call returns 200, with the good results plus a clear note for the route that failed. A Try around the whole Scatter-Gather would also return 200, but you'd lose every route's result."
+   }
+  }
+ ]
+}

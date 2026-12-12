@@ -1,0 +1,94 @@
+{
+ "lesson": "day08",
+ "diagrams": [
+  {
+   "hash": "f96212313fd5",
+   "overview": "What really happens when you click to create a new Mule project. The middle step is invisible in Studio, but it explains every folder you see afterwards.",
+   "boxes": {
+    "New": "You only fill in a project name and pick a runtime version. You never create a single folder yourself, yet the project appears with a full tree of folders and files.",
+    "Maven": "Maven is a standard Java build tool, and Studio runs it for you behind the scenes. A Mule 4 project is a Maven project, so Maven decides the layout, downloads connectors and later builds the deployable jar.",
+    "Structure": "Because Maven always uses the same layout, every Mule project in every company looks alike: flows in src/main/mule, config in src/main/resources, tests in src/test/munit. Learn it once and any project feels familiar."
+   }
+  },
+  {
+   "hash": "62cfe5526ec7",
+   "overview": "The full folder tree of a new Mule project. The two starred folders are where you will spend almost all your time; the rest are support or build output.",
+   "boxes": {
+    "Root": "The project folder itself, named after your project. Everything Maven needs to build the app sits under it, so you can zip or push this one folder to Git and someone else can build it.",
+    "SRC": "src holds everything you write by hand: flows, config files and tests. Maven treats it as the source, so anything outside it is not your code.",
+    "Target": "target is build output. When Maven packages the app, the deployable jar lands here. You never edit it; you can delete it safely and the next build recreates it.",
+    "POM": "pom.xml describes the project to Maven: its name and version, the connectors it depends on, and where to download them from. Add a connector in Studio and a new entry appears here.",
+    "MA": "A small JSON file that says which Mule runtime version the app needs, for example minMuleVersion 4.4.0. That is the runtime version, which is separate from your Studio version.",
+    "Main": "main holds the real application, the part that gets packaged and deployed. Its partner folder test holds code that only runs while testing.",
+    "Test": "test holds code that checks your app but is never deployed. Keeping it apart means your test files don't end up inside the production jar.",
+    "MMule": "Your XML configuration files live here, each holding one or more flows. When people say \"the Mule code\", this is what they mean, and you will open it constantly.",
+    "MJava": "Empty in most projects. You only put Java here in the rare case where no connector or DataWeave function can do the job and you need custom Java code.",
+    "MRes": "Non-flow files the app reads at runtime: the API spec (RAML), log4j2.xml for logging, and property files such as dev.yaml. They get packaged with the app, so Mule can find them after deployment.",
+    "TJava": "Meant for plain Java JUnit tests. Mule developers test with MUnit instead, so this folder normally stays empty.",
+    "TMunit": "Your MUnit test suites go here. Writing them is the developer's own job, so you will come back to this folder whenever you build a flow.",
+    "TRes": "Files your MUnit tests need, such as sample input payloads or expected output JSON. They help the tests run but are not part of the deployed app."
+   }
+  },
+  {
+   "hash": "026e93d01c9b",
+   "overview": "Every flow has the same three sections, from top to bottom. The order tells you how a message moves: something starts it, the work happens, and errors fall to the bottom.",
+   "boxes": {
+    "S": "The source is what starts the flow, such as an HTTP Listener waiting for a request or a Scheduler firing every minute. A flow has at most one source; without it, the flow only runs when another flow calls it.",
+    "P": "The process section is where the real work happens: calling a database, transforming with DataWeave, logging, routing. Components here run one after another on the same message.",
+    "E": "If any component in the flow fails, control jumps here instead of crashing. You decide what to do: return a friendly error message, log it, or try something else."
+   }
+  },
+  {
+   "hash": "f3a6e9fffbfc",
+   "overview": "A small experiment from the lecture: Studio itself stops you from putting a source component in the wrong place.",
+   "boxes": {
+    "Try": "You pick up the HTTP Listener from the palette and try to drop it in the middle of a flow, in the process area, as if it were an ordinary step.",
+    "Blocked": "Studio refuses the drop. A listener only waits for incoming requests, so it can only start a flow, never sit in the middle of one. It's a hard rule of the tool, not just good style."
+   }
+  },
+  {
+   "hash": "a2c5ccba9b41",
+   "overview": "Two XML files with several flows each. The dotted arrow shows a Flow Reference reaching from one file into another.",
+   "boxes": {
+    "F1": "Flow A lives in config1.xml and uses a Flow Reference to call Flow C in a different file. Mule sees all XML files of the project together, so that works without any import.",
+    "F2": "Flow B shares config1.xml with Flow A. One file can hold as many flows as you like; group flows that belong together.",
+    "F3": "Flow C is called by Flow A. It can have no source of its own and still run, because the Flow Reference passes the message straight in and gets the result back.",
+    "F4": "Flow D sits in config2.xml next to C and E. Splitting flows across files by purpose, for example orders.xml and customers.xml, keeps a big project easy to read.",
+    "F5": "Flow E shows a file can hold three or more flows. There's no limit; the split into files is only for people, not for Mule."
+   }
+  },
+  {
+   "hash": "57cb6013e384",
+   "overview": "One XML file seen through three tabs in Studio. They are not three files: change something in one tab and the others update at once.",
+   "boxes": {
+    "XML": "One file on disk, for example src/main/mule/hello.xml. Whatever you do in any of the three tabs is saved into this single file, and this file is what gets deployed.",
+    "MF": "The drag-and-drop canvas. Each box you drop here becomes a tag in the XML. Delete a flow here and its block disappears from the Configuration XML tab immediately.",
+    "GE": "Shared settings that flows use, such as the HTTP Listener config with host and port, or a Database config. Define one once here and many flows, even in other files, can point to it.",
+    "CX": "The raw XML that the canvas writes for you. Reading it helps when something looks odd visually, and it's what you compare in Git, because Git stores this text, not the pictures."
+   }
+  },
+  {
+   "hash": "0ab7fbe95efd",
+   "overview": "The main sections inside pom.xml. You rarely type in it, but knowing what each part does tells you why it changes when you add a connector.",
+   "boxes": {
+    "POM": "pom.xml is Maven's instruction sheet for the project. Studio edits it for you most of the time, but when a build fails, this is the first file to check.",
+    "Identity": "These four values name your app: groupId like com.flipkart for the company, artifactId for the project, version like 1.0.0, and packaging mule-application so Maven knows it's building a Mule app.",
+    "Props": "Named values used elsewhere in the file, such as app.runtime 4.4.0 or mule.maven.plugin.version. Change the number in one place and every spot that uses it follows.",
+    "Build": "The Maven plugins that do the building. The mule-maven-plugin is the important one: it turns your project into the deployable jar in the target folder.",
+    "Deps": "One dependency block for every connector the app uses, such as mule-http-connector or mule-db-connector, each with its own version. Without the block, the connector's code isn't in the app.",
+    "Repos": "The web addresses Maven downloads dependencies from, such as Anypoint Exchange and MuleSoft's release repository. If a connector can't be found in any of them, the build fails."
+   }
+  },
+  {
+   "hash": "98e44ea99d7f",
+   "overview": "The lecture's live proof that the palette and pom.xml are linked. Watch the dependency block appear when you add the module and disappear when you remove it.",
+   "messages": [
+    "In Studio you open Add Modules in the palette and pick Database. That is all you do by hand; the rest follows on its own.",
+    "Studio writes a dependency block into pom.xml with the Database connector's groupId, artifactId and version (1.12.1 in the lecture). Look in the file and you'll see it right away.",
+    "Maven reads the new block and downloads the connector jar from a repository listed in pom.xml. On Linux it is cached under ~/.m2/repository, so the next project doesn't download it again.",
+    "Now you go the other way: right-click the Database module in the palette and choose Remove Module, as if you no longer need it.",
+    "The dependency block vanishes from pom.xml just as automatically. So the palette and the pom.xml dependency list are always the same list, seen two ways."
+   ]
+  }
+ ]
+}

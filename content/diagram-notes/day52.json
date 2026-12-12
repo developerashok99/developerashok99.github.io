@@ -1,0 +1,54 @@
+{
+ "lesson": "day52",
+ "diagrams": [
+  {
+   "hash": "564707e751db",
+   "overview": "What the Object Store is for: small key-value data that must outlive a single request but doesn't belong in a database.",
+   "boxes": {
+    "OS": "The Object Store saves a value under a key, like accessToken = the token text, and gives it back when you ask by key. Values stay there across requests, unlike variables.",
+    "T": "Temporary data such as an access token that's valid for one hour. You keep it to reuse, but it's fine to lose it, as you can always fetch a new one.",
+    "W": "Sync information such as a watermark: the last employee ID you processed, so the next run starts after it.",
+    "C": "The Cache scope and HTTP caching use an Object Store behind the scenes to keep earlier responses. So you're already using it there, even if you don't see it.",
+    "DB": "A database is for permanent business data. Every call costs a network trip and a table design.",
+    "X": "Putting a token or watermark in a database works but is overkill. The Object Store is faster and needs no table."
+   }
+  },
+  {
+   "hash": "4e6a3d95c1b3",
+   "overview": "Reusing an access token across many requests. Only the first request pays for a token call; the next 24 take the token straight from the Object Store.",
+   "messages": [
+    "The first client request reaches your API. To call the protected API you need an access token.",
+    "Before asking the token server, your API checks the Object Store with Retrieve, using a key like accessToken.",
+    "Nothing is stored yet, so you get no token back (use a default value so the Retrieve doesn't throw an error).",
+    "Your API calls the token server and gets a token that's valid for 1 hour.",
+    "Store saves the token under the key, so later requests can reuse it. A flow variable wouldn't work: it dies when this request ends.",
+    "Your API calls the protected API with the token, usually in the Authorization header.",
+    "More requests come in, the 2nd up to the 25th, all within the hour.",
+    "Each one checks the Object Store first, the same way as before.",
+    "This time the token is there and returned at once.",
+    "So the protected API is called straight away with no token call, which saves time and load. When the token expires and you get invalid token, an On Error Continue fetches and stores a new one, then retries."
+   ]
+  },
+  {
+   "hash": "d2c1f747ad8d",
+   "overview": "An Object Store is either transient (in memory) or persistent (on disk). Choose by asking what it would cost you to lose the value on a restart.",
+   "boxes": {
+    "Tr": "A transient store keeps values in memory. Reading is fast, but a restart or crash wipes everything.",
+    "Tok": "An access token is a good fit for transient. If it's lost, the next request simply makes one extra token call and stores a new token.",
+    "Pe": "A persistent store writes values to disk. It's a bit slower, but values survive a restart or crash.",
+    "Wm": "A watermark must be persistent. If it's lost, it falls back to its default and the job reprocesses all the old records, creating duplicates or insert failures."
+   }
+  },
+  {
+   "hash": "5356b9c07a03",
+   "overview": "A daily job that sends only new employees to Salesforce by remembering the highest employee ID it already sent. That remembered number is the watermark.",
+   "boxes": {
+    "S": "A Scheduler starts the job every day at 8 am. Nobody calls it; it runs on its own.",
+    "R": "Retrieve reads the watermark from the Object Store. The first time nothing is stored, so the default 99 is used, meaning start from ID 100.",
+    "Q": "The Database Select asks only for rows with employee ID greater than the watermark. On 25 Jan that's 100 to 104; old rows are skipped, so nothing is sent twice.",
+    "SF": "Salesforce Create inserts only the new employees. Sending an old one again would fail or create a duplicate, which is why the filter matters.",
+    "St": "Store saves the highest ID just sent, for example 104, as the new watermark. Tomorrow's run starts from there and picks up 105 onwards. Use a persistent store, or a restart resets it to 99."
+   }
+  }
+ ]
+}

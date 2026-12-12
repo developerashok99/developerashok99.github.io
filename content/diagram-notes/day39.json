@@ -1,0 +1,51 @@
+{
+ "lesson": "day39",
+ "diagrams": [
+  {
+   "hash": "68555c64e6d4",
+   "overview": "The stages a change passes through before it reaches production. MUnit sits at the very start, as the developer's own check before anyone else tests.",
+   "boxes": {
+    "Dev": "You write MUnit tests for each API's flows, like testing each car part before assembly. After any small change you re-run them to see what broke. This is the developer's job, not QA's.",
+    "SIT": "The QA team runs System Integration Testing on the whole chain of APIs working together. They find problems between systems, which unit tests cannot see.",
+    "UAT": "Business users check that it does what they asked for, using realistic scenarios. Passing UAT means the business accepts the change.",
+    "Perf": "Load is pushed through to see how the APIs behave under heavy traffic, such as many requests per second. Slow queries and memory problems show up here.",
+    "Prod": "Only after all earlier stages pass does the change go live for real users. Problems caught earlier are far cheaper to fix than problems found here."
+   }
+  },
+  {
+   "hash": "74a7e3eb3c75",
+   "overview": "Where MUnit runs in a CI/CD pipeline. The decision box is the gate: failing tests or low coverage stop the deployment automatically.",
+   "boxes": {
+    "Code": "You push your changes to the shared repository. That push starts the pipeline, often in Jenkins, set up by the DevOps team.",
+    "Build": "The pipeline builds the project with Maven, the same way mvn clean package would on your Linux machine, and runs the MUnit tests as part of it.",
+    "MU": "Two checks: every test must pass, and coverage must meet the target, often 80%. Coverage is tested components divided by total, so 35 of 40 is 87.5% and passes.",
+    "Dep": "Both checks passed, so the jar is published and deployed to the target environment. No human had to judge whether the code was tested.",
+    "Fail": "A failing test or coverage like 75% stops the pipeline and nothing is deployed. You fix the code or add tests, then push again."
+   }
+  },
+  {
+   "hash": "49a38cb4a2a9",
+   "overview": "Every MUnit test has the same three sections: set things up, run the flow, check the result. The last box shows what happens with the answer.",
+   "boxes": {
+    "B": "Behaviour prepares the test. Mock when makes a connector or flow reference return a fixed result instead of calling a real system, and Set Event provides the input payload, attributes and variables.",
+    "E": "Execution runs the flow you are testing, through a Flow Reference. With the mocks in place, it runs the same way on your laptop or on a Jenkins server.",
+    "V": "Validation checks the output. Assert expression or Assert That compares the payload with what you expect, for example that empId is 1000.",
+    "R": "MUnit compares the actual result with the expected one. Any difference, or an unexpected error, fails the test.",
+    "P": "The test passes and the components it ran get green ticks, which counts toward coverage.",
+    "F": "The test fails and the MUnit view shows what differed. Fix the flow, or the test if the expected value was wrong, and run it again."
+   }
+  },
+  {
+   "hash": "f7055ca54d16",
+   "overview": "Recording a test for the GET employee flow. Studio watches one real request and turns what it saw into a test, with the inputs and the mocked response saved as files.",
+   "messages": [
+    "Right-click the GET flow and choose MUnit, then Record test for this flow. First make sure the app runs locally, with API Autodiscovery commented out and the mule.env and secure.key arguments set.",
+    "Studio starts the app and waits for one request, which takes a minute or two. Recording only works if that request succeeds, so test failure cases by writing them by hand.",
+    "Send a real request from Postman, GET localhost:8081/api/employees/1000. Use an employee ID that exists so the flow finishes successfully.",
+    "Studio captures the event that came into the flow and the response returned by the flow reference. These captured values become the test's input and the mock's output.",
+    "Give the suite file a name ending in -suite and the test a name ending in -test, and choose to mock the Flow Reference. Mocking means the test doesn't need the real database, which Jenkins can't reach.",
+    "Studio writes the test XML under src/test/munit, saves the recorded data as .dwl files under src/test/resources, and adds the MUnit runner, tools and Maven plugin to pom.xml."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "lesson": "day32",
+ "diagrams": [
+  {
+   "hash": "660ce5f0bd87",
+   "overview": "The class rule for telling two auth errors apart. One question decides it: did the caller send credentials at all?",
+   "boxes": {
+    "Req": "A client calls an endpoint protected by a policy such as Basic Auth. The gateway looks for credentials before the request may continue.",
+    "Q": "The gateway first checks whether the credentials are present, then whether they are correct. Which check fails decides the status code.",
+    "B400": "In the class rule, nothing was sent, so the request is incomplete, like a form with a required field left blank. Note that some policies answer 401 here too, as the Basic Auth test on Day 36 shows.",
+    "B401": "Credentials were sent but are wrong, for example the right username with a mistyped password. 401 Unauthorized means: I don't know who you are, try again with valid credentials."
+   }
+  },
+  {
+   "hash": "15dbcfe0dd32",
+   "overview": "How a fixed-window rate limit counts requests. The surprise is where the window starts: at the first request, not at deploy time or on the hour.",
+   "boxes": {
+    "Deploy": "The app is deployed or restarted at 10:05. Many people think the minute windows start here, but nothing is counted yet.",
+    "First": "The first request arrives at 10:06, and this moment starts the first window. Every later window lines up from this time.",
+    "Window1": "From 10:06 to 10:07 the API accepts up to 95 requests in total, from all consumers together. The limit is set below the real capacity of 100 to leave some room.",
+    "Reject": "Request number 96 in the same window is turned away with 429 Too Many Requests. It is a 4xx code because the consumer broke the agreed limit.",
+    "Window2": "At 10:07 the counter goes back to zero and 95 more requests are allowed. A client that got 429 can simply try again in the next window."
+   }
+  },
+  {
+   "hash": "2fdea441d5cb",
+   "overview": "Rate Limiting SLA gives each consumer its own limit based on the tier it signed up for. All three tiers rely on the same thing: knowing who the caller is.",
+   "boxes": {
+    "Silver": "The consumer with client ID C1 bought the Silver tier, so it may send only 1 request per minute. Its limit is counted separately from everyone else's.",
+    "Gold": "C2 is on Gold and gets 2 requests per minute. Paying for a higher tier buys more capacity without changing the API.",
+    "Diamond": "C3 is on Diamond with 5 requests per minute. If C3 sends a 6th request, only C3 gets a 429; Silver and Gold users are not affected.",
+    "CIE": "To count per consumer, the gateway must know who each request is from, so the client must send its client ID and secret. That is the same check Client ID Enforcement does."
+   }
+  },
+  {
+   "hash": "8e1959f8f8e8",
+   "overview": "Rate Limiting SLA is an idea you already know from daily life. Both examples sell different limits to different customers.",
+   "boxes": {
+    "Netflix": "Streaming plans give a free or cheap plan fewer screens and a premium plan more. Same service, different limits depending on what the customer pays.",
+    "RLSLA": "In API Manager this idea is Rate Limiting SLA: each consumer's app is linked to a tier, and the gateway enforces that tier's request limit for that consumer.",
+    "Antivirus": "An antivirus licence might cover 1 device or 5 devices. The product is the same; the licence decides how much you may use, just like an API tier."
+   }
+  },
+  {
+   "hash": "d8cd0c9eafdc",
+   "overview": "What Spike Control does with a request that arrives when the limit is used up. Instead of rejecting it at once, it waits and tries again a few times.",
+   "boxes": {
+    "Excess": "The window's quota is already used, for example 5 requests in the last 5 seconds. Rate Limiting would reject this request now; Spike Control gives it another chance.",
+    "Queue": "The request is held in a queue, and the client is simply kept waiting. That is the key difference from Rate Limiting, which says no right away.",
+    "Retry1": "After a short delay, such as 1 second, the gateway checks again. Keep delays short because the client is waiting on an open HTTP call.",
+    "Process": "Room has opened up in the window, so the request goes on to the API and the client gets a normal response, only a little slower.",
+    "Retry2": "Still no room, so the gateway waits again for the second and last attempt. A long chain of waits would make clients time out.",
+    "RejectQ": "All attempts are used up, or the queue is full, so the request is finally rejected with a too-many-requests error. Spike Control smooths out short bursts; it cannot absorb endless overload."
+   }
+  },
+  {
+   "hash": "1cea4f3d99f3",
+   "overview": "Fixed windows and sliding windows count requests differently. The sliding window frees space continuously, which suits short bursts of traffic.",
+   "boxes": {
+    "Fixed": "Rate Limiting counts in blocks: 10:01 to 10:02, then 10:02 to 10:03. When a block's quota is used, everyone waits until the next block starts.",
+    "Sliding": "Spike Control always looks at the last N seconds from right now, for example the last 5 seconds. As time moves, the window moves with it.",
+    "More": "Every second, the oldest requests drop out of the window, so space opens up a little at a time. Waiting requests can get in sooner instead of waiting for a whole new block."
+   }
+  },
+  {
+   "hash": "49ae1eee3475",
+   "overview": "Two examples of the HTTP Caching policy. In both, the same question is asked again and the saved answer is reused instead of doing the work again.",
+   "boxes": {
+    "R1": "The first PAN check for loan application 1 goes to the paid PAN verification service. Each such call costs money, for example 10 rupees.",
+    "Cache1": "The answer is stored in the cache, which the policy keeps in an Object Store. A PAN's details do not change during the day, so the saved answer stays correct.",
+    "R2": "A second loan application checks the same PAN the same day. The cache answers, so there is no paid call and the cost is zero.",
+    "R3": "A third check also comes from the cache. The more repeat questions you get, the more money and time caching saves.",
+    "H1": "An HR consumer asks for November's resignations. The API queries the database and builds a list of 25 records.",
+    "C2": "That 25-record answer is saved for a set time, often 1 or 2 days. Longer periods use more memory and risk showing old data.",
+    "H2": "Another HR consumer asks the same question within the cache time and gets the saved list instantly. The database is not touched at all."
+   }
+  },
+  {
+   "hash": "391f41012906",
+   "overview": "Why JSON Threat Protection belongs at the gateway. Compare the two red boxes: one rejects the bad body before Mule spends memory on it, the other only after.",
+   "boxes": {
+    "Client": "An attacker sends a huge JSON body, such as an object with 100,000 properties when you expect 5. The goal is to use up the server's memory or CPU.",
+    "Gateway": "The policy checks limits such as maximum string length, number of properties in an object and how deeply objects are nested. It does this before the request goes further.",
+    "RejectEarly": "Over a limit, the request is refused right away and the app never reads it into memory. The attack costs you almost nothing.",
+    "Listener": "Within the limits, the request is passed to the HTTP Listener, which now reads the full body and headers into memory.",
+    "Router": "APIkit then validates the body against the RAML. It would also reject a body that does not match, but it does so after the whole thing was already loaded.",
+    "RejectLate": "The request is refused, but the memory was already spent. With many such requests, the app could slow down or crash even though every one is rejected."
+   }
+  },
+  {
+   "hash": "dd5355939bfe",
+   "overview": "Two opposite ways to filter callers by IP address. An allow list names who may enter; a block list names who may not.",
+   "boxes": {
+    "Allow": "Only the listed addresses, 10.1.25.1, .2 and .3, get through; every other address is refused, so 10.1.25.25 is rejected. Use it when you know exactly who your callers are.",
+    "Block": "The listed addresses, 10.1.25.100, .101 and .102, are refused and everyone else is let in. Use it to shut out known bad sources while staying open to the rest."
+   }
+  },
+  {
+   "hash": "966d9a915924",
+   "overview": "The five policies you will meet most in real projects, and which one leads at each API-led layer. The layer is what decides.",
+   "boxes": {
+    "Top5": "Out of the whole catalogue, these five are used most: Basic Auth, Client ID Enforcement, Rate Limiting, Spike Control and OAuth. Know these deeply for interviews.",
+    "Layer": "Ask who calls this API. Outside consumers over the internet need stronger proof of identity than internal APIs calling each other.",
+    "OAuthDom": "Experience APIs face external consumers, so OAuth is the usual choice: callers present short-lived tokens issued by an authorization server, not a fixed password.",
+    "CIEDom": "Process and System APIs are called inside the network, so Client ID Enforcement is usually enough. Each calling app has its own client ID and secret, which is simple and still traceable."
+   }
+  }
+ ]
+}

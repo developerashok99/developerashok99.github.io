@@ -180,6 +180,27 @@ test.describe("video player (our controls over YouTube)", () => {
     await expect(frame).toHaveClass(/yt-show/);
   });
 
+  test("on a touch screen the first tap shows the controls, and Pause then pauses", async ({ page, isMobile }) => {
+    test.skip(!isMobile && !(await page.evaluate(() => navigator.maxTouchPoints > 0)), "touch screens only");
+    await page.goto(`videos/${ids[4]}/`);
+    await page.getByRole("button", { name: /Play video:/ }).tap();
+    await expect.poll(() => yt(page).state()).toBe(1);
+    const frame = page.locator(".video-frame");
+    await expect(frame).not.toHaveClass(/yt-show/, { timeout: 5000 });
+    // the reported bug: this tap used to pause, so the Pause button that appeared then started it again
+    await frame.locator(".yt-shield").tap();
+    await expect(frame).toHaveClass(/yt-show/);
+    await page.waitForTimeout(500);
+    expect(await yt(page).state()).toBe(1);
+    // the controls wait long enough for a finger (not 1 s)
+    await page.waitForTimeout(1200);
+    await expect(frame).toHaveClass(/yt-show/);
+    await frame.getByRole("button", { name: "Pause" }).tap();
+    await expect.poll(() => yt(page).state()).toBe(2);
+    await frame.locator('.yt-bar [data-c="play"]').tap();
+    await expect.poll(() => yt(page).state()).toBe(1);
+  });
+
   test("YouTube's keyboard shortcuts work through our player", async ({ page }) => {
     await page.goto(`videos/${ids[4]}/`);
     await page.getByRole("button", { name: /Play video:/ }).click();

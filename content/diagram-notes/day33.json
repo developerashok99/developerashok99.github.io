@@ -1,0 +1,76 @@
+{
+ "lesson": "day33",
+ "diagrams": [
+  {
+   "hash": "8025d288c0e8",
+   "overview": "What OAuth 2.0 really is, and what it is not. The dotted arrow is the common mistake: OAuth decides access, while proving identity is OpenID Connect's job.",
+   "boxes": {
+    "OAuth": "OAuth 2.0 is the standard behind buttons like Login with Facebook and behind most API tokens. It defines how an app gets a token to access something on someone's behalf.",
+    "Authz": "Its real job is authorization: deciding what a caller may access, like reading a profile but not editing it. The token carries that permission.",
+    "Authn": "OAuth on its own does not define how to prove who a user is. An access token says what may be done, not reliably who is doing it.",
+    "OpenID": "OpenID Connect is built on top of OAuth 2.0 and adds identity, an ID token that says who logged in. Login with Google flows usually use both together.",
+    "Note": "In daily talk people say OAuth for the whole login-and-access flow. That is fine in conversation, but in an interview say: OAuth is an authorization framework, not an authentication protocol."
+   }
+  },
+  {
+   "hash": "1ec5eb90c2e8",
+   "overview": "A hotel check-in shows the two steps of security. First the hotel finds out who you are, then it decides which room you may enter. Identity always comes first.",
+   "messages": [
+    "You show your booking ID and an ID card at the desk. In API terms, this is the caller sending credentials such as a client ID and secret.",
+    "The receptionist checks the ID matches the booking. That is authentication: proving who you are. Fail here and nothing else happens.",
+    "You get a key for room 405 only, not for all 100 rooms. That is authorization: a known caller is still limited to the resources it was allowed."
+   ]
+  },
+  {
+   "hash": "3bf3c635b6df",
+   "overview": "The full Authorization Code flow behind Sign up with Facebook on Zomato. Watch two things: Zomato never sees Ramesh's Facebook password, and the code is swapped for a token on the backend, away from the browser.",
+   "messages": [
+    "Ramesh wants a Zomato account without making a new password, so he clicks Login with Facebook. Ramesh owns the profile data, so he is the resource owner.",
+    "Zomato sends Ramesh's browser to Facebook's login page, with its client ID and the redirect URI it registered earlier. Facebook will only send results back to that registered address.",
+    "Facebook shows its own login page. The page belongs to Facebook, not Zomato, which is how you can be sure Zomato cannot read what you type.",
+    "Ramesh types his Facebook username and password on Facebook's page. Zomato never sees them, which is the main safety benefit of this grant type.",
+    "Facebook asks whether Ramesh agrees to share his name, email and profile picture with Zomato. This list is the scope, and it limits what Zomato can get.",
+    "Ramesh clicks to allow. Facebook now knows the owner agreed, and only to the items listed on the screen.",
+    "Facebook redirects the browser back to Zomato's redirect URI with an authorization code. The code shows in the browser address bar, so it is short-lived and is not a token.",
+    "Zomato's server sends the code, plus its own client ID and secret, to Facebook's token endpoint. This happens server to server, so nobody watching the browser can steal the token.",
+    "Facebook checks the code and Zomato's credentials, then returns an access token. Only Zomato's backend holds it.",
+    "Zomato calls Facebook's profile API with the access token. The token, not any password, proves Zomato may read this data.",
+    "The resource server asks the authorization server whether the token is genuine and what scope it carries. This check happens on every call in plain OAuth.",
+    "The authorization server confirms the token is valid and still within its time. Only then does the resource server answer.",
+    "Facebook returns only what Ramesh agreed to: name, email and photo. Zomato could not, for example, edit his profile or read his friends list.",
+    "Zomato creates Ramesh's account using that data. This whole flow normally happens once per user, at sign-up."
+   ]
+  },
+  {
+   "hash": "f44b530358e2",
+   "overview": "The four roles in every OAuth flow, with their Zomato example and their MuleSoft equivalent. Learn the roles once and every grant type becomes easier to read.",
+   "boxes": {
+    "RO": "The resource owner is the person whose data it is, here Ramesh. Only the owner can agree to share it.",
+    "Cl": "The client is the app that wants access, here Zomato. In MuleSoft work the client is usually another application calling your API.",
+    "AS": "The authorization server checks who is asking and issues tokens. Facebook or Google plays this role in the example; in MuleSoft it is often Okta, Auth0 or Anypoint's own provider.",
+    "RS": "The resource server holds the protected data and accepts valid tokens. In the example it is Facebook's profile API; in MuleSoft it is your API running on CloudHub workers."
+   }
+  },
+  {
+   "hash": "a403b4522bfc",
+   "overview": "Six OAuth words you will keep hearing. Each one has a single, clear job; mixing them up is where most confusion comes from.",
+   "boxes": {
+    "GrantType": "The grant type is the recipe for getting a token. Authorization Code is for apps acting for a user, Client Credentials is app-to-app, Resource Owner Password sends the user's password through the client.",
+    "Redirect": "The redirect URI is the address the authorization server sends the user back to, registered ahead of time. Because it is fixed, an attacker cannot ask for the code to be sent to their own site.",
+    "Code": "The authorization code is a one-time ticket that appears in the browser. Since it can be seen, it is swapped on the backend, with the client's secret, for the real token.",
+    "Access": "The access token is what the client sends on each API call. It expires quickly, often in 1 to 24 hours, so a stolen token is only useful for a short time.",
+    "Refresh": "The refresh token lives longer, for example 10 days, and is used to get a new access token without asking the user to log in again. Many teams don't use it, but interviews ask about it.",
+    "Scope": "Scope lists what the token is allowed to do, like read-only versus read and write. A token for reading a profile cannot be used to change it."
+   }
+  },
+  {
+   "hash": "739d09e77524",
+   "overview": "How often the full Authorization Code flow really happens. It is a one-time setup per user, not something run on every request.",
+   "boxes": {
+    "Once": "The long flow with login and consent runs when you first sign up to a site with Google or Facebook. After that you just use the site.",
+    "Expire": "The access given may expire after a while, such as a week or 10 days, or the user may remove the app's access in their account settings.",
+    "Repeat": "Only then does the user see the login and consent screens again. In between, the app reuses or refreshes its token quietly."
+   }
+  }
+ ]
+}

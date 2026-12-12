@@ -1,0 +1,112 @@
+{
+ "lesson": "day10",
+ "diagrams": [
+  {
+   "hash": "f74870ec1412",
+   "overview": "One question decides whether a value goes in the path or after the question mark. Ask it every time you design an endpoint.",
+   "boxes": {
+    "Q": "Imagine the request without this value. If it no longer makes sense, the value is mandatory and belongs in the path. If the request still works and just returns more, it's optional and goes in the query.",
+    "URI": "Use this when the value says which one record you want, like the employee ID in /employees/101. Without it, \"get employee details\" has no meaning. In Mule you read it from attributes.uriParams.",
+    "QP": "Use this when the value only narrows or orders a request that already works, like ?status=active on /employees. Leave it off and you simply get everyone. In Mule you read it from attributes.queryParams."
+   }
+  },
+  {
+   "hash": "49a443c53a99",
+   "overview": "One URL split into its parts. The last part is not a fixed path; it changes for every employee you ask for.",
+   "boxes": {
+    "URL": "The full address a client calls. Everything after the host and port is the path, and Mule's listener and router match it against your API's resources.",
+    "Path": "The fixed resource name, the collection of all employees. It stays the same for every call to this endpoint.",
+    "Param": "The changing part that picks one employee. Like a bank account number, 101 points to exactly one record. In the spec it's written /employees/{employeeId}, and you read it as attributes.uriParams.employeeId."
+   }
+  },
+  {
+   "hash": "adda5b7d584c",
+   "overview": "The three everyday jobs of query parameters. Each one changes which records come back or in what order, never which resource you're calling.",
+   "boxes": {
+    "QP2": "All three uses share one rule: the request is valid without them. They just shape the answer, and a client can combine several in one call.",
+    "F": "Filtering keeps only the records that match, like ?status=inactive. It usually becomes a WHERE clause in the database query.",
+    "S": "Sorting decides the order, like ?orderBySalary=asc for lowest salary first. The data is the same; only the order changes.",
+    "P": "Pagination returns a big list in small pieces, using offset and limit. The client asks for the next piece when the user wants more."
+   }
+  },
+  {
+   "hash": "1c18654b3f2a",
+   "overview": "A filter followed from the URL down to the database and back. The query parameter turns into a condition in SQL.",
+   "boxes": {
+    "Req": "The client calls GET /employees?status=inactive. Mule reads the value with attributes.queryParams.status.",
+    "SQL": "The value goes into the WHERE clause as a bound parameter, like :status, not glued into the SQL text. That keeps the query safe from SQL injection.",
+    "Result": "Out of 50 employees, only the 3 who resigned come back. Without the filter you'd get all 50, which is why status is optional and a query parameter."
+   }
+  },
+  {
+   "hash": "8f0339d62023",
+   "overview": "Two query parameters used together: one filters, one sorts. Each adds its own piece to the query.",
+   "boxes": {
+    "Req2": "status=active keeps only current staff, and orderBySalary=asc sets the order. They don't depend on each other; a client can send either, both or neither.",
+    "Result2": "The same active employees as without sorting, now from lowest salary to highest. In SQL this is the WHERE clause plus an ORDER BY salary ASC."
+   }
+  },
+  {
+   "hash": "f6da4bff384e",
+   "overview": "Why pagination exists. The decision box asks whether to send everything at once; the two branches show what each choice costs.",
+   "boxes": {
+    "Total": "A real company list can be huge, here 8,500 active employees. The screen can only show a few dozen at a time anyway.",
+    "Chunk": "The choice is between one giant response or many small ones. What decides it is speed and memory, for the API, the network and the user's browser.",
+    "Bad": "Send all 8,500 and the page takes a long time to load, uses a lot of memory and can even crash. The user waits for rows they will never scroll to.",
+    "Good": "Send 100 at a time with limit=100 and the first page appears quickly. The next chunk is fetched only when the user asks for it."
+   }
+  },
+  {
+   "hash": "bf86211273a5",
+   "overview": "Two page loads, step by step. Only the offset changes between them; the limit stays the same.",
+   "messages": [
+    "The screen asks for the first page: start at record 0 and give me 15. The client always sends both numbers.",
+    "The API turns the two query parameters into SQL: LIMIT 15 says how many, OFFSET 0 says how many to skip first.",
+    "The database returns just 15 rows instead of the whole table, so this call stays fast however big the table grows.",
+    "The API sends those 15 to the front end, and the user sees page 1.",
+    "When the user clicks Next, the front end adds the limit to the offset: 0 + 15 = 15. Page N always uses offset (N-1) times the limit.",
+    "Same SQL, new offset: skip the first 15 rows, then take 15 more.",
+    "Back come records 16 to 30, with no overlap or gap with page 1.",
+    "The user sees page 2. Each click repeats the same small round trip, which is why the page size is tuned with performance testing."
+   ]
+  },
+  {
+   "hash": "f8a9e55432ce",
+   "overview": "A common wrong belief: declaring parameters in RAML does not by itself block extra ones. One router setting decides which branch you get.",
+   "boxes": {
+    "Spec": "Your RAML lists exactly five query parameters. Many developers assume the API now refuses anything else, but the spec only describes; it doesn't enforce that.",
+    "Runtime": "What decides the branch is a checkbox in the APIkit Router configuration: Query parameters Strict Validations, under Disable Validations. It's unticked by default.",
+    "Accept": "With the default setting, a caller can send 125 parameters and the API still accepts the request. The extras are ignored, but you have also done nothing to stop them.",
+    "Reject": "Tick strict validation and any parameter not in the spec makes the router reject the request with a 400 Bad Request before your flow runs. There's a matching checkbox for headers."
+   }
+  },
+  {
+   "hash": "700bbaf81288",
+   "overview": "Why the strict validation setting matters: an API that accepts anything gives an attacker room to abuse it.",
+   "messages": [
+    "An attacker floods the endpoint with far more parameters than the spec allows, with huge or broken values. With strict validation off, the router lets them all through.",
+    "The API spends memory and CPU handling junk it never needed, and under enough load it slows down or falls over. Turning on strict validation stops this at the door. URI parameters can't be padded like this, so they need no such setting."
+   ]
+  },
+  {
+   "hash": "ae2dc4658c61",
+   "overview": "The same idea as strict validation, but for the JSON body. A RAML type decides it with one property.",
+   "boxes": {
+    "Body": "A client sends JSON for a new employee, perhaps with an extra field you never declared, like bonus. What happens depends on how the RAML type is written.",
+    "Check": "additionalProperties in the type decides the branch. It defaults to true, meaning extra fields are allowed; you must set it to false yourself to make the type strict.",
+    "Silent": "If you never set it, the extra field passes validation unnoticed. The class type createEmpReqDataType.raml was like this, so extra fields would get through.",
+    "Strict2": "With additionalProperties: false, a body with any undeclared field fails validation and the client gets an error. Only the fields you listed are accepted."
+   }
+  },
+  {
+   "hash": "de6ab8da53cc",
+   "overview": "In real companies, how strictly validation is turned on depends mostly on who calls the API. Compare the two sides.",
+   "boxes": {
+    "Internal": "Only your own organisation's systems call this API. You trust them, so the risk of a hostile caller is low.",
+    "Lax": "Teams often leave strict validation and field limits off for internal APIs. It works, but it means mistakes from other teams slip through unchecked.",
+    "External": "Outside companies call this API, like NBFCs sending loan requests to a bank. You don't control their code, and some callers may be careless or hostile.",
+    "Strict3": "Here teams switch on strict validation, additionalProperties false and length limits, because one bad caller could harm the system or its data."
+   }
+  }
+ ]
+}

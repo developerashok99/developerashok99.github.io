@@ -1,0 +1,132 @@
+{
+ "lesson": "day29",
+ "diagrams": [
+  {
+   "hash": "df03ea86d5e1",
+   "overview": "Masking in DataWeave is two moves: import the library that holds mask, then call it on the fields you want hidden. Notice that only the named fields change; everything else in the payload passes through.",
+   "boxes": {
+    "Lib": "mask is not part of core DataWeave, so the script does not know it exists yet. Without the import, the Playground stops with Unable to resolve reference of: mask. Note the capital V in Values.",
+    "Avail": "After import * from dw::util::Values at the top of the script, every function in that module can be used by its short name. You import once per script, not once per call.",
+    "Call": "Each mask field(\"name\") with \"***\" replaces the value of that one key. You can chain them, one per sensitive field, so mobileNumber and memberId are hidden in a single expression.",
+    "Out": "The output keeps the same shape: mobileNumber and memberId now show \"***\", while a field like message is untouched. This is what you log, so real phone numbers never land in log files."
+   }
+  },
+  {
+   "hash": "3859b53b756d",
+   "overview": "Two ways to keep sensitive fields out of logs. The left path repeats work in every logger; the right path sets it once in shared configuration. Look at which one survives a new logger being added later.",
+   "boxes": {
+    "Manual": "Here you write the mask expression inside the message of each logger that prints the payload. If 50 of your 100 loggers log customer data, that is 50 places to type it correctly.",
+    "Cost": "The real danger is the logger someone adds next month without the mask. One forgotten expression and a mobile number appears in production logs, which is exactly what masking was meant to stop.",
+    "Global": "JSON Logger has a global configuration that all its loggers share, with a setting for fields to mask. You list them once, comma-separated, like mobileNumber, memberId. The class project used the core Logger, so this was explained, not built.",
+    "Auto": "Every JSON Logger pointing at that configuration masks those fields without any extra code. A new logger is protected the moment it uses the shared config, so nobody has to remember."
+   }
+  },
+  {
+   "hash": "f68e4989a619",
+   "overview": "A learning path for MuleSoft documentation. The point is the order: friendly material first, official docs once you have the basics, then the docs become a quick lookup tool.",
+   "boxes": {
+    "Start": "Official docs assume you already know the vocabulary, so most beginners find them confusing. Community articles on DZone and videos on YouTube explain the same ideas with examples, which is an easier way in.",
+    "Build": "Learn one piece at a time: flows, connectors, DataWeave, error handling. Each concept you understand makes the next article easier, and soon the terms in the official docs start to make sense.",
+    "Goal": "After about three to four months of steady practice, aim to read the official MuleSoft documentation on your own. That is the most accurate source, and it is always up to date with new releases.",
+    "Daily": "Once you are fluent, you do not read docs from start to end. When a task needs, say, a DataWeave function you have not used, you search for that one page and read its examples."
+   }
+  },
+  {
+   "hash": "34244857e0af",
+   "overview": "The SQL that builds the class database, top to bottom. Read the column list carefully: the types and limits you see here decide what your Mule app is allowed to insert.",
+   "boxes": {
+    "C1": "Creates an empty database named mule12. A database is a container for tables; nothing can be stored until a table exists inside it.",
+    "C2": "Tells MySQL which database the next commands apply to. Skip it and CREATE TABLE may land in a different database, or fail with no database selected.",
+    "C3": "Defines the table the Mule app will write to. The name must match your queries exactly; a typo like employee_info gives Error Code 1146, table doesn't exist.",
+    "Cols": "Each column has a type, a length and a rule about empty values. Ask the database team for these exact details, because your Mule mapping must send values that fit them.",
+    "A": "emp_id is the primary key, so every row must have one and no two rows can share it. Inserting 1000 twice is rejected, which you will see later as a duplicate-entry error.",
+    "B": "A text column up to 255 characters, and it may be left empty. Send a longer name and MySQL refuses it with Error Code 1406, Data too long for column emp_name.",
+    "C": "Up to 20 characters and NOT NULL, so every insert must give a status such as active or inactive. The app later builds this value from a true/false field in the request.",
+    "D": "double holds numbers with decimals, so 80000 or 80000.50 both fit. It can be empty if the salary isn't known yet.",
+    "E": "Job title text up to 50 characters, optional. Software engineer fits easily, but a very long title would hit the limit.",
+    "Insert": "A hand-written test row: values go in the same order as the columns. Doing this in MySQL Workbench first proves the table works before Mule is involved.",
+    "Select": "Reads every row back so you can see the insert really saved. If this shows ravi with id 120, the table is ready for the Mule app."
+   }
+  },
+  {
+   "hash": "12c0c2dc4284",
+   "overview": "Why the class demo works but the same setup would fail in a company. The difference is not the code, it is whether a network path exists between the app and the database.",
+   "boxes": {
+    "Local": "In class, Mule runs in Studio on your laptop and MySQL runs on the same laptop. The app connects to localhost, so no network between machines is involved.",
+    "Works": "Because both live on one machine, the connection simply succeeds. Do not take this as proof it will work after deployment; it only proves your query and config are right.",
+    "Cloud": "In a real project the app runs on CloudHub and the database sits in the company's data centre or another cloud. They are different networks, with firewalls between them.",
+    "Fails": "CloudHub cannot reach a database that only listens on a private company network. You would see connection timeouts, no matter how correct your host, port and password are.",
+    "Fix": "The network or infrastructure team sets up a private connection, such as a VPN or a private space link, between CloudHub and the database location. Developers ask for it; they usually do not build it."
+   }
+  },
+  {
+   "hash": "19e3ba292271",
+   "overview": "A real-life mismatch: the app has four environments but the database team only has three. Watch the gap at SIT, which nobody can decide alone.",
+   "boxes": {
+    "App": "Your Mule app has one property file per environment: dev, sit, uat and prod. Each needs a database host, port, username and password to point at.",
+    "DB": "The database team only runs Dev, UAT and Prod databases. There is no SIT database, so your sit property file has nothing obvious to point to.",
+    "Decide": "Pointing SIT at the Dev database or the UAT database both have trade-offs, like test data getting mixed up. Discuss with the team and agree before you fill in the sit file."
+   }
+  },
+  {
+   "hash": "17ef0f68bbd8",
+   "overview": "Choosing a reconnection strategy for the database connector. The one question that decides it is whether someone is waiting for this call's result.",
+   "boxes": {
+    "Q": "Ask: if this database call fails, does the rest of the request depend on it? In a normal API call the client is waiting for the answer, so the answer is usually yes.",
+    "Standard": "Standard retries a fixed number of times, for example 3 attempts 2 seconds apart, then gives up and raises an error. The client gets a clear failure quickly instead of hanging forever.",
+    "Forever": "Forever keeps trying until the connection comes back. Use it only when nobody is waiting, like a listener or scheduler that should just resume once the database is up again."
+   }
+  },
+  {
+   "hash": "8b59222a4363",
+   "overview": "A live bug while testing the database connection in Studio, and how it was tracked down. Two problems lead to the same fix: Studio needed the environment name and the right secure key.",
+   "boxes": {
+    "Test": "Test Connection in the Database Config runs at design time, before the app is started. So any run arguments like -Dmule.env=dev that you set for running are not used here.",
+    "Fail": "The config file path uses ${mule.env}, and at design time nothing gives it a value. Studio cannot even decide which yaml file to open, so the test stops with this error.",
+    "Fix": "Add mule.env and secure.key as Global Properties in the project so Studio can resolve them at design time. Remove them before pushing code, so the key never ends up in Git.",
+    "Check": "The encrypted username and password in dev.yaml were copied from the system API project. They only decrypt with the exact key used to encrypt them, so you must know which key that was.",
+    "Gen": "Paste an encrypted value into the Secure Properties Generator, choose Decrypt with the same algorithm and mode, and try the key. If you get a readable username and password, you have found the right key.",
+    "Works": "With the right environment and key, Studio decrypts the credentials and the connection test passes. Write the key down somewhere safe; if it is lost, those encrypted values can never be read."
+   }
+  },
+  {
+   "hash": "f37e1fafeb92",
+   "overview": "Three kinds of database account an app could use. Only the last one is safe, and the picture shows the specific way each of the other two goes wrong.",
+   "boxes": {
+    "Root": "Root is the database administrator's account. The class demo used root because it is a local practice setup, but in a company this account is never given to an application team.",
+    "Danger": "Root can create, change and drop anything. If the app's password leaked, or a bad query ran, the whole database could be damaged, not just one table.",
+    "Named": "Using a real person's login, like Mahesh's, ties the app to that person. It might work today, but the account belongs to a human, not to the system.",
+    "Fragile": "When Mahesh resigns or moves team, his account is disabled and the app suddenly cannot connect to the database. Production breaks for a reason that has nothing to do with code.",
+    "Service": "A service account is created just for this app and owned by the organisation. It only gets the rights the app needs, like select, insert and update on EMPLOYEES_INFO.",
+    "Durable": "Nobody's job change affects it, and its limited rights reduce damage if it leaks. This is the rule to remember: machine-to-machine connections always use a service account."
+   }
+  },
+  {
+   "hash": "77c53fd086c0",
+   "overview": "How values from the request reach the SQL insert. The query has named placeholders, and the Input Parameters object fills each one from the payload.",
+   "boxes": {
+    "Query": "Each :name in the query is a placeholder, not a value. Mule sends the query and the values separately, which also protects you from SQL injection.",
+    "Params": "Input Parameters is a DataWeave object whose keys match the placeholders. Turn on the fx (expression) mode first, or payload.empId is treated as plain text and fails.",
+    "P1": "The key emp_id matches the column and the :emp_id placeholder; the value comes from empId in the JSON body. Keeping keys equal to column names keeps this readable even with 50 fields.",
+    "P2": "Same pattern: the empName field in the request fills the emp_name placeholder. If the JSON field name is misspelt, the value arrives as null.",
+    "P4": "The request has active as true or false, but the column wants text. This if/else turns true into active and anything else into inactive, so the NOT NULL column always gets a value.",
+    "P3": "Salary and designation follow the same key-equals-column, value-from-payload pattern. Once you see the pattern, adding a new column is one more line."
+   }
+  },
+  {
+   "hash": "a65ffa49b4f1",
+   "overview": "Three live tests of the POST employee API: a success, a duplicate key, and the database switched off. Follow each branch to see which error handler picks it up and which status code the client gets.",
+   "boxes": {
+    "Req": "Postman sends a POST to /employees with a JSON body containing empId, empName and the other fields. This is the request every branch below starts from.",
+    "Router": "APIkit checks the body against the RAML and sends it to the post:/employees flow. A wrongly shaped body would be rejected here, before the database is touched.",
+    "Success": "The insert runs and a new row with emp_id 1000 appears in EMPLOYEES_INFO. The flow returns 201 Created with a success message, the right code when something new is made.",
+    "Dup": "Sending the same body again tries to insert emp_id 1000 a second time. The primary key does not allow that, so this time the database refuses.",
+    "DupErr": "MySQL replies Duplicate entry 1000, and Mule raises DB:QUERY_EXECUTION. The handler for query errors maps it to 400, because the problem is in the client's data, not the server.",
+    "Stop": "To simulate an outage, the MySQL80 Windows service was stopped. On Linux you would do the same with sudo systemctl stop mysql.",
+    "ConnErr": "Mule cannot open a connection, raises DB:CONNECTIVITY, and that handler returns 500. This is a server-side failure, so the client should try again later.",
+    "Restart": "The service was started again while the flow was paused in the debugger. On Linux that is sudo systemctl start mysql.",
+    "Retry": "The reconnection strategy was still retrying, so once MySQL came back the connection succeeded and emp_id 1001 was inserted. No restart of the Mule app was needed."
+   }
+  }
+ ]
+}

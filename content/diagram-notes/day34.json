@@ -1,0 +1,96 @@
+{
+ "lesson": "day34",
+ "diagrams": [
+  {
+   "hash": "d0f58c1c11c9",
+   "overview": "The Client Credentials grant: one server asks another for data that belongs to nobody in particular. There is no user, no browser and no consent screen, so it takes only two round trips.",
+   "messages": [
+    "Zomato's server sends its own client ID and secret, which Domino's gave it when it registered, to the token endpoint. No user password is involved because no user owns pizza types.",
+    "Domino's authorization server checks those credentials and returns an access token. Zomato should keep it and reuse it until it expires.",
+    "Zomato calls the getPizzaTypes API and sends the token, usually in the Authorization header as Bearer followed by the token.",
+    "Domino's resource server accepts the token and returns the pizza list. Every client would get the same list, which is why this shared-data case fits Client Credentials."
+   ]
+  },
+  {
+   "hash": "82ec2a4d2109",
+   "overview": "A token's life over one hour. The client should reuse the same token while it is valid and get a new one only when it has expired.",
+   "messages": [
+    "At 10:00 the client asks the authorization server for a token, sending its client ID and secret. This costs a network call, so you don't want to do it on every request.",
+    "The token comes back with an expiry, here one hour, so it is good until 11:00. The response usually says this as expires_in, in seconds.",
+    "At 10:05 a second request needs the API. The token is still valid, so the client reuses it and skips the token call entirely.",
+    "At 11:05 the token has expired, and the API rejects it with an invalid-token error. A good client checks the expiry first, or catches this error.",
+    "The client asks for a fresh token and carries on. It will reuse this new one for the next hour."
+   ]
+  },
+  {
+   "hash": "868a3473e05d",
+   "overview": "Three places a Mule app could keep its OAuth token between requests. Only one both survives across requests and stays cheap.",
+   "boxes": {
+    "Q": "Your Mule app calls a protected API many times an hour and the token lasts one hour. You need somewhere to keep it so every request doesn't fetch a new one.",
+    "Var": "A flow variable lives only for one Mule event. When the next request arrives, the variable is gone, so you would fetch a new token every single time.",
+    "DB": "A database table would keep the token, but each read and write is a network call to another system. That is a lot of cost for a value that is thrown away after an hour.",
+    "OS": "Object Store is Mule's own key-value store and survives across requests. You can set an expiry to match the token, so it cleans itself up. This is the right choice."
+   }
+  },
+  {
+   "hash": "0286a07887bc",
+   "overview": "The Resource Owner Password grant, for data that belongs to one user. Notice the password passes through the client, which is why this grant is less secure.",
+   "messages": [
+    "Ramesh logs in to Zomato's own front end with his Zomato username and password. Because the client is Zomato's own app, he trusts it with the password.",
+    "The front end sends its client credentials plus Ramesh's username and password to the token endpoint. The user's password travels through the client, which is the weak point.",
+    "The authorization server checks both the app and Ramesh, then returns an access token tied to Ramesh.",
+    "The front end calls GET /orders with the token. The token says this request is for Ramesh, so the server knows whose orders to return.",
+    "The resource server returns only Ramesh's own order history. He owns these orders, which is why the grant is named after the resource owner."
+   ]
+  },
+  {
+   "hash": "3c2efaf74f71",
+   "overview": "The three grant types side by side, chosen by one question: who owns the data being accessed?",
+   "boxes": {
+    "AC": "Use Authorization Code when a user's data sits in another company's app, like signing up with Google. The user logs in at Google, so your app never sees their password.",
+    "CC": "Use Client Credentials when the data is shared and nobody owns it personally, like Domino's pizza list. It is pure app-to-app, and it is the grant you will use most in MuleSoft projects.",
+    "ROP": "Use Resource Owner Password when the data belongs to one user inside your own system, like Ramesh's orders. Because the user's password goes through the client, keep it for trusted first-party apps."
+   }
+  },
+  {
+   "hash": "17765dee2362",
+   "overview": "A JWT is one long string made of three parts joined by dots. The first two are readable by anyone; the third proves nobody changed them.",
+   "boxes": {
+    "JWT": "A JWT looks like xxxxx.yyyyy.zzzzz. Paste one into jwt.io and you will see the three parts in three colours.",
+    "H": "The header is JSON, Base64-encoded, saying how the token was signed, for example alg HS256 or RS256. Base64 is just encoding, so anyone can decode it.",
+    "P": "The payload holds the claims, such as sub (who it is about), name and iat (when it was issued). It is also only encoded, not encrypted, so never put a password in it.",
+    "S": "The signature is made from the header and payload using the issuer's secret or private key. If anyone changes one character of the payload, the signature no longer matches."
+   }
+  },
+  {
+   "hash": "ea1b3461cb20",
+   "overview": "How a resource server can trust a JWT without calling anyone. The private key signs; the matching public key, shared earlier, verifies.",
+   "messages": [
+    "The authorization server signs each JWT with its private key, which never leaves that server. Only the holder of the private key can make a valid signature.",
+    "The matching public key is given to the resource server ahead of time. Public keys can be shared freely because they can check signatures but cannot create them.",
+    "Each request then carries the signed JWT. The resource server does not need to ask the authorization server about it.",
+    "The resource server checks the signature using the public key. Like comparing a letter's signature with a sample you already hold, it proves who signed it.",
+    "The signature matches, so the token really came from the authorization server and was not changed. The request is allowed to continue.",
+    "The signature does not match, so the token was forged or edited, for example someone raised their own permissions in the payload. The request is rejected."
+   ]
+  },
+  {
+   "hash": "a254c08c6f8c",
+   "overview": "Two ways to keep the public key current on the gateway. Keys get rotated, and how you refresh decides whether a rotation is a blip or an outage.",
+   "boxes": {
+    "Manual": "Someone pastes the public key into the policy by hand. It works until the authorization server changes its keys.",
+    "Risk": "When the private key is rotated, new tokens are signed with a key the gateway doesn't know. Every request fails validation until a person notices and pastes the new public key.",
+    "Auto": "The policy is given a URL, such as the authorization server's JWKS address, and fetches the public keys on a schedule. Nobody has to remember to update them.",
+    "Safe": "After a rotation, at most a request or two may fail before the next fetch picks up the new key. Then it fixes itself with no human action."
+   }
+  },
+  {
+   "hash": "0e44219cda9b",
+   "overview": "Plain OAuth validation compared with the JWT Validation policy. The difference is one network round trip per request, which adds up fast.",
+   "boxes": {
+    "Plain": "With plain OAuth, the gateway asks the authorization server whether each token is valid. At 10,000 requests an hour, that is 10,000 extra calls, each adding delay.",
+    "JWTVal": "With JWT Validation, the gateway checks the signature itself using the public key it already holds. No call to the authorization server, so each request is faster and the server isn't flooded."
+   }
+  }
+ ]
+}

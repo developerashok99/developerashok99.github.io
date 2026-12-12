@@ -1,0 +1,87 @@
+{
+ "lesson": "day57",
+ "diagrams": [
+  {
+   "hash": "30533a5f77fd",
+   "overview": "Where different kinds of data are stored. Tables go to a database; files of any kind go to object storage, which every cloud offers under its own name.",
+   "boxes": {
+    "SD": "Structured data fits neatly in rows and columns, like an employee table with id, name and salary.",
+    "DB": "A database such as MySQL, or Amazon RDS in the cloud, is built for that kind of data: queries, keys and updates on rows.",
+    "UD": "Unstructured data is whole files: JSON or CSV exports, photos, videos, log files. They don't fit into table columns.",
+    "OS": "Object storage keeps each file as one object, with its content, some metadata and a unique name. You store and fetch whole files, not rows.",
+    "S3": "On AWS, object storage is S3 (Amazon Simple Storage Service). It's a ready-made service, and Mule talks to it with the Amazon S3 connector.",
+    "Blob": "Azure calls the same idea Blob Storage. If a project uses Azure, the concepts from this lesson carry over.",
+    "GCS": "Google Cloud's version is Google Cloud Storage. Different name, same idea: buckets of files."
+   }
+  },
+  {
+   "hash": "5389c0379afe",
+   "overview": "How S3 organises things: buckets hold objects, and every object carries its data, its metadata and a name.",
+   "boxes": {
+    "S3": "Amazon S3 is the service itself, inside your AWS account. Everything you store lives in buckets under it.",
+    "B1": "A bucket is like a top-level folder, here mulesamplebucket. Bucket names must be unique across all of AWS, not just your account.",
+    "B2": "A second bucket, mulesamplebucket1. Teams often use separate buckets for separate data or environments.",
+    "O1": "An object is any file you put in a bucket, here employee.json. Uploading another file with the same name replaces it, so pick a different name if you need both.",
+    "D": "The data is the file's actual content, such as the employee JSON text.",
+    "M": "Metadata describes the file: its size, type, last-modified date and so on. You can read it without downloading the content.",
+    "K": "The key is the object's unique name inside the bucket, like employee.json. The connector's Get Object asks for exactly this key."
+   }
+  },
+  {
+   "hash": "0b615c5fc6e7",
+   "overview": "Trying S3 by hand in the AWS console before using it from Mule. Doing it once by hand shows you what the connector operations will do.",
+   "boxes": {
+    "Acc": "Sign up with email, a verification code and a password, and add a card. AWS charges a tiny amount (Rs. 2) to check the card and then returns it.",
+    "S": "Type S3 in the console's search bar to open the S3 service.",
+    "CB": "Create a bucket called mulesamplebucket in region eu-north-1, keeping the default settings. Note the region: the Mule connector must use the same one.",
+    "Up": "Use Upload, then Add files, to put employee.json (505 bytes) into the bucket. It now shows as an object.",
+    "Open": "Open or download the object to check its content came through. In projects, the AWS team usually creates the buckets; you just read and write objects."
+   }
+  },
+  {
+   "hash": "9d8d6f0b072e",
+   "overview": "Getting the keys that let Mule log in to AWS, and putting them in the S3 connector. The secret key is shown only once, so save it straight away.",
+   "boxes": {
+    "Me": "Click your user name (mahesh) at the top right of the AWS console and open Security credentials.",
+    "AK": "Create an access key. AWS allows at most two per user; to make a third, deactivate and delete an old one first.",
+    "Show": "AWS shows the access key ID and the secret key. The secret appears only this once: copy it or download the .csv. After you click Done it can't be shown again, only deleted and recreated.",
+    "Cfg": "In Studio, the Amazon S3 Configuration takes the Access Key, Secret Key and Region. Keep the keys in a secure property file, not typed into the config, and make sure the region matches the bucket's.",
+    "TC": "Test Connection checks that the keys and region work. A failure here usually means a typo in the secret or a wrong region."
+   }
+  },
+  {
+   "hash": "823abcc64281",
+   "overview": "Three small flows, each wrapping one S3 operation behind an HTTP endpoint. Note how query parameters pass the bucket and file names in.",
+   "boxes": {
+    "L1": "An HTTP Listener on /createbucket. You call it with ?bucketName=mulesamplebucket1.",
+    "CB": "Create Bucket takes its name from attributes.queryParams.bucketName, so one flow can create any bucket. Refresh the console and the new bucket is there.",
+    "L2": "An HTTP Listener on /uploadobject that accepts POST with a JSON body. The body is the file content you want to store.",
+    "PO": "Put Object writes the payload into bucket mulesamplebucket1 under the key from ?fileName=, such as employee.json. The response is a Java object with eTag, versionId and AES256 encryption details.",
+    "L3": "An HTTP Listener on /getobject, called with both bucketName and fileName as query parameters.",
+    "GO": "Get Object fetches that key from that bucket. The content comes back as binary (application/octet-stream), not as JSON.",
+    "TM": "The Transform Message turns the binary content into something usable. As the next diagram shows, a plain output json isn't enough here."
+   }
+  },
+  {
+   "hash": "549fa732eb0a",
+   "overview": "Get Object returns the file as binary, so DataWeave doesn't know it's JSON. Telling it with read() is the fix.",
+   "boxes": {
+    "GO": "Get Object returns the file with the MIME type application/octet-stream, which just means some bytes. The underlying data is still JSON, but nothing says so.",
+    "Bad": "Writing output json with payload gives you the whole file as one big string, quotes and all. You can't reach fields like payload.empId from that.",
+    "Fix": "read(payload, 'application/json') tells DataWeave to parse those bytes as JSON. Use the format the file really has, for example application/csv for a CSV file.",
+    "Good": "Now the payload is real JSON with fields you can map. It's ready for a database insert, either a bulk insert or a For Each."
+   }
+  },
+  {
+   "hash": "04dd69067de5",
+   "overview": "The S3 connector also has sources that start a flow by themselves when a bucket changes, so nobody has to call an endpoint.",
+   "boxes": {
+    "Bk": "The bucket mulesamplebucket1 is being watched by the Mule app. Anything uploaded or deleted there can trigger a flow.",
+    "ON": "On New Object polls the bucket, here every 1000 ms, and notices files that weren't there before.",
+    "Flow": "The flow runs once for each new object, for example reading a new employee file and loading it into the database.",
+    "OD": "On Deleted Object fires when someone removes a file from the bucket.",
+    "Flow2": "This flow gets information about the deleted object, such as its key, so you can log it or clean up related records."
+   }
+  }
+ ]
+}

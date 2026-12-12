@@ -1,0 +1,26 @@
+{
+ "lesson": "day44",
+ "diagrams": [
+  {
+   "hash": "a6bde9e595aa",
+   "overview": "The number 100 and the string \"100\" look the same but are different types. The answer depends on which equals operator you use.",
+   "boxes": {
+    "Q": "You compare the number 100 with the string \"100\". This happens often: a value from a query parameter or CSV is a string, while your JSON value is a number.",
+    "F": "The double equals sign checks type as well as value. Number and String differ, so the answer is false even though both show 100.",
+    "T": "The tilde-equals operator first converts the values to a common type, then compares. So 100 ~= \"100\" is true. Use it when the types might not match but the values should."
+   }
+  },
+  {
+   "hash": "9b5fb611223a",
+   "overview": "A chained if / else if / else on a stock price. Each condition is only checked when the one before it was false, and the last else catches everything left.",
+   "boxes": {
+    "P": "The input is payload.price, a number like 95 or 150. It must be a Number for the comparisons to work as expected.",
+    "C1": "First question: is the price below 100? This is checked before anything else, so a cheap price always ends up as buy.",
+    "B": "You end up here when the price is under 100, for example 95. The other conditions are never looked at.",
+    "C2": "Only reached when the price is 100 or more. Now ask: is it above 140?",
+    "S": "Reached when the price is above 140, for example 150. The script returns sell.",
+    "H": "The final else: the price is between 100 and 140, for example 120. Without an else, DataWeave would complain, because every if needs an else."
+   }
+  }
+ ]
+}

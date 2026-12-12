@@ -1,0 +1,65 @@
+{
+ "lesson": "day12",
+ "diagrams": [
+  {
+   "hash": "f8a0cba09e34",
+   "overview": "When one Transform Message is enough and when you need two steps. What decides it is whether one value needs another value made in the same step.",
+   "boxes": {
+    "TM": "One Transform Message can write the payload and several variables at once with Add new target. That's fine here because vars.B doesn't read vars.A; each target only uses what already arrived.",
+    "SV1": "When B needs A, make A first in its own component. After this step runs, vars.A really exists on the event, ready for the next component to read.",
+    "SV2": "Now vars.B can safely use vars.A. Inside a single Transform Message this would fail, because all targets read the same incoming event and A isn't there yet."
+   }
+  },
+  {
+   "hash": "a3478cda6cf2",
+   "overview": "Turning OpenWeatherMap's Kelvin temperature into Celsius safely. The check in the middle makes sure you subtract from a number, not from text.",
+   "boxes": {
+    "Raw": "OpenWeatherMap returns temperatures in Kelvin, such as 296.09, inside main.temp, temp_min and temp_max. You need to know the unit before you convert, so look it up if unsure.",
+    "Check": "Run typeOf on the value, easily done in the DataWeave Playground. JSON can carry \"296.09\" as text or 296.09 as a number, and you shouldn't guess which you got.",
+    "Cast": "If it came as a String, convert it with as Number first. Doing arithmetic on text is fragile and can fail with an error.",
+    "Direct": "If typeOf already says Number, as with OpenWeatherMap, you can do the math straight away. No cast needed.",
+    "Sub": "Celsius = Kelvin minus 273.15. In the class transform this became temp_min - 273.15 and temp_max - 273.15 on vars.weatherResponse.",
+    "Celsius": "The readable result, like minTemp 22.94 and maxTemp 24.99 for Mumbai. This is what the client sees in Postman."
+   }
+  },
+  {
+   "hash": "8b0c76c9766d",
+   "overview": "The propagation rule in one picture: after any connector call, two parts of the event are replaced and one is left alone.",
+   "boxes": {
+    "Connector": "Any connector operation: HTTP Request, Database Select, Salesforce query. The rule is the same for all of them.",
+    "P": "The connector's response becomes the new payload. Whatever you had before, such as the caller's request body, is gone unless you saved it.",
+    "A": "Attributes now describe the connector's response, for example the remote API's status code and headers, not the original caller's query parameters.",
+    "V": "Your variables pass through untouched. That's why saving values in vars before a connector call is the standard way to keep them."
+   }
+  },
+  {
+   "hash": "920918d4098c",
+   "overview": "Two ways to keep your data safe around a connector. Approach A saves the old data; Approach B sends the new data somewhere else instead.",
+   "boxes": {
+    "A1": "The older pattern: copy the payload into a variable, such as vars.request, before the call. You have to remember to do this every time.",
+    "A2": "The connector still replaces payload and attributes. Your copy survives only because you made it beforehand.",
+    "A3": "Later steps read the saved copy, like vars.request.city. It works, but it costs an extra component for every call.",
+    "B1": "Set Target Variable on the connector's Advanced tab, here weatherResponse. Every connector has this field, not just HTTP Request. Name it after the system it came from so it's easy to trace later.",
+    "B2": "Now the response lands in vars.weatherResponse and the payload stays as it was. Careful: code still reading payload.main.temp now gets null. In class that caused the error about calling '-' with Null and 273.15."
+   }
+  },
+  {
+   "hash": "582d59234626",
+   "overview": "The class's two-app proof of Response Timeout. The caller gives up after 5 seconds, so the answer that comes at 10 seconds is wasted.",
+   "messages": [
+    "App 1 calls App 2 with an HTTP Request whose response timeout is 5000 ms. App 2 has a DataWeave wait built in, so it takes 10 seconds to answer.",
+    "After 5 seconds with no answer, App 1 stops waiting and raises HTTP:TIMEOUT. If you don't set a timeout yourself, the default is 10 seconds.",
+    "App 2 finally answers at 10 seconds, but App 1 has already moved on, so the valid response is thrown away. The timeout can be set on the connector config or on a single operation."
+   ]
+  },
+  {
+   "hash": "8d2fe38e5e94",
+   "overview": "Choosing a timeout is a business decision. The question is whether a person is sitting there waiting for the answer.",
+   "boxes": {
+    "Q1": "Ask who is waiting. If a customer is watching a screen, as in checkout, every second counts. If it's a background job, the real limit is how long the other system genuinely needs.",
+    "Fast": "For live calls, keep the timeout to a few seconds and fail fast with a clear message. A long spinner loses customers, which costs more than a quick error.",
+    "Slow": "For background work like document processing or batch jobs, a long timeout is fine. The class story was a third-party API taking 120 seconds, accepted because no user was waiting."
+   }
+  }
+ ]
+}

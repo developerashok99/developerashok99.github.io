@@ -1,0 +1,98 @@
+{
+ "lesson": "day58",
+ "diagrams": [
+  {
+   "hash": "4c07ffca2baf",
+   "overview": "The six log levels in order, from the most talkative on the left to the most serious on the right. Pick a level and you get that level plus everything to its right.",
+   "boxes": {
+    "T": "TRACE prints almost every internal step, so the log fills up very fast. You switch it on rarely, only when even DEBUG doesn't show enough to find the problem.",
+    "D": "DEBUG shows the details you need while hunting a bug: inputs, connections, values. Set the level to DEBUG and you also get INFO, WARN and ERROR, because those sit to its right.",
+    "I": "INFO is what a Logger uses by default and what a running app normally stays at. Choose INFO on a Logger when you want its message printed every time the flow passes through.",
+    "W": "WARN means something looks risky but the flow still worked, for example a deprecated setting. Teams usually glance past warnings and spend their time on errors instead.",
+    "E": "ERROR means a process was really affected, like a failed database call. Errors are what you watch closely, and an app set to ERROR shows only ERROR and FATAL lines, which keeps the log small.",
+    "F": "FATAL is the most serious: the app itself may stop. You won't find it in the Logger component's dropdown, which offers only TRACE, DEBUG, INFO, WARN and ERROR."
+   }
+  },
+  {
+   "hash": "95a239b3c99a",
+   "overview": "How to get detailed logs from an app that is already deployed, without changing its code. The key choice is the package: the whole app or just one connector.",
+   "boxes": {
+    "RM": "Open Runtime Manager and click the deployed application. You change logging here, on the running app, so you don't need to edit log4j2.xml and redeploy.",
+    "S": "The Logging section under Settings shows the current levels. Out of the box the app logs at INFO, which is enough for normal running but too little to debug a strange failure.",
+    "L": "You add a line with two parts: the level (DEBUG) and the package name it applies to. Copy the package name from the connector's configuration so it matches exactly.",
+    "All": "Using org.mule turns on DEBUG for the whole Mule runtime and every component in the app. You see everything, but the log grows very fast, so use it carefully.",
+    "One": "A connector package such as org.mule.extension.http limits DEBUG to that one connector. If only the S3 or Salesforce call fails, this gives you the detail you need without the noise.",
+    "Ap": "After Apply Changes, every new request writes detailed lines: inputs, connection details, even access keys and secrets. That is why you must not leave it on longer than needed."
+   }
+  },
+  {
+   "hash": "7859a2255999",
+   "overview": "The safe routine for verbose logging in production: switch it on for one connector, find the problem, switch it off. The dotted line shows what happens if you forget the last step.",
+   "boxes": {
+    "P": "You reach for verbose logging only when a problem happens in production and you can't see or repeat it in Dev or QA. If you can reproduce it lower down, debug it there instead.",
+    "V": "Turn DEBUG on for just the one connector involved, for example the HTTP or Salesforce package, not for the whole app. Fewer extra lines means less load and an easier log to read.",
+    "Fix": "Read the detailed lines for the failing request: what went in, which connection was used, what came back. Once you know the cause, fix it the normal way and deploy the fix.",
+    "Off": "Set the level back to INFO as soon as you have what you need. Verbose logs can also contain secrets and customer data, another reason not to keep them running.",
+    "Slow": "If verbose logging stays on, every request writes many extra lines. The app spends time writing logs, slows down and can hit performance problems."
+   }
+  },
+  {
+   "hash": "4cf75a094d48",
+   "overview": "Three small examples of flatten. Watch how far it reaches: it removes only one level of inner arrays each time you call it.",
+   "boxes": {
+    "In": "An array that mixes plain numbers with inner arrays, [4, 5] and [8]. Many APIs return data shaped like this when results come in groups.",
+    "Out": "flatten lifts the items of the inner arrays up into the main array. The numbers keep their order, and you get one simple list you can map over.",
+    "Deep": "If an inner array has another array inside it, like [6, 7] two levels down, one flatten leaves it as an array. flatten only removes the first level.",
+    "Out2": "Calling flatten a second time, flatten(flatten(payload)), removes the next level too. Count how deep the nesting goes and flatten that many times.",
+    "AB": "When you join two arrays with ++ or build a list where one item is itself an array, you end up with objects mixed with an inner array of objects.",
+    "Three": "flatten turns that into one plain list of three objects, so the next map treats them all the same way. flatMap does the map and this flatten in one step."
+   }
+  },
+  {
+   "hash": "ed054f07d36b",
+   "overview": "One custom function written once in the header and called three times with different values. The point is reuse: write the logic once, call it wherever you need it.",
+   "boxes": {
+    "Def": "In the header you write fun, a name, the parameters in brackets, an equals sign and the expression. add(n, m) = n + m now works anywhere in the body of this script.",
+    "C1": "Calling add(1, 2) puts 1 into n and 2 into m, and the function returns 3. You write only the call, not the logic again.",
+    "C2": "Same function, different inputs: add(5, 2) gives 7. Nothing in the header changes, only the values you pass.",
+    "C3": "add(100, 2) gives 102. If the logic ever needs to change, you fix it in one place in the header and every call picks it up."
+   }
+  },
+  {
+   "hash": "12de0ce1b3e0",
+   "overview": "The shape of the bookstore XML used in class. Notice there is exactly one root, the books are siblings under it, and category sits inside the opening tag as an attribute.",
+   "boxes": {
+    "H": "The first line says the XML version and character encoding, for example version 1.0 and UTF-8. It describes the file; it is not part of the data.",
+    "R": "bookstore is the single root tag that wraps everything. XML allows only one root, which is why writing XML from JSON later fails unless you add one.",
+    "B1": "A book element with category set to cooking. The category is an attribute: extra information written inside the opening tag, always in double quotes.",
+    "B2": "Another book at the same level, with category children. Books with the same parent are siblings, which is why DataWeave can collect them all with *book.",
+    "B3": "More books follow the same pattern. Each one has its own category, so reading the attribute correctly means reading it per book.",
+    "Sub": "Inside each book are child elements: title, author, year and price. title also carries an attribute, lang set to en, which shows attributes can sit on any element."
+   }
+  },
+  {
+   "hash": "ec5e2d3df6fb",
+   "overview": "Two directions of conversion. From XML to JSON, the risk is losing attributes; from JSON to XML, the risk is having no single root.",
+   "boxes": {
+    "X": "The bookstore XML from the earlier picture: one root, several book elements, and a category attribute on each book.",
+    "J1": "If you just write payload with output application/json, you get the elements but the category attributes disappear, because JSON has no place for attributes.",
+    "J2": "payload.bookstore.*book selects every book (the star means all matches, not just the first). Mapping over that gives you an array with one object per book.",
+    "J3": "Inside the map, item.@category reads each book's own attribute. Writing payload.bookstore.book.@category instead returns only the first book's value, so every book would wrongly say cooking.",
+    "J": "A JSON array of books. Arrays and several top-level keys are fine in JSON, but XML needs everything wrapped in one tag.",
+    "Err": "Writing that array straight to XML fails with an error like trying to output a second root. DataWeave can't invent a wrapper tag for you.",
+    "XO": "Wrap the data yourself, as bookstore with book set to payload. Now there is one root, and each array item becomes a repeated book element inside it."
+   }
+  },
+  {
+   "hash": "8c3b3b8fe980",
+   "overview": "One employee CSV turned into JSON and then back into three kinds of CSV. Only the output line and small settings change between them.",
+   "boxes": {
+    "CSV": "The input CSV: the first line is the header with column names, and each line after it is one employee, like 100, 3000, software, mahesh.",
+    "JS": "With output application/json, each CSV row becomes an object whose keys are the header names. You get an array of employee objects to work with.",
+    "C2": "Switching the output to application/csv writes the array back as CSV. By default DataWeave adds a header line built from the object keys.",
+    "C3": "Adding header=false to the output line drops that first line, leaving only data rows. Use it when the receiving system expects rows with no column names.",
+    "C4": "To rename columns, map each item to new keys, for example employeeid: item.empid. The new key names become the CSV header."
+   }
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "lesson": "day17",
+ "diagrams": [
+  {
+   "hash": "a040efd5ab57",
+   "overview": "The two separate questions behind every deployment choice. Answer each with either MuleSoft or your own organisation.",
+   "boxes": {
+    "CP": "The Control Plane is where you manage apps: deploy, start, stop and monitor in Runtime Manager, apply policies in API Manager, share assets in Exchange. Ask who provides and runs these tools.",
+    "RP": "The Runtime Plane is where your app actually runs, the servers with the Mule runtime on them. Ask who sets up and looks after those servers, regardless of whether they're physical or in the cloud."
+   }
+  },
+  {
+   "hash": "3be12c05ff33",
+   "overview": "The two answers combined give the deployment type. Follow the arrows: the Control Plane answer first, then the Runtime Plane answer.",
+   "boxes": {
+    "Q1": "First question: who provides the management tools? If MuleSoft does, through Anypoint Platform in the browser, go on to the next question. If your company hosts its own, you're on-premises.",
+    "Q2": "Second question: who manages the servers that run Mule? MuleSoft's own workers, or servers your company looks after, whether in your data centre or your own AWS or Azure account.",
+    "OnPrem": "You run both the management side and the runtime yourselves. Highly regulated businesses such as banks choose this, accepting the cost and effort in exchange for full control.",
+    "CloudHub": "MuleSoft runs everything: you upload the jar and pick a region. It's the easiest option and the one most developers work with.",
+    "Hybrid": "MuleSoft provides Runtime Manager, but your apps run on servers you manage. Watch out: running Mule on your company's own AWS account is still Hybrid, not CloudHub, because you manage the runtime."
+   }
+  },
+  {
+   "hash": "1dd4d91d8ec4",
+   "overview": "The path of an app from your laptop to CloudHub, step by step.",
+   "boxes": {
+    "Dev": "Build and test the app in Anypoint Studio on your machine, calling it from Postman on localhost:8081 until it works.",
+    "Jar": "Export the project as a deployable jar. That single file is everything CloudHub needs to run your app.",
+    "RM": "In Runtime Manager in the browser, create an application and upload the jar. You don't install anything on a server yourself.",
+    "Region": "Pick where the app physically runs, such as US East, London or Singapore. Choose near your users for speed, and inside the country if the law says data must stay there.",
+    "Worker": "MuleSoft starts a worker, a small server already set up with the Mule runtime, on cloud infrastructure it manages. You pick the size; patching and hardware are MuleSoft's job."
+   }
+  },
+  {
+   "hash": "e1e7e03429cf",
+   "overview": "Why some banks can't use CloudHub. The question is not whether cloud is allowed, but whether a CloudHub region exists in their country.",
+   "boxes": {
+    "Bank": "An Indian bank must follow RBI rules that its customer data stays inside India.",
+    "Check": "What decides the branch is simply whether MuleSoft offers a CloudHub region located in India. At the time of the class, it didn't.",
+    "Blocked": "With no Indian region, the data would leave the country, so CloudHub is ruled out. The bank goes on-premises or hybrid instead. Cloud itself isn't banned; the needed location just isn't available.",
+    "USBank": "A US bank faces similar data-residency expectations for its customers' data.",
+    "Check2": "Here the answer is yes: CloudHub has regions inside the US.",
+    "OK": "The bank can pick a US region, and its data stays in the country while MuleSoft runs the servers."
+   }
+  },
+  {
+   "hash": "d4961cf0ea30",
+   "overview": "Everything your company takes on with on-premises. Each box is a job MuleSoft would otherwise do for you on CloudHub.",
+   "boxes": {
+    "Org": "Your company runs everything, as banks like ICICI do for very sensitive data. Renting space in someone else's data centre still counts, as long as your team manages the servers.",
+    "HW": "Buy or rent the servers and size them for peak traffic. This takes weeks to months, not the few minutes it takes to start a CloudHub worker.",
+    "SW": "Install Java, Maven and the Mule runtime yourselves, and keep them patched. On a Linux server that means your team handles the downloads, services and upgrades.",
+    "Net": "Set up firewalls, load balancers, DNS and certificates so callers can reach the apps safely.",
+    "Staff": "Someone must be on call day and night to fix a server that fails at 2 a.m. That ongoing staff cost is a big part of on-premises.",
+    "OwnCP": "Even the management tools are yours: you host the equivalents of Runtime Manager and API Manager instead of using MuleSoft's in the browser."
+   }
+  },
+  {
+   "hash": "129a1c933e7c",
+   "overview": "A load balancer in front of two workers. Traffic is shared, and if one worker dies the other keeps the app alive.",
+   "boxes": {
+    "C": "The caller only knows one address for your API. It never knows how many workers are behind it.",
+    "LB": "The load balancer hands requests to workers in turn (round robin). If one worker is down, it sends everything to the healthy one. CloudHub's shared load balancer is included; a dedicated one costs extra.",
+    "W1": "One copy of your app on its own worker. The main reason for having two is reliability, not speed: if this one crashes, users don't notice.",
+    "W2": "An identical copy of the same app. While Worker 1 is down, it takes all the traffic until Worker 1 recovers."
+   }
+  },
+  {
+   "hash": "7c903e23afa2",
+   "overview": "Matching the number of workers to traffic over time. More workers cost more, so you add them for peaks and remove them afterwards.",
+   "boxes": {
+    "Normal": "On ordinary days the app handles about 8,000 requests. Performance testing tells you how many workers that needs, and that number sets your baseline cost.",
+    "ScaleUp": "Before a festival sale pushes traffic to 20,000 a day, you add workers in Runtime Manager so requests aren't slowed or rejected.",
+    "ScaleDown": "When traffic returns to normal, remove the extra workers, because licences are paid per vCore. Someone must do this by hand unless you pay for Auto-Scaling."
+   }
+  }
+ ]
+}

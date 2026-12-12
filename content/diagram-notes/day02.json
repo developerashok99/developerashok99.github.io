@@ -1,0 +1,101 @@
+{
+ "lesson": "day02",
+ "diagrams": [
+  {
+   "hash": "1bc5385d0f2d",
+   "overview": "The two kinds of work a MuleSoft developer builds. Both are integrations; the difference is whether someone calls it and waits for an answer.",
+   "boxes": {
+    "M": "Whatever you build in Anypoint Studio falls into one of these two kinds. You build both the same way, mostly drag and drop with some DataWeave.",
+    "B": "An API is exposed: a mobile app or website sends a request and waits for a response. Nothing happens until someone calls it, like a balance check.",
+    "C": "An integration like a nightly job is not exposed. Nobody calls it; a Scheduler starts it on time and it moves data in the background. So every API is an integration, but not every integration is an API."
+   }
+  },
+  {
+   "hash": "d1368a687dc2",
+   "overview": "An API in action: the ICICI app asks for a balance, the API fetches it from the database and answers. Notice the app never touches the database directly.",
+   "messages": [
+    "You open the ICICI app and tap balance. The app sends the account number and customer ID to the API, not to the database, because the front-end and the database are built in different technologies.",
+    "The API passes the request on to the bank's database in a form the database understands. This middle layer also protects the database, so attackers can't reach it straight from the app.",
+    "The database answers with the balance. It only talks to the API, so it never needs to know whether the caller was Android, iOS or a website.",
+    "The API sends back the account number and balance, and the app shows something like 25,000 rupees in your account. One request, one response: that is what makes it an API."
+   ]
+  },
+  {
+   "hash": "db24ee89220b",
+   "overview": "A nightly job that copies Salesforce data into a database. There is no caller and no response anywhere in the picture, which is exactly why it is an integration but not an API.",
+   "boxes": {
+    "S": "A Scheduler starts the flow on its own, every night at 10 or 11 PM. Nobody sends a request; the clock is the trigger.",
+    "SF": "The Salesforce connector fetches the records, for example the day's new customers. You configure it with the Salesforce username, password and token instead of writing API code.",
+    "T": "Salesforce's field names and shapes rarely match the database table. Transform Message, with DataWeave, maps each field to the right column.",
+    "DB": "The Database connector inserts the rows. When it finishes, the job simply ends; there is no one waiting for a reply."
+   }
+  },
+  {
+   "hash": "aeeb2b6d3114",
+   "overview": "MuleSoft's two main tools: Anypoint Studio on your computer for building, and the web-based Anypoint Platform for everything else in an API's life.",
+   "boxes": {
+    "MS": "MuleSoft is the company and product family. When people say they work in MuleSoft, they mean these tools together.",
+    "AS": "Anypoint Studio is the desktop IDE, built on Eclipse, where you drag components into flows. Most of your daily work happens here, and it is free to use for practice.",
+    "AP": "Anypoint Platform is the website (anypoint.mulesoft.com) where the rest of the lifecycle happens. A trial account expires, so you can make a new one with another email.",
+    "DC": "Design Center is where you write the API design (RAML) before building, like an architect's blueprint for the API.",
+    "EX": "Exchange is a shared library: API specs, connectors and templates your team or MuleSoft published, so you reuse instead of rebuilding.",
+    "RM": "Runtime Manager deploys your app to CloudHub or your own servers, starts and stops it, and shows its logs.",
+    "AM": "API Manager puts security policies on a running API, such as client ID enforcement or rate limiting, without changing your code."
+   }
+  },
+  {
+   "hash": "d37758671ba0",
+   "overview": "The handful of requirements that come up in most integration projects. Learn these well and you cover around 80% of what real projects ask for.",
+   "boxes": {
+    "Req": "Most projects are built from the same few building blocks. The course focuses on these instead of all 300+ connectors.",
+    "R1": "REST is what consumers ask for most. You will both build REST APIs for others and call other teams' REST APIs from your flows.",
+    "R2": "SOAP services usually already exist in older systems, so you only call them, not create them. It is rare in new work but still asked in interviews.",
+    "R3": "Many companies still exchange files: a CSV dropped on an FTP or SFTP server that Mule picks up, transforms and sends on. SFTP is the secure version.",
+    "R4": "Reading and writing tables, for example in MySQL, is everyday work. The Database connector does the connection; you write the SQL.",
+    "R5": "JMS lets systems send messages through a broker like ActiveMQ, so the sender doesn't wait for the receiver. Useful when systems are slow or sometimes down.",
+    "R6": "System connectors talk to products like Salesforce directly. Salesforce is the focus because interviews ask about it; one more connector is added later."
+   }
+  },
+  {
+   "hash": "08c367d5e351",
+   "overview": "How JMS messaging works: a sender drops a message at a broker, and a receiver picks it up later. The two sides never talk to each other directly.",
+   "boxes": {
+    "P": "The publisher sends a message with headers and a body, then carries on with its work. It doesn't need the receiver to be online at that moment.",
+    "B": "The broker, here ActiveMQ, holds the message. A queue gives each message to one consumer; a topic copies it to every subscriber, like a new-employee event going to HR, payroll and marketing.",
+    "C": "The consumer reads the message when it is ready. If it was down, the message waits in the broker instead of being lost, which is the point of decoupling."
+   }
+  },
+  {
+   "hash": "f36ff448d958",
+   "overview": "The whole course as one path from top to bottom. Each block builds on the one before, so don't skip ahead.",
+   "boxes": {
+    "Pre": "The basics first: monolith vs microservices, APIs and web services, environments, JSON/XML/CSV and HTTP. The Mule topics later assume you know these words.",
+    "M1": "Why an ESB beats point-to-point connections, and the three jobs it does: orchestration (calling systems in order), transformation (changing formats) and enrichment (adding data).",
+    "M2": "Your first app: Hello World, testing with Postman, understanding the project folders, using the debugger and writing first DataWeave.",
+    "M3": "Getting your app running somewhere real: CloudHub (MuleSoft's cloud), your own servers, or a mix, plus automated CI/CD deployment.",
+    "M4": "The everyday connectors: building and calling REST, calling SOAP, moving files over FTP/SFTP and working with MySQL.",
+    "M5": "Properties let one app run in every environment, Object Store keeps temporary data, Choice and Scatter-Gather route messages, and JMS sends them through a broker.",
+    "M6": "DataWeave in depth for complex transforms, handling errors properly, and MUnit, because unit testing is the developer's job.",
+    "M7": "The bigger picture: API-led design with RAML, security policies, processing records with For Each, Batch and Async, keeping code in Git, and one more connector."
+   }
+  },
+  {
+   "hash": "02c1671b981e",
+   "overview": "How work reaches a MuleSoft developer in a real project, using TCS building for Airtel. Requirements flow down from business users through documents and leads, and only then does development start.",
+   "boxes": {
+    "U": "Airtel's business people know what they need but not how to build it. In workshops they explain the problems they want solved.",
+    "BRD": "The business requirements (BRD) and functional spec (FSD) write those needs down in plain language. Read them to understand what the API is for.",
+    "HLD": "The high-level design shows which systems talk to which, and through which APIs. It is the big map of the solution.",
+    "LLD": "The low-level design gives the detail for each API: request, response, error responses and field mappings. This is the document you will open most as a developer.",
+    "L": "Leads split the 100 to 150 APIs among teams. You might receive only two APIs, which is normal.",
+    "D": "You, the MuleSoft developer, take your slice and own it from design to monitoring. Ask the lead about technical doubts and the business analyst about business ones.",
+    "S1": "You start by designing the API in RAML: its resources, methods and data shapes, agreed before any flow is built.",
+    "S2": "You build the flows in Studio and write MUnit tests. Unit testing is your job, not the tester's.",
+    "S3": "You apply security in API Manager, for example client ID enforcement, so only allowed callers can use the API.",
+    "S4": "You deploy to an environment, such as CloudHub, through Runtime Manager or a CI/CD pipeline.",
+    "S5": "After go-live you watch logs and monitoring so you notice errors and slowness before users complain.",
+    "BT": "The service company's business analysts and a technical architect run those workshops. They turn what Airtel says into something buildable and decide early which systems and APIs will be needed."
+   }
+  }
+ ]
+}

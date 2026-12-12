@@ -1,0 +1,56 @@
+{
+ "lesson": "day49",
+ "diagrams": [
+  {
+   "hash": "03f479b0c2fa",
+   "overview": "The employee insert from Day 48, now built and run. Follow the two lists: one fills with IDs that went in, the other with records that failed and why.",
+   "boxes": {
+    "L": "The Listener receives an array of employees, for example four records with empIds 1000 to 1003.",
+    "V": "Is not empty collection stops an empty request right at the start. Without it the flow would loop over nothing and return two empty lists, which hides the caller's mistake.",
+    "Init": "The two empty lists are created before the loop so they survive every pass. If you created them inside For Each, only the last result would be left.",
+    "FE": "For Each takes one employee per pass. Inside the loop, payload is that single employee, not the whole array.",
+    "Try": "The Try keeps one failure from stopping the loop. Without it, a duplicate key on the second employee would skip all the rest.",
+    "Ins": "The Database Insert puts the employee into the table. Its result is only an affected-rows count, so it goes into a target variable, dbResponse, and the payload stays as the employee.",
+    "Ok": "Because the payload is still the employee, you can add payload.empId to the success list. Wrap it in brackets ([payload.empId]) so you add an array to an array; without them you get a coerce error.",
+    "OEC": "On Error Continue catches the failure and adds the employee plus errorReason, such as Duplicate entry '1003' for key 'employees_info.PRIMARY'. The loop then moves on to the next employee.",
+    "Out": "After the loop, the response shows both lists, like success: [1004, 1005, 1006] and error: the 1003 record with its reason. The caller can retry just the failures."
+   }
+  },
+  {
+   "hash": "416966d6b74e",
+   "overview": "Why bulk insert is faster. Each trip to the database pays the same setup and closing cost; sending more records per trip means paying it fewer times.",
+   "boxes": {
+    "C1": "For one record at a time, every pass first creates a connection to the database.",
+    "E1": "Then the connection is established, with login and handshake. This is slow compared to the insert itself.",
+    "I1": "Only one record is inserted on this trip. All that setup work was for a single row.",
+    "X1": "The connection is closed, and the next record starts the whole cycle again. Five records means five full cycles.",
+    "C2": "With For Each batch size 2, each pass gets an array of two employees. A map renames the keys to the column names (empId to emp_id), then one Bulk insert runs.",
+    "E2": "The connection is set up the same way, but now it's shared by two records.",
+    "I2": "Two records go in with one call. With 4 records you make 2 calls, with 9 records 5 calls; a larger batch size saves even more.",
+    "X2": "The connection is closed once for the whole batch. Fewer cycles means faster results and less load on the database."
+   }
+  },
+  {
+   "hash": "e460db341b02",
+   "overview": "Parallel For Each splits the list across several threads, like Scatter-Gather, then gathers every result. Unlike For Each, it replaces the payload with those results.",
+   "boxes": {
+    "In": "The same list [1,2,3,4,5]. The items must not depend on each other, because they will run at the same time and in any order.",
+    "Sp": "Parallel For Each splits the collection and hands items to separate threads. Max Concurrency limits how many run at once.",
+    "T1": "Thread 1 works on one item. It doesn't wait for the others, so the total time drops a lot: 100 items of 150 ms take about 15 s one by one, and roughly a fifth of that with 5 threads.",
+    "T2": "Thread 2 works on another item at the same time. Which thread finishes first is not fixed.",
+    "T3": "More threads, up to the max concurrency, handle the rest. Each thread's result is kept until all of them are done, so this uses more memory.",
+    "Ag": "All results are collected into an array of Mule messages, and it replaces the payload, unlike plain For Each. Set a Target variable if you need to keep the original payload."
+   }
+  },
+  {
+   "hash": "e6811af55f17",
+   "overview": "How to choose Max Concurrency with a formula rather than a guess. The answer depends on whether the work keeps the CPU busy or mostly waits for another system.",
+   "boxes": {
+    "MC": "First ask what each item does. Heavy DataWeave keeps the CPU busy; a database, HTTP or Salesforce call mostly waits for a reply.",
+    "CPU": "For CPU-heavy work, extra threads just fight over the same processors. Keep max concurrency at or below the number of CPU cores (nproc tells you on Linux).",
+    "IO": "For blocking calls, threads spend time waiting, so you can run more of them than cores. Use cores divided by (1 minus the blocking factor), where the factor is the share of time spent waiting.",
+    "Ex": "4 cores, and each 400 ms call waits 100 ms: the factor is 0.25. 4 / 0.75 is about 5.3, so about 5 threads. In an interview, say you use this formula, not a random 100 or 200."
+   }
+  }
+ ]
+}

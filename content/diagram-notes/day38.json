@@ -1,0 +1,49 @@
+{
+ "lesson": "day38",
+ "diagrams": [
+  {
+   "hash": "cf669b5b13d9",
+   "overview": "How the HTTP Caching policy answers a repeated request. The cache key decides what counts as the same request, and the time to live decides how long the saved answer is used.",
+   "boxes": {
+    "C": "A GET asks for employees who resigned on 25 November. Caching only applies to GET and HEAD by default, because those don't change data.",
+    "GW": "The gateway builds a key from the request, such as the path or a query parameter, and looks it up in its cache. Same key means same answer.",
+    "App": "The first time, the key is not stored, so the request runs through the app, and you see its logger lines. A 200 response is then saved under that key.",
+    "Hit": "If the same key comes again before the time to live ends, 60 seconds in the class test, the gateway returns the saved answer. The app doesn't run, so no new log lines appear."
+   }
+  },
+  {
+   "hash": "53cb537fb65b",
+   "overview": "Who holds which key in JWT validation. Only the authorization server can sign; the gateway can only check.",
+   "boxes": {
+    "AS": "The authorization server, Auth0 in class, holds the RSA private key and never shares it. Only it can produce a valid signature.",
+    "T": "The JWT carries claims like iss, sub, aud and exp, plus the signature over them. Change any claim and the signature no longer fits.",
+    "GW": "The gateway's JWT Validation policy holds the public key, fetched from the JWKS URL. It can check a signature but can't make one, so a leak of it gives an attacker nothing.",
+    "OK": "A valid signature on an unexpired token lets the request into the app. The gateway did not need to call Auth0 for this request."
+   }
+  },
+  {
+   "hash": "0c89e78fd752",
+   "overview": "The full Auth0 demo: Postman gets a token with Client Credentials, then calls the API, and the gateway checks the token with Auth0's public key.",
+   "messages": [
+    "Postman, acting as a machine-to-machine consumer, posts its client ID, secret, the API's audience and grant_type client_credentials to Auth0's /oauth/token. No user is involved.",
+    "Auth0 returns an access_token, which is a JWT signed with RS256, along with expires_in and the type Bearer. In class it was valid for 24 hours.",
+    "The gateway downloads Auth0's public keys from /.well-known/jwks.json and keeps them for the cache time, here 60 minutes. If Auth0 rotates its keys, the next download picks them up.",
+    "Postman calls GET /policy with the token in a header named jwt, as the policy's expression expects. Without that header the gateway answers 400 JWT Token is required.",
+    "The gateway checks the token's signature with the cached public key, plus its expiry. No call to Auth0 is needed for this.",
+    "The token is valid, so the request is passed on to policies-demo-api.",
+    "The app returns 200 policy tested successfully. The flow has no security code; the gateway policy did it all."
+   ]
+  },
+  {
+   "hash": "30351430c00f",
+   "overview": "How a Mule process API should call a token-protected API without fetching a new token every time. Check the store first, fetch only on a miss.",
+   "boxes": {
+    "R": "A request reaches your process API, which must call another API that needs an OAuth token. This happens for every incoming request.",
+    "S": "Look up the token in Object Store first. A variable won't work, because it disappears when this request ends.",
+    "Call": "Send the HTTP request to the protected API with the token in the header. Most of the time you reach this step straight from the cache.",
+    "Tok": "No stored token, or it expired, so call the token endpoint with the client ID and secret. This is the slow, extra network call you want to avoid.",
+    "Save": "Store the new token in Object Store with an expiry matching its lifetime, ideally a little shorter. The next requests reuse it until then."
+   }
+  }
+ ]
+}

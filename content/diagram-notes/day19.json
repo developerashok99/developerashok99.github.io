@@ -1,0 +1,70 @@
+{
+ "lesson": "day19",
+ "diagrams": [
+  {
+   "hash": "97241a658021",
+   "overview": "The folders inside a standalone Mule runtime you install yourself. The starred ones are the ones you'll use on an on-premises job.",
+   "boxes": {
+    "Root": "The folder you get after unzipping the Mule runtime download, such as mule-standalone-4.4.0. On Linux you might put it under /opt or your home folder; everything below sits inside it.",
+    "Apps": "Deploying means copying your jar into this folder while the runtime is running. Mule notices it and starts the app, with no upload screen like on CloudHub.",
+    "Bin": "Scripts to run the runtime itself. On Windows it's mule.bat; on Linux run ./mule start, ./mule stop or ./mule restart from this folder (and make the script executable if needed).",
+    "Conf": "Holds wrapper.conf, where you give the runtime its settings, such as -Dmule.env=prod. Changes here only apply after a full restart of the runtime.",
+    "Domains": "Where domain projects go, which share connector configs among several apps. This only works on a standalone runtime like this; CloudHub and Runtime Fabric don't support it.",
+    "Lib": "Libraries the runtime uses internally. You'll rarely need to touch it.",
+    "Logs": "The runtime's own log plus one log file per app. When a jar fails to deploy, look here first; on Linux, tail -f on the app's log file shows new lines live.",
+    "Policies": "API security policies the runtime downloads from API Manager, such as rate limits or client ID checks, so it can enforce them on your apps."
+   }
+  },
+  {
+   "hash": "e861a74ec193",
+   "overview": "Deploying on-premises is just copying a file. The anchor file that appears afterwards is how you know it worked.",
+   "messages": [
+    "You copy your app's jar into the apps folder, for example with cp weather-app.jar into mule-standalone-4.4.0/apps on Linux. The runtime must already be started, or nothing happens.",
+    "The running runtime keeps watching the apps folder. It spots the new jar, unpacks it and starts the app; the logs folder shows the progress.",
+    "Only if the app started successfully does weather-app-anchor.txt appear. No anchor file means the deploy failed, so check the logs. Deleting the anchor file later is how you undeploy the app cleanly."
+   ]
+  },
+  {
+   "hash": "a3816850bdba",
+   "overview": "How to give the runtime a property such as the environment name. Writing the line is only half the job; the restart is the other half.",
+   "boxes": {
+    "Prop": "You want every app on this server to load prod.yaml, so the runtime needs mule.env=prod. On CloudHub you'd type it in Runtime Manager; here it goes in a file.",
+    "Syntax": "Add the line to conf/wrapper.conf. The number after additional must be unique: in class two lines both used 18 and the runtime got confused. Pick the next unused number, or jump to something clearly free like 50.",
+    "Restart": "The runtime reads wrapper.conf only when it starts. Saving the file or redeploying an app changes nothing. Stop and start the runtime (./mule restart on Linux), then check the property took effect."
+   }
+  },
+  {
+   "hash": "0638ff87e186",
+   "overview": "A domain project holds connector settings that several apps share. Change it once and every app picks it up, but only on a standalone runtime.",
+   "boxes": {
+    "Domain": "Built with File, New, New Domain Project, it holds shared configs like the Database connector with its password. Its jar goes into the domains folder, not apps.",
+    "App1": "This app uses the Database config from the domain instead of defining its own. If the DB password changes, you don't touch this app at all.",
+    "App2": "A second app sharing the same config. With five apps, updating one domain replaces five separate edits, and none are missed.",
+    "App3": "A third app inheriting from the same domain. All three must run on the same runtime as the domain to see it.",
+    "CloudHub": "Not supported here. Each CloudHub app runs alone on its own worker, so there's no shared domain to read from. Each app needs its own config, usually with property files.",
+    "RTF": "Not supported on Runtime Fabric either. Every app runs in its own isolated container with nothing shared between them."
+   }
+  },
+  {
+   "hash": "96a41c906f97",
+   "overview": "The port clash from class. One standalone runtime can host many apps, so two of them can ask for the same port.",
+   "boxes": {
+    "App1": "The first app's HTTP Listener is running on port 8081, like a family living in house number 8081.",
+    "Port": "Only one listener at a time can use a port on a machine. While App 1 holds 8081, nobody else can open it.",
+    "App2": "The second app was also built with the default port 8081, very common since Studio suggests it every time.",
+    "Fail": "App 2 fails to deploy with Address already in use, and no anchor file appears. On Linux, ss -ltnp shows which process holds the port.",
+    "Fix": "Stop or undeploy App 1, or change App 2's listener to another port like 8082, ideally through a property so it's easy to change. CloudHub avoids this because each app has its own worker."
+   }
+  },
+  {
+   "hash": "99f5d1bda1de",
+   "overview": "How you really reach on-premises servers at a company. Access goes through approved, narrow paths, never straight from your laptop.",
+   "boxes": {
+    "Dev": "You work from your laptop, say in Hyderabad. You can't connect straight to the company's servers from it.",
+    "RemoteDesktop": "You log into a remote desktop or virtual machine inside the company's secure network. Your work on the servers happens from there.",
+    "Server1": "The one or two servers that run Mule, here in a Mumbai data centre. Getting access needs a ticket and an approval, and that wait is normal.",
+    "OtherServers": "The rest of the 100 or so servers belong to other teams, like the database or sales teams. You can't reach them, which limits damage if anyone's account is misused."
+   }
+  }
+ ]
+}

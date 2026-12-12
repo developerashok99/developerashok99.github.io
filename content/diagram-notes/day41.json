@@ -1,0 +1,30 @@
+{
+ "lesson": "day41",
+ "diagrams": [
+  {
+   "hash": "b70d2b766896",
+   "overview": "A REST API in front of an old SOAP service. JSON comes in, becomes SOAP XML, goes to the calculator, and the XML answer is turned back into JSON. Watch the two Transforms: they do all the translating.",
+   "boxes": {
+    "PM": "The caller speaks REST and sends simple JSON like {\"num1\": 195, \"num2\": 200}. It never needs to know that a SOAP service does the real work behind your API.",
+    "L": "An HTTP Listener on the path /soap receives the Postman request. This is your REST entry point; the SOAP part stays hidden inside the flow.",
+    "T1": "SOAP only accepts XML in the shape its WSDL describes. This Transform builds that shape: an ns0#Add element with intA and intB, in the http://tempuri.org/ namespace.",
+    "C": "The Web Service Consumer reads the WSDL, wraps your XML in a SOAP envelope and calls the operation you picked, here Add. You don't write the envelope yourself.",
+    "S": "A free public SOAP calculator at dneonline.com. It receives XML and answers with XML. Only Add works reliably on this service, so use Add for practice.",
+    "T2": "The answer arrives as a SoapOutputEnvelope (a Java object). You dig into payload.body.AddResponse.AddResult and output JSON, so the caller gets a clean REST response.",
+    "R": "Postman receives the sum, 395, inside JSON. From the caller's side it looks like any other REST API."
+   }
+  },
+  {
+   "hash": "1f615973c2c0",
+   "overview": "A trick for building the SOAP request in DataWeave with metadata on both sides. If the input side is empty, a throwaway Transform gives Studio an example to work from.",
+   "boxes": {
+    "A": "Put the Consume operation in the flow first. Once it's configured with the Add operation, Studio knows exactly what XML it expects as input.",
+    "B": "Add a Transform just before the Consume. Its output metadata fills in automatically with the Add XML structure, so you can see intA and intB on the right side.",
+    "C": "Look at the left side of the Transform. If the incoming JSON's fields (num1, num2) appear, you can map straight away. If it's empty, Studio doesn't know the input shape yet.",
+    "D": "Drag or write the mapping: num1 goes to ns0#intA and num2 to ns0#intB. Now the request matches what the SOAP service expects.",
+    "E": "When the input is unknown, add a temporary Transform before it that outputs an example JSON like {\"num1\": 1, \"num2\": 2}. Its output becomes the input metadata of the real Transform.",
+    "F": "The temporary Transform was only there to teach Studio the shape. Delete it, or it would replace the real request with your example values every time."
+   }
+  }
+ ]
+}

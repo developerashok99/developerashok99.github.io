@@ -1,15 +1,21 @@
 /**
  * Interactive diagrams: added to every Mermaid flowchart and sequence diagram once it is drawn (src/client/mermaid.ts).
- * - Step through: highlights the diagram one box (or message) at a time, following the arrows from the start.
+ * - Step through: highlights the diagram one box (or message) at a time, following the arrows from the start,
+ *   with a human explanation of each step (content/diagram-notes, put on the block as data-explain at build time).
+ *   The explanation card stays in view at the bottom of the screen; keys: → ↓ next, ← ↑ previous, Home / End, Esc.
+ * - Hover a box (mouse): its explanation in a small card beside it.
  * - Hide labels: blanks the boxes (or messages); recall each one, then tap it to check.
- * - Tap a box: its glossary definition (glossary.json, loaded on first use) and the lessons that teach it.
+ * - Tap a box: its explanation, plus related glossary terms (glossary.json, loaded on first use) and the lessons that teach them.
+ * Diagrams nobody has explained yet fall back to the glossary alone.
  * Works with a mouse, touch and the keyboard (boxes are focusable; Enter / Space).
  */
 import { fetchSealedJson } from "./seal";
 import { matchTerms, type Term } from "../lib/term-match";
-import { base } from "./page";
+import { base, pageSignal } from "./page";
 
 interface Step {
+  /** the Mermaid node id (flowcharts) or the message's position (sequence diagrams): how explanations are looked up */
+  key: string;
   /** elements lit for this step: the box (or message) and the arrow leading to it */
   els: Element[];
   /** what the step is, in words */
@@ -25,7 +31,21 @@ interface Model {
   branching?: boolean;
   steps: Step[];
   /** tappable things: boxes, or messages for sequence diagrams */
-  targets: { el: Element; text: string }[];
+  targets: { el: Element; text: string; key: string }[];
+}
+
+/** our explanations for one diagram (see src/lib/diagramNotes.ts explainPayload) */
+interface Explain {
+  o: string;
+  b: Record<string, string>;
+  m: string[];
+}
+function readExplain(block: HTMLElement): Explain | null {
+  try {
+    return block.dataset.explain ? (JSON.parse(block.dataset.explain) as Explain) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** the text of a box or label; line breaks (<br> in HTML labels, <tspan> lines in SVG text) become spaces */
@@ -72,24 +92,24 @@ function flowModel(svg: SVGSVGElement): Model | null {
     const parts: string[] = [];
     if (outs.length > 1) parts.push(`Splits into ${outs.length}: ${outs.map((x) => `${label(nodes.get(x.to))}${x.label ? ` (${x.label})` : ""}`).join("; ")}`);
     if (ins.length > 1) parts.push(`Joins ${ins.length} arrows: from ${ins.map((x) => label(nodes.get(x.from))).join("; ")}`);
-    steps.push({ els: [nodes.get(k)!, ...(e ? [e.el] : [])], text: label(nodes.get(k)), via: e?.label || undefined, note: parts.join(". ") || undefined });
+    steps.push({ key: k, els: [nodes.get(k)!, ...(e ? [e.el] : [])], text: label(nodes.get(k)), via: e?.label || undefined, note: parts.join(". ") || undefined });
     for (const out of edges.filter((x) => x.from === k)) {
       if (!seen.has(out.to) && !via.has(out.to)) via.set(out.to, out);
       queue.push(out.to);
     }
   }
   // anything unconnected comes last
-  for (const [k, el] of nodes) if (!seen.has(k)) steps.push({ els: [el], text: label(el) });
+  for (const [k, el] of nodes) if (!seen.has(k)) steps.push({ key: k, els: [el], text: label(el) });
   const branching = [...nodes.keys()].some((k) => edges.filter((x) => x.from === k).length > 1 || edges.filter((x) => x.to === k).length > 1) || incoming.size === 0;
-  return { kind: "flow", branching, steps, targets: [...nodes.values()].map((el) => ({ el, text: label(el) })) };
+  return { kind: "flow", branching, steps, targets: [...nodes].map(([key, el]) => ({ el, text: label(el), key })) };
 }
 
 function sequenceModel(svg: SVGSVGElement): Model | null {
   const texts = [...svg.querySelectorAll(".messageText")];
   if (!texts.length) return null;
   const lines = [...svg.querySelectorAll("[class*='messageLine']")];
-  const steps = texts.map((t, i) => ({ els: [t, ...(lines[i] ? [lines[i]] : [])], text: label(t) }));
-  return { kind: "sequence", steps, targets: texts.map((el) => ({ el, text: label(el) })) };
+  const steps = texts.map((t, i) => ({ key: String(i), els: [t, ...(lines[i] ? [lines[i]] : [])], text: label(t) }));
+  return { kind: "sequence", steps, targets: texts.map((el, i) => ({ el, text: label(el), key: String(i) })) };
 }
 
 // ---- glossary lookup (tap a box) ----
@@ -107,13 +127,33 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text?: stri
 }
 const btn = (text: string, cls = "btn btn--sm") => Object.assign(el("button", cls, text), { type: "button" as const });
 
+/** listeners of the previous drawing of a block (a theme change redraws it) */
+const live = new WeakMap<HTMLElement, AbortController>();
+/** the keys that move through the steps, also when a box has the focus */
+const STEP_KEYS: Record<string, "next" | "prev" | "first" | "last"> = { ArrowRight: "next", ArrowDown: "next", ArrowLeft: "prev", ArrowUp: "prev", Home: "first", End: "last" };
+const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
 export function enhance(block: HTMLElement) {
   const svg = block.querySelector<SVGSVGElement>("svg");
   if (!svg) return;
   const kind = svg.getAttribute("aria-roledescription") ?? "";
   const model = kind.startsWith("flowchart") ? flowModel(svg) : kind === "sequence" ? sequenceModel(svg) : null;
   if (!model || model.steps.length < 2) return;
-  block.querySelectorAll(".mm-tools, .mm-panel").forEach((x) => x.remove());
+  live.get(block)?.abort();
+  const ctl = new AbortController();
+  live.set(block, ctl);
+  const page = pageSignal();
+  page.addEventListener("abort", () => ctl.abort(), { once: true });
+  const signal = ctl.signal;
+  const explain = readExplain(block);
+  const why = (key: string) => (model.kind === "flow" ? explain?.b[key] : explain?.m[Number(key)]) || "";
+
+  block.querySelectorAll(".mm-tools, .mm-panel, .mm-tip").forEach((x) => x.remove());
+  // the drawing scrolls sideways on its own, so the explanation card can stick to the bottom of the screen
+  const canvas = el("div", "mm-canvas");
+  svg.replaceWith(canvas);
+  canvas.append(svg);
+  block.dataset.interactive = "";
   // the diagram now holds controls, so it is a group rather than a plain image
   svg.setAttribute("role", "group");
   svg.setAttribute("aria-label", model.kind === "flow" ? "Interactive diagram: tap a box to explain it" : "Interactive sequence diagram");
@@ -126,12 +166,16 @@ export function enhance(block: HTMLElement) {
   stepBtn.setAttribute("aria-pressed", "false");
   hideBtn.setAttribute("aria-pressed", "false");
   tools.append(stepBtn, hideBtn);
-  if (model.kind === "flow") tools.append(el("span", "mm-hint", "Tap a box to explain it"));
+  tools.append(el("span", "mm-hint", model.kind === "flow" ? "Tap a box to explain it" : "Tap a message to explain it"));
   const panel = el("div", "mm-panel");
   panel.setAttribute("aria-live", "polite");
   panel.hidden = true;
+  const tip = el("div", "mm-tip");
+  tip.setAttribute("role", "tooltip");
+  tip.id = `mm-tip-${Math.random().toString(36).slice(2, 8)}`;
+  tip.hidden = true;
   block.prepend(tools);
-  block.append(panel);
+  block.append(panel, tip);
 
   let mode: "none" | "step" | "hide" = "none";
   let i = 0;
@@ -140,51 +184,93 @@ export function enhance(block: HTMLElement) {
     svg.querySelectorAll(".mm-seen, .mm-current, .mm-revealed").forEach((x) => x.classList.remove("mm-seen", "mm-current", "mm-revealed"));
     stepBtn.setAttribute("aria-pressed", "false");
     hideBtn.setAttribute("aria-pressed", "false");
+    hideTip();
   };
   const close = () => {
+    const wasStepping = mode === "step";
     clear();
     mode = "none";
     panel.hidden = true;
     panel.replaceChildren();
+    if (wasStepping) stepBtn.focus({ preventScroll: true });
+  };
+
+  /** the explanation, then related glossary terms folded away (or open, when there is no explanation) */
+  const explainBlock = (key: string, text: string) => {
+    const box = el("div", "mm-explain");
+    const words = why(key);
+    if (words) box.append(el("p", "mm-why", words));
+    const defs = el("div", "mm-defs");
+    box.append(defs);
+    void explainInto(defs, text, !words);
+    return box;
   };
 
   // ---- step through ----
+  const keysHint = () => {
+    const p = el("p", "mm-keys");
+    p.innerHTML = "<kbd>→</kbd> <kbd>↓</kbd> next · <kbd>←</kbd> <kbd>↑</kbd> back · <kbd>Esc</kbd> close";
+    return p;
+  };
+  /** keep the lit box on screen, above the explanation card */
+  const reveal = (target: Element) => {
+    const r = target.getBoundingClientRect();
+    const bottom = window.innerHeight - panel.getBoundingClientRect().height - 16;
+    if (r.top < 70 || r.bottom > bottom) target.scrollIntoView({ block: "center", inline: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const renderStep = () => {
     svg.querySelectorAll(".mm-seen, .mm-current").forEach((x) => x.classList.remove("mm-seen", "mm-current"));
     model.steps.slice(0, i + 1).forEach((s, n) => s.els.forEach((e) => e.classList.add(n === i ? "mm-current" : "mm-seen", "mm-seen")));
     const s = model.steps[i];
     const head = el("p", "mm-panel__head");
-    head.append(el("b", "", `Step ${i + 1} of ${model.steps.length}`), document.createTextNode(` · ${s.text}`));
+    head.append(el("span", "mm-count", `Step ${i + 1} of ${model.steps.length}`), el("b", "", s.text));
     const body: HTMLElement[] = [head];
-    if (s.via) body.push(el("p", "mm-panel__via", `↳ ${s.via}`));
+    if (i === 0 && explain?.o) body.push(el("p", "mm-overview", explain.o));
+    body.push(explainBlock(s.key, s.text));
+    if (s.via) body.push(el("p", "mm-panel__via", `Arrow: ${s.via}`));
     if (s.note) body.push(el("p", "mm-panel__via", s.note));
-    if (i === 0 && model.branching) body.push(el("p", "mm-panel__via", "This diagram branches, so it isn't one sequence: the steps follow the arrows outward from the start, level by level."));
+    if (i === 0 && model.branching) body.push(el("p", "mm-panel__via", "This diagram branches, so the steps follow the arrows outward from the start, level by level."));
     const prev = btn("← Previous");
     const next = btn(i === model.steps.length - 1 ? "Finish" : "Next →", "btn btn--sm btn--primary");
     const done = btn("Close", "btn btn--sm btn--ghost");
     prev.disabled = i === 0;
-    prev.addEventListener("click", () => ((i = Math.max(0, i - 1)), renderStep()));
-    next.addEventListener("click", () => (i === model.steps.length - 1 ? close() : ((i += 1), renderStep())));
+    prev.addEventListener("click", () => go("prev"));
+    next.addEventListener("click", () => (i === model.steps.length - 1 ? close() : go("next")));
     done.addEventListener("click", close);
     const row = el("div", "btn-row");
-    row.append(prev, next, done);
+    row.append(prev, next, done, keysHint());
     body.push(row);
-    const defs = el("div", "mm-defs");
-    body.push(defs);
     panel.replaceChildren(...body);
     panel.hidden = false;
-    void explainInto(defs, s.text, false);
-    next.focus({ preventScroll: true });
+    // keyboard users keep their place on the buttons; everyone else keeps the focus where it was
+    if (panel.contains(document.activeElement) || document.activeElement === stepBtn) next.focus({ preventScroll: true });
+    reveal(s.els[0]);
   };
-  stepBtn.addEventListener("click", () => {
-    if (mode === "step") return close();
+  const go = (to: "next" | "prev" | "first" | "last") => {
+    const last = model.steps.length - 1;
+    i = to === "next" ? Math.min(last, i + 1) : to === "prev" ? Math.max(0, i - 1) : to === "first" ? 0 : last;
+    renderStep();
+  };
+  const startStep = (at = 0) => {
     clear();
     mode = "step";
-    i = 0;
+    i = at;
     svg.classList.add("mm-stepping");
     stepBtn.setAttribute("aria-pressed", "true");
+    // one diagram steps at a time, so the arrow keys are never ambiguous
+    document.dispatchEvent(new CustomEvent("mls:diagram-step", { detail: block }));
     renderStep();
-  });
+  };
+  stepBtn.addEventListener("click", () => (mode === "step" ? close() : startStep()), { signal });
+  document.addEventListener("mls:diagram-step", (e) => { if ((e as CustomEvent).detail !== block && mode === "step") close(); }, { signal });
+  document.addEventListener("keydown", (e) => {
+    if (mode !== "step" || e.altKey || e.ctrlKey || e.metaKey || typing(e.target)) return;
+    if (e.key === "Escape") { e.preventDefault(); close(); return; }
+    const to = STEP_KEYS[e.key];
+    if (!to) return;
+    e.preventDefault();
+    go(to);
+  }, { signal });
 
   // ---- hide labels and recall ----
   const renderQuiz = () => {
@@ -209,14 +295,17 @@ export function enhance(block: HTMLElement) {
     svg.classList.add("mm-quiz");
     hideBtn.setAttribute("aria-pressed", "true");
     renderQuiz();
-  });
+  }, { signal });
 
-  // ---- tap a box / message ----
-  const explainInto = async (box: HTMLElement, text: string, showLabel: boolean) => {
+  // ---- glossary terms for a box ----
+  const explainInto = async (box: HTMLElement, text: string, open: boolean) => {
     const terms = matchTerms(text, await loadGlossary());
     if (!box.isConnected) return;
-    const out: HTMLElement[] = [];
-    if (showLabel) out.push(el("p", "mm-panel__head", text));
+    if (!terms.length) {
+      if (open) box.replaceChildren(el("p", "small muted", "No explanation for this box yet."));
+      return;
+    }
+    const list: HTMLElement[] = [];
     for (const t of terms) {
       const d = el("div", "mm-def");
       d.append(el("b", "", t.t), el("p", "", t.d[0]));
@@ -231,17 +320,49 @@ export function enhance(block: HTMLElement) {
         });
         d.append(links);
       }
-      out.push(d);
+      list.push(d);
     }
-    if (!terms.length && showLabel) out.push(el("p", "small muted", "No glossary entry for this box."));
-    box.replaceChildren(...out);
+    if (open) return box.replaceChildren(...list);
+    // with an explanation above, the dictionary meanings are extra: folded, one tap away
+    const more = el("details", "mm-terms");
+    more.append(el("summary", "", `Related terms (${terms.length})`), ...list);
+    box.replaceChildren(more);
   };
+
+  // ---- hover a box: its explanation beside it ----
+  let tipFor: Element | null = null;
+  function hideTip() {
+    tip.hidden = true;
+    tipFor?.removeAttribute("aria-describedby");
+    tipFor = null;
+  }
+  const showTip = (target: Element, key: string, text: string) => {
+    const words = why(key);
+    if (!words || mode !== "none") return;
+    tip.replaceChildren(el("b", "", text), el("p", "", words));
+    tip.hidden = false;
+    tipFor = target;
+    target.setAttribute("aria-describedby", tip.id);
+    // beside the box, inside the diagram's frame: below it, or above when there's no room
+    const b = block.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
+    const w = Math.min(320, b.width - 16);
+    tip.style.width = `${w}px`;
+    const left = Math.min(Math.max(8, r.left - b.left + r.width / 2 - w / 2), b.width - w - 8);
+    tip.style.left = `${left}px`;
+    const below = r.bottom - b.top + 8;
+    tip.style.top = `${below}px`;
+    if (r.bottom + tip.offsetHeight + 8 > window.innerHeight && r.top - b.top - tip.offsetHeight - 8 > 0) tip.style.top = `${r.top - b.top - tip.offsetHeight - 8}px`;
+  };
+
+  // ---- tap a box / message ----
   for (const t of model.targets) {
     const target = t.el as HTMLElement;
     target.setAttribute("tabindex", "0");
     target.setAttribute("role", "button");
     target.setAttribute("aria-label", t.text);
     const activate = () => {
+      hideTip();
       if (mode === "hide") {
         target.classList.add("mm-revealed");
         return renderQuiz();
@@ -256,18 +377,30 @@ export function enhance(block: HTMLElement) {
       }
       svg.querySelectorAll(".mm-current").forEach((x) => x.classList.remove("mm-current"));
       target.classList.add("mm-current");
-      const defs = el("div", "mm-defs");
       const done = btn("Close", "btn btn--sm btn--ghost");
       done.addEventListener("click", close);
-      panel.replaceChildren(defs, done);
+      const step = btn("▶ Step through from here");
+      step.addEventListener("click", () => startStep(Math.max(0, model.steps.findIndex((s) => s.key === t.key))));
+      const row = el("div", "btn-row");
+      row.append(step, done);
+      panel.replaceChildren(el("p", "mm-panel__head", t.text), explainBlock(t.key, t.text), row);
       panel.hidden = false;
-      void explainInto(defs, t.text, true);
     };
-    target.addEventListener("click", activate);
+    target.addEventListener("click", activate, { signal });
     target.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      e.preventDefault();
-      activate();
-    });
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
+      } else if (mode === "none" && STEP_KEYS[e.key]) {
+        // arrows on a focused box start the walk-through from that box (and only that: the page-wide handler mustn't also move on)
+        e.preventDefault();
+        e.stopPropagation();
+        startStep(Math.max(0, model.steps.findIndex((s) => s.key === t.key)));
+      }
+    }, { signal });
+    target.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showTip(target, t.key, t.text); }, { signal });
+    target.addEventListener("pointerleave", () => { if (tipFor === target) hideTip(); }, { signal });
+    target.addEventListener("focus", () => showTip(target, t.key, t.text), { signal });
+    target.addEventListener("blur", () => { if (tipFor === target) hideTip(); }, { signal });
   }
 }

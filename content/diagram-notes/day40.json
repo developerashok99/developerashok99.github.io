@@ -1,0 +1,38 @@
+{
+ "lesson": "day40",
+ "diagrams": [
+  {
+   "hash": "785dba2d1d53",
+   "overview": "Recording PATCH and POST gives you two kinds of test, and each kind lives in its own suite file. Watch what each test mocks: the main-flow test mocks the Flow Reference, the implementation test mocks the database.",
+   "boxes": {
+    "Main": "This test checks only the main flow, so the Flow Reference to the implementation flow is mocked. The main flow's routing is tested without ever touching the database. For POST, the recording used employee 1050.",
+    "Suite1": "The main-flow tests go into the project's suite, hr-employees-sapi-7303-suite. Keeping all main-flow tests together makes the suite easy to find and run as one group.",
+    "Impl": "This test runs the implementation flow, where the real work happens, and mocks the Database processor (for example Create Employee Record in HR DB). The mock replays the recorded response from mock_payload.dwl, so the test never needs a live database.",
+    "Suite2": "The implementation tests are saved as a separate suite in its own XML file. Remember that recording runs the real flow, so each POST recording needs a fresh employee ID (1051 here); repeating 1050 would fail as a duplicate insert."
+   }
+  },
+  {
+   "hash": "291f2145be3b",
+   "overview": "A manual error test: you mock the APIkit Router so it throws an error, then check that the common error handler turns it into the right result. Copy this test once per error type to bring the error handler to 100% coverage.",
+   "messages": [
+    "The test calls the main flow with a Flow Reference. That skips the HTTP Listener and starts at the first processor, so you supply the request yourself, usually with a Set Event.",
+    "The main flow passes the request to the APIkit Router, just like a real call would. In a normal run the router would pick the right resource flow.",
+    "Here the router never really runs. A Mock when, pointed at the router by its config-ref, throws the error type APIKIT:BAD_REQUEST, as if the request had failed validation.",
+    "The error goes to the common error handler, where the On Error Propagate for APIKIT:BAD_REQUEST catches it, sets the error message and status 400, then passes the error on.",
+    "Because the handler propagates, the error comes back out of the flow to the test. Without propagate, the test would see a normal response instead of an error.",
+    "The test's expected error type is APIKIT:BAD_REQUEST, so it passes. Copy the test, change the mocked and expected type (NOT_FOUND, METHOD_NOT_ALLOWED and so on) and every branch of the handler gets covered."
+   ]
+  },
+  {
+   "hash": "24f07e95727e",
+   "overview": "How to run every MUnit suite in the project at once and get the full coverage report. The key step is clearing the old suite name, otherwise only one suite runs.",
+   "boxes": {
+    "RC": "Open Run Configurations and choose the MUnit entry for this project. This is where Studio remembers which suite and which settings your last test run used.",
+    "Clear": "Studio keeps the single suite you ran last time. Remove it and leave the field empty; empty means run all suites. Forget this and you'll see only a few tests and a low coverage number.",
+    "Props": "The tests start the app, so it still needs mule.env and secure.key to load the right property file and decrypt secure values. They were already set as global properties, so nothing extra is needed here.",
+    "Run": "Now every suite runs together: the main-flow, implementation and error tests, 18 in total, all green. If one fails, open it in the MUnit view to see which assert broke.",
+    "Rep": "Generate the coverage report to see 100%. It shows coverage per XML file and per flow. Real projects usually ask for about 80%, so don't panic if you can't reach 100%."
+   }
+  }
+ ]
+}

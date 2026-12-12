@@ -1,0 +1,65 @@
+{
+ "lesson": "day50",
+ "diagrams": [
+  {
+   "hash": "f856af0b2b13",
+   "overview": "Three ways to process 100 records, and what happens when the app restarts halfway. Only the Batch Job remembers where it was.",
+   "boxes": {
+    "In": "The same 100 records go into each of the three options. Imagine they are customer records that must not be lost.",
+    "FE": "For Each works one record at a time in memory. When the app restarts at record 50, the loop and its position are simply gone.",
+    "PFE": "Parallel For Each is faster, using many threads, but it also keeps everything in memory. A restart at record 30 loses the work in progress just the same.",
+    "BJ": "A Batch Job first saves every record to a persistent queue on disk, then processes them. A restart at record 50 doesn't wipe that queue.",
+    "Lost": "With For Each or Parallel For Each, the remaining records are lost. You'd have to work out by hand which ones were done and send the rest again.",
+    "Resume": "The Batch Job picks up from about record 50 or 51, because the queue survived the restart. This reliability, plus handling data bigger than memory, is why you choose batch."
+   }
+  },
+  {
+   "hash": "d5406e957f15",
+   "overview": "Every Batch Job runs in three phases, always in this order. You build the second and third; the first happens on its own.",
+   "boxes": {
+    "Inp": "The input can be Java, JSON or XML, but it must be a collection. Java is the best fit, so convert a CSV to Java before the Batch Job.",
+    "LD": "Load and Dispatch is the phase you never see in Studio. Mule splits the input into records and writes them to a persistent queue on disk, which is why the job survives a restart.",
+    "PR": "Process Records is where your Batch Steps run. Each record goes through Step 1, then Step 2 and so on, with many records in flight on several threads.",
+    "OC": "On Complete runs once, after every record is done. Its payload is a BatchJobResult summary with counts of loaded, successful and failed records, not the records themselves."
+   }
+  },
+  {
+   "hash": "e15bb636382a",
+   "overview": "Inside Process Records: the queue is cut into blocks, threads take blocks, and each record's success or failure decides which step it goes to next.",
+   "boxes": {
+    "Q": "Load and Dispatch put all 1000 records in the persistent queue. From here they are handed out in blocks.",
+    "T1": "Thread 1 takes a block of 100 records, the default Batch Block Size. Leave 100 unless you have performance-tested another value.",
+    "T2": "Thread 2 takes the next block of 100 at the same time. That's why records finish out of order.",
+    "T3": "More threads take more blocks, up to Max Concurrency. Ten blocks of 100 cover all 1000 records.",
+    "S1": "Step 1 has the default Accept Policy NO_FAILURES, so it only takes records that haven't failed yet. This is where the main work happens, such as an insert.",
+    "Ag": "The Batch Aggregator groups successful records, here 4 at a time, so you can write them in one call instead of four. Failed records never reach it.",
+    "S2": "Step 2 uses ONLY_FAILURES, so it receives just the records that failed earlier. A common use is inserting them into a failure table for someone to check by hand."
+   }
+  },
+  {
+   "hash": "698319939911",
+   "overview": "The class demo: eight values, two of them letters, multiplied by 20 in a Batch Job. Watch how the letters fail in Step 1 and are handled in Step 2, while the main flow never waits.",
+   "messages": [
+    "A Scheduler with a fixed frequency starts the flow and sends [1,2,3,4,5,'a','b',6] to the Batch Job. The job loads all 8 records, and the main flow gets only the job instance info back, because batch is asynchronous.",
+    "Records reach the step out of order, for example 4 first, then b, then 1, because 3 threads are working at once. Never write batch logic that depends on record order.",
+    "The step multiplies by 20, so 'a' * 20 fails with You called the function '*' with these arguments. The record is marked failed, but the job keeps going.",
+    "Successful results are passed on in groups of 4, such as [20, 40, 80, 100]. The last group can be smaller when not enough records are left.",
+    "The failed letters go to the second step, Batch_Step1, set to ONLY_FAILURES. There you'd handle them by business rules, for example store invalid data in another table.",
+    "When all records are done, On Complete gets a BatchJobResult with loaded, processed, successful and failed counts and the elapsed time. Convert it to JSON before logging so it's easy to read."
+   ]
+  },
+  {
+   "hash": "f6ac5fed7651",
+   "overview": "A real weekly job: thousands of customers from a CSV on FTP go into a database and Salesforce. Batch fits because the data is large and must not be lost.",
+   "boxes": {
+    "Cron": "A Scheduler with a cron expression fires every Friday at 10 PM, outside business hours, so the load doesn't slow down daily users. Set the time zone, as servers often run on UTC.",
+    "FTP": "The FTP Read picks up the customers CSV, usually over 5,000 rows and at most 12,500. It sits outside the Batch Job, because the batch needs the whole collection as its input.",
+    "TJ": "Transform the CSV to Java. Java is the most natural input for a Batch Job, which then splits it into one record per customer.",
+    "B": "The Batch Job saves every customer to its persistent queue, so a crash halfway won't lose anyone.",
+    "St1": "Step 1 does the real work for each customer: a Transform and DB insert, then a Transform and Salesforce Create. An Aggregator could group them to respect Salesforce's 200-record limit per call.",
+    "St2": "Step 2 with ONLY_FAILURES catches customers that failed in Step 1 and inserts them into a separate table, so the team can fix and resend them.",
+    "OC": "On Complete runs once at the end with the summary: how many customers loaded, succeeded and failed. A good place to log it or send a report."
+   }
+  }
+ ]
+}

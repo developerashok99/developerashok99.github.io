@@ -1,0 +1,93 @@
+{
+ "lesson": "day16",
+ "diagrams": [
+  {
+   "hash": "21f2c7124211",
+   "overview": "A quick way to copy finished components, like a Logger plus Transform Message, into another flow or handler by working with the raw XML.",
+   "boxes": {
+    "A": "Open the Configuration XML tab and find the lines of the components you want to reuse, for example lines 83 to 97 holding a Logger and a Transform Message.",
+    "B": "Select and copy exactly those lines, from the opening tag of the first component to the closing tag of the last. Cutting off a tag halfway breaks the XML.",
+    "C": "An empty block, such as a new error handler, has no XML tags yet, so there's nowhere to paste. Dropping any component in creates the surrounding tags for you.",
+    "D": "Paste your copied XML inside those new tags. If Studio offers to regenerate the doc:id values, accept, so the copies don't share IDs with the originals.",
+    "E": "Remove the placeholder component. You now have working copies of your Logger and Transform without rebuilding them by hand."
+   }
+  },
+  {
+   "hash": "f598c86dc469",
+   "overview": "The class tested handler order twice on purpose. The same MULE:EXPRESSION error goes to the wrong place when ANY is on top and the right place when ANY is at the bottom.",
+   "boxes": {
+    "E1": "Test 1: a DataWeave mistake raises MULE:EXPRESSION. A handler built just for this error exists, but lower down.",
+    "C1": "ANY is the first handler Mule checks, and it matches every error, so Mule stops searching right here.",
+    "Wrong": "The dedicated MULE:EXPRESSION handler never runs, and the caller gets the generic reply. Studio gives no warning about this.",
+    "E2": "Test 2: the same error, after ANY was moved to the bottom of the list through XML cut and paste.",
+    "C2": "First check is HTTP:NOT_FOUND. A DataWeave error isn't a 404, so Mule moves on.",
+    "C3": "Next check is MULE:EXPRESSION, which matches. An error nobody planned for, like HTTP:CONNECTIVITY, would carry on down to ANY.",
+    "Right": "The specific handler runs and sends the response you designed for expression errors. That's the order to keep: specific first, ANY last."
+   }
+  },
+  {
+   "hash": "4cd24b3855b1",
+   "overview": "What happens to an error in a child flow called with Flow Reference. It depends on whether the child has its own matching handler.",
+   "messages": [
+    "The parent flow, the one with the Listener, reaches a Flow Reference step that names the child flow.",
+    "The child flow runs its steps on the same message, and one of them fails.",
+    "If the child has no matching handler, the error travels back up to the parent, and the parent's handler deals with it if one matches. If none does anywhere, Mule's default handler answers.",
+    "If the child has a matching handler, it handles the error inside the child first, for example logging and building an error message.",
+    "With On Error Continue in the child, the parent gets a normal result and carries on. With On Error Propagate, the child's handler runs and the error still continues up to the parent."
+   ]
+  },
+  {
+   "hash": "d784c907054e",
+   "overview": "Error Mapping gives a connector's generic error a name that means something in your app. The side effect: old handlers stop matching.",
+   "boxes": {
+    "Raw": "The HTTP Request raises HTTP:CONNECTIVITY when it can't reach the server. That name doesn't say which of your many HTTP calls failed.",
+    "Custom": "On that HTTP Request's Error Mapping tab you map it to WEATHER:CONNECTIVITY_ERROR. Now the error itself says the weather service was unreachable.",
+    "Handlers": "From now on the error really is WEATHER:CONNECTIVITY_ERROR. A handler still set to HTTP:CONNECTIVITY won't catch it, as the class proved, so update the handler's type too."
+   }
+  },
+  {
+   "hash": "0d74611e0f51",
+   "overview": "Three places error handling can live, from widest to narrowest. Pick the level that matches how much of the app the handling should cover.",
+   "boxes": {
+    "F1": "Handlers dragged into one flow's Error Handling section cover only that flow. This is what you've built so far. Until you add one, that section has no XML at all.",
+    "F2": "Put an Error Handler in its own XML file, then point flows to it, or make it the project's Default Error Handler with a Configuration element. Every flow without its own handler then uses it, so you write the logic once.",
+    "F3": "A Try scope wraps just one component or a few, giving them their own handlers. Select components and right-click Wrap In, Try. A failure inside is handled there, while the rest of the flow keeps its usual handling."
+   }
+  },
+  {
+   "hash": "d815c51aee99",
+   "overview": "Both handlers catch the error and run your steps. The difference is the end: one tells the caller there was an error, the other pretends there wasn't.",
+   "boxes": {
+    "P1": "On Error Propagate catches an error whose type matches, such as HTTP:CONNECTIVITY.",
+    "P2": "Your Logger and Transform Message run, building a clear error body and status.",
+    "P3": "The error is still raised afterwards, so the Listener uses its Error Response section. The caller correctly sees a failure, like a 500 with your message.",
+    "C1": "On Error Continue catches the same error in the same way.",
+    "C2": "The same Logger and Transform steps run. Their output becomes the flow's result.",
+    "C3": "The error is treated as handled, so the Listener sends its normal success response: 200 OK, even though the call failed. Use it mainly inside a Try scope, for example in a For Each, so one bad item doesn't stop the rest."
+   }
+  },
+  {
+   "hash": "d04ea382667a",
+   "overview": "When you need Raise Error. The question is why the request should fail: because something broke, or because a business rule says no.",
+   "boxes": {
+    "Q": "Ask whether anything actually broke. A timeout or a server that's down is technical. A valid loan application from a 68-year-old, when the rule is 18 to 65, is a business rejection; every system worked fine.",
+    "Auto": "Technical failures raise their own errors, like HTTP:TIMEOUT or HTTP:CONNECTIVITY, without you doing anything. You only need handlers to shape the reply.",
+    "Manual": "Mule can't know your business rules, so you raise the error yourself with a type like BUSINESS:AGE and a description such as age is not in the specified limits. It behaves like any other error; in class the caller got a 500 with that text."
+   }
+  },
+  {
+   "hash": "6c815286d6bf",
+   "overview": "A Choice router picks one route for each request. Like error handlers, it checks conditions from the top and stops at the first one that is true.",
+   "boxes": {
+    "Start": "A request arrives, here a loan application with an age field. The Choice router reads payload.age to decide which route runs.",
+    "C1": "First condition: is the age 18 to 29? If yes, Route 1 runs and no other condition is checked.",
+    "R1": "Steps for young applicants. Only one route ever runs for a request.",
+    "C2": "Checked only if the first was false: is the age 30 to 40?",
+    "R2": "Steps for the middle group. Order matters: if an earlier condition overlapped, those requests would never get here.",
+    "C3": "Checked only if both earlier ones were false: is the age 41 to 65?",
+    "R3": "Steps for the oldest allowed group.",
+    "Default": "Nothing matched, so the age is under 18 or over 65. The default route raises BUSINESS:AGE, turning the business rejection into a proper error for the caller. Without a default, the message would pass through untouched."
+   }
+  }
+ ]
+}

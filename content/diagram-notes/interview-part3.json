@@ -1,0 +1,164 @@
+{
+ "lesson": "interview-part3",
+ "diagrams": [
+  {
+   "hash": "042fca141d28",
+   "overview": "The ways to create variables, split by where they live. Mule event variables travel with the event through the flow; DataWeave variables exist only inside one script.",
+   "boxes": {
+    "V": "Interviewers ask this to see if you know the difference between a flow variable and a DataWeave variable. Naming all six ways shows you've worked with both.",
+    "M": "These become vars on the Mule event and are visible to later components in the flow and in flows called by Flow Reference. Set Variable is the obvious way; a target variable on a Database or Salesforce operation stores the result without replacing the payload.",
+    "G": "A var written in the script header can be used anywhere in that script's body. It disappears when the Transform Message finishes, so other components can't see it.",
+    "L": "A local variable is declared inside the body with using (newer DataWeave also uses do blocks). It exists only inside that small piece of the expression, which keeps names from clashing."
+   }
+  },
+  {
+   "hash": "bea1db910222",
+   "overview": "The DataWeave selectors and what each one returns. The main thing to watch is how many matches you get: one, all at one level, or all at every level.",
+   "boxes": {
+    "S": "Selectors pick parts out of the payload. Choosing the wrong one is a common reason a script returns only one value or nothing at all.",
+    "S1": "payload.name returns a single value, the first match. On repeated XML elements it gives you only the first, which is why the bookstore example showed cooking for every book.",
+    "S2": "payload.*book returns all matching keys as an array, but only at that one level. Use it for repeated XML elements or duplicate keys.",
+    "S3": "payload..price searches every level below, however deep, and returns all matches as an array. Handy when you don't know or care where the field is nested.",
+    "S4": "Square brackets pick by position: [0] is the first item, [-1] the last, and [0 to 2] the first three. Works on arrays and also on strings.",
+    "S5": "XML attributes need the @ sign: book.@category reads one attribute, and book.@ returns all attributes of that element as an object."
+   }
+  },
+  {
+   "hash": "72792dfab5fe",
+   "overview": "Which function turns what into what. Pick a function by the type you have and the type you need: object, array or string.",
+   "boxes": {
+    "O": "An object, such as a JSON body with keys and values. pluck turns it into an array; mapObject keeps it an object.",
+    "A": "An array, such as a list of orders. map keeps it an array, reduce can turn it into a single value or an object, and joinBy turns it into a string.",
+    "A2": "The result of map: a new array with one output per input item. Inside the lambda, $ is the item and $$ its index.",
+    "O2": "The result of mapObject: a new object where you can change keys and values. $ is the value, $$ the key and $$$ the index.",
+    "Str": "A plain string. joinBy with a separator like a hyphen builds it from an array, and splitBy cuts it back into an array, so the two are opposites."
+   }
+  },
+  {
+   "hash": "618575426eb8",
+   "overview": "Where things go in a DataWeave script. Settings and declarations sit above the three dashes; the expressions that build the output go below.",
+   "boxes": {
+    "H": "Everything above the --- line is the header. It sets up the script but produces no output itself.",
+    "O": "The output line sets the format. Adding skipNullOn = 'everywhere' drops fields whose value is null, so a missing name simply disappears from the JSON.",
+    "F": "Custom functions with fun, like fun myfunction(p1) = upper(p1). Declare once in the header and call as often as you like in the body.",
+    "VR": "Global variables with var, visible anywhere in this script. A handy trick in screen-share interviews: keep the expected output in a var so you can compare without switching windows.",
+    "B": "Everything below --- is the body, the expression that builds the output. The functions on its right are common ones interviewers ask about.",
+    "P": "p('prop') reads a value from your configuration properties, and p('secure::prop') reads an encrypted one from secure properties. The script never needs the real value written in.",
+    "LG": "log is a DataWeave function, not the Logger component. It writes the prefix and value to the app log and returns the value unchanged, so you can wrap it around any expression while debugging.",
+    "MK": "mask replaces a field's value everywhere it appears, here age becomes ***. It needs import from dw::util::Values, and is useful for hiding sensitive data before logging.",
+    "RU": "readUrl loads a file or URL into the script. classpath:// points at src/main/resources or src/test/resources, which is how MUnit recorder files are read in tests."
+   }
+  },
+  {
+   "hash": "04d78cce816d",
+   "overview": "API-led connectivity with three experience APIs, one process API and system APIs. Add a separate experience API only when a consumer needs different data or different policies.",
+   "boxes": {
+    "MA": "A mobile app shows less on a small screen, so it wants a smaller response than the website.",
+    "XM": "A mobile experience API trims the response to what the phone needs. Experience APIs are also where policies like Client ID or OAuth are applied for outside callers.",
+    "WA": "A web app shows more details on a big screen, so it wants a fuller response.",
+    "XW": "The web experience API returns the richer data. If mobile and web needed the same data and policies, one experience API would serve both.",
+    "TP": "A third-party partner calling from outside needs tighter control, so it gets extra policies, such as rate limits.",
+    "XT": "A separate experience API lets you put those extra policies on the partner alone, without slowing down or restricting your own apps.",
+    "PR": "The process API holds the business logic, like calculating loyalty points. All three experience APIs share it, so the logic is written once.",
+    "SY": "System APIs only connect to a backend and fetch or save data, with no business logic. If a backend changes, you fix only its system API. Sometimes an experience API calls a system API directly when there is no logic to add.",
+    "DB": "A database behind its own system API. Other layers never write SQL themselves; they call the system API.",
+    "SF": "Salesforce behind its own system API, so the Salesforce connector and credentials live in one place.",
+    "TA": "An outside API, such as a loyalty-points service, wrapped by a system API so the rest of your APIs don't depend on its details."
+   }
+  },
+  {
+   "hash": "b61b107678f6",
+   "overview": "The API lifecycle in five stages. It is a short, safe answer to a question the instructor was asked in one of his own client interviews.",
+   "boxes": {
+    "D": "Design the RAML in Design Center, publish it to Exchange and collect feedback before writing code. Changing a spec is much cheaper than changing a built API.",
+    "I": "Build the flows in Anypoint Studio, write MUnit tests, apply policies and test locally. This is the stage where most of your daily work happens.",
+    "T": "QA tests the API and raises bugs; you fix them and QA retests until it passes.",
+    "Dp": "Deploy through DEV, SIT and UAT and finally to production, usually through a CI/CD pipeline.",
+    "M": "Once live, watch the logs, the Visualizer view of how APIs connect, and endpoint monitoring that alerts you if the API stops responding."
+   }
+  },
+  {
+   "hash": "640bb2842e01",
+   "overview": "Choosing between horizontal and vertical scaling on CloudHub. Ask what grew: the number of requests, or the size of each request.",
+   "boxes": {
+    "App": "A Mule app running on CloudHub workers. Performance testing tells you whether its current size copes; if it does, change nothing.",
+    "Q": "Look at what is putting pressure on the app. More callers with similar payloads is a different problem from fewer callers with very large payloads.",
+    "HS": "Add workers, up to 8, running copies of the same app. More requests can be handled at once, and the load balancer spreads them across workers.",
+    "VS": "Give each worker more power, from 0.1 up to 16 vCores. A bigger worker has more memory and CPU, which helps when single payloads are large.",
+    "HA": "With two or more workers, if one goes down the others keep serving requests. That is why horizontal scaling is also the answer for high availability."
+   }
+  },
+  {
+   "hash": "bfeab8f9e1c2",
+   "overview": "The four deployment models, told apart by who runs the control plane (design and management tools) and who runs the runtime plane (where apps execute).",
+   "boxes": {
+    "CH1": "In CloudHub, MuleSoft runs the control plane: Design Center, Exchange and Runtime Manager in Anypoint Platform.",
+    "CH2": "MuleSoft also runs the servers your apps run on. You have little maintenance, but less control over where data lives, and a limit of about 10 small apps per vCore.",
+    "HY1": "In hybrid, you still manage everything from MuleSoft's Anypoint Platform, including Runtime Manager.",
+    "HY2": "But the Mule runtimes run on the client's own servers, registered in Runtime Manager. Data stays inside the client's network.",
+    "OP1": "Fully on-premise, the client runs the management side too, so MuleSoft hosts nothing.",
+    "OP2": "The client runs the runtimes as well, with full control and the ability to use domain projects, but also all the patching and server costs.",
+    "R1": "With Runtime Fabric, MuleSoft runs the control plane, as in CloudHub and hybrid.",
+    "R2": "Apps run in containers on the client's own cloud or servers, using Kubernetes and Docker. If you haven't used it, say so and that you're ready to learn."
+   }
+  },
+  {
+   "hash": "21e203911a8c",
+   "overview": "A load balancer spreading requests over four Mule runtimes, with the runtimes grouped into clusters. The dotted links show cluster members sharing state so one can take over from another.",
+   "boxes": {
+    "C": "The consumer calls one address, the load balancer URL. It never needs to know how many servers sit behind it.",
+    "LB": "The load balancer passes requests to the servers in turn (round robin). This URL, mapped to a domain, is what you share with consumers.",
+    "N1": "A Mule runtime on server 10.1.2.5. In a cluster with 10.1.2.6, the two share information and stay in sync.",
+    "N2": "Server 10.1.2.6 in the same cluster. If 10.1.2.5 fails mid-work, this node picks up where it stopped; a plain server group would have no failover.",
+    "N3": "Server 10.1.2.7, clustered with 10.1.2.8. A cluster can have up to 8 servers, all on the same runtime version.",
+    "N4": "Server 10.1.2.8. You deploy to the cluster once and every node gets the app, which is the one-step deployment both clusters and server groups give you."
+   }
+  },
+  {
+   "hash": "71b0b0d315bf",
+   "overview": "How networking fits around CloudHub: a private VPC reached by VPN, a dedicated load balancer inside it, and the shared load balancer everyone gets by default.",
+   "boxes": {
+    "Dev": "The client's own network, for example developers and systems in India. They need a private way to reach apps running in CloudHub.",
+    "VPC": "An Anypoint VPC is an isolated private space in CloudHub in a region like Singapore. It costs extra but gives you your own network range and more control.",
+    "Ext": "Outside consumers who should reach your apps through your own domain name with your own certificates.",
+    "DLB": "A dedicated load balancer lives inside the VPC and forwards to workers on ports 8091 and 8092. It supports custom certificates, proxy rules, optional two-way TLS and avoids the shared balancer's limits.",
+    "Ext2": "Ordinary consumers calling the default CloudHub address of an app.",
+    "SLB": "The shared load balancer is the default for every environment, shared by everyone in the region, using ports 8081 and 8082. Its rate limit is lower and when exceeded it returns 503, not 429.",
+    "CHW": "The CloudHub workers that run your apps. The shared load balancer reaches them without any VPC set up."
+   }
+  },
+  {
+   "hash": "754116a82064",
+   "overview": "A domain project shares common configuration between apps on the same runtime. The crossed line shows it can't work on CloudHub or RTF.",
+   "boxes": {
+    "DP": "A domain project holds shared property files and connector configurations, such as one HTTP listener config. You create it with New, Mule Domain Project in Studio, and it can't run on its own.",
+    "A1": "An app links to the domain in its project properties (Mule Project, select the domain, Apply), then uses the shared configs instead of defining its own.",
+    "A2": "A second app on the same runtime using the same domain. Change a shared setting once and every linked app picks it up.",
+    "A3": "A third app sharing the domain. On-premise, the domain is deployed into the runtime's domains folder alongside the apps.",
+    "CHW": "CloudHub and RTF give each app its own worker or container, so there is no shared runtime for a domain to live in. That's why domain projects are on-premise only."
+   }
+  },
+  {
+   "hash": "6ebd7a4e1cb9",
+   "overview": "Which side holds which store in TLS. A keystore holds your own private key and certificate; a truststore holds the certificates you trust. Two-way TLS adds a store on each side.",
+   "boxes": {
+    "CTS": "The client's truststore holds the server's public certificate, or the certificate of the authority that signed it. In Mule you add it in the HTTP Requester's TLS settings to call an HTTPS API.",
+    "CKS": "Needed only for two-way TLS: the client's own private key and certificate, so it can prove who it is. The private key never leaves the client.",
+    "SKS": "The server's private key and public certificate, used to prove its identity. In Mule you add it to the HTTPS Listener's TLS settings; keytool -genkey creates one on Linux the same way as on Windows.",
+    "STS": "Needed only for two-way TLS: the public certificates of the clients the server is willing to accept. A client whose certificate isn't here is refused."
+   }
+  },
+  {
+   "hash": "a04076e33664",
+   "overview": "The TLS handshake as taught in class, with the optional two-way part in the box. Everything happens before your actual request data is sent.",
+   "messages": [
+    "The client starts a connection to an https address and says hello, listing what encryption it supports.",
+    "The server answers and sends its public certificate. The client checks it against its truststore; if the certificate isn't trusted or has expired, the connection stops here.",
+    "The client creates a session key and protects it with the server's public key. Only the server, holding the matching private key, can unlock it.",
+    "In two-way TLS only, the server now asks the client to prove its identity with a certificate too.",
+    "The client sends its public certificate, and the server checks it in its own truststore. An unknown client is rejected here.",
+    "In the class picture, the server then answers using the client's public certificate, which only the real client can use with its private key. After this, both sides share a secure channel and the actual request is sent."
+   ]
+  }
+ ]
+}

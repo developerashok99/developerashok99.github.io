@@ -1,0 +1,91 @@
+{
+ "lesson": "day01",
+ "diagrams": [
+  {
+   "hash": "9471bb03ed69",
+   "overview": "Four systems a big company like Flipkart runs every day, joined only by dotted 'can't talk to' lines. Each one is good at its own job, but none of them understands the others, and that gap is the problem MuleSoft exists to close.",
+   "boxes": {
+    "A": "Salesforce is the CRM: it knows the customer, their name and their addresses. It keeps that data in its own format and its own API, so SAP cannot simply read it.",
+    "B": "SAP keeps the stock: how many Samsung phones are in which warehouse. It was built by a different company in a different way, so it has no idea how Salesforce or Razorpay speak.",
+    "C": "Razorpay takes the money. It needs the amount and the order details in exactly its own format; send it SAP's data as it is and the payment call simply fails.",
+    "D": "Billing makes the invoice and the delivery app books the courier. They need data from all three boxes before them, which is why hand-written Java or .NET glue code between every pair gets slow and costly."
+   }
+  },
+  {
+   "hash": "2f28b351275a",
+   "overview": "Two people who share no language talk through one translator. Notice the translator works in both directions: every message is converted on the way there and again on the way back.",
+   "messages": [
+    "You start in your own language. The Telugu speaker doesn't change how they talk; they just hand the words to the translator.",
+    "The translator does two jobs at once: it carries the message across and converts it into Hindi, so the listener receives something they actually understand.",
+    "The reply comes back in Hindi, because the Hindi speaker also only speaks their own language. Neither side ever has to learn the other.",
+    "The translator converts once more, back into Telugu. A conversation means two conversions per round trip, and the translator handles both."
+   ]
+  },
+  {
+   "hash": "3714390a5a5c",
+   "overview": "The same translator picture, now with software: MuleSoft sits between a Java system and a .NET system. Replace 'language' with 'data format' and you have MuleSoft's daily job.",
+   "messages": [
+    "The Java system sends data in the shape it knows, for example a Java object or its own JSON layout. It doesn't care who will read it in the end.",
+    "MuleSoft converts the data into the form the .NET system expects and forwards it. Without this step the .NET side would reject or misread the message.",
+    "The .NET system answers in its own format. It never had to learn anything about Java, which is the whole benefit of having a middle layer.",
+    "MuleSoft converts the answer back into the Java side's format. Both systems keep their own language; only MuleSoft knows both."
+   ]
+  },
+  {
+   "hash": "5eec4ff573fd",
+   "overview": "The 'translator per pair' way: the Japanese delegate needs a separate translator for each language. Count the translators and imagine adding one more language to see why this does not scale.",
+   "boxes": {
+    "J1": "The Japanese delegate wants to talk to everyone. In this setup they need a different translator for each person they meet, so their connections grow with every new language.",
+    "T1": "A translator that only knows Japanese and Spanish. It is useless for any other pair, just like custom code written for one system pair only.",
+    "S1": "The Spanish delegate is reachable only through the J to S translator. If Spanish also needs to speak to French or Hindi, more translators must be hired.",
+    "T2": "Another translator, this time only for Japanese and French. Every pair means a new person to hire, pay and manage, which is what point-to-point integration feels like.",
+    "F1": "The French delegate, reached through the J to F translator only. Add German to the room and the list of translators keeps growing.",
+    "T3": "The J to H translator links Japanese to the Hindi-speaking hosts. Three translators already, and that is only for the Japanese delegate's conversations.",
+    "H1": "The Indian hosts speak only Hindi. With pairwise translators, every delegate needs their own translator to reach them."
+   }
+  },
+  {
+   "hash": "c0fd0e856202",
+   "overview": "The better way: one translator in the middle who knows every language. Each delegate connects once, to the hub, and can then reach everyone. This is the idea behind the ESB you meet on Day 04.",
+   "boxes": {
+    "Hub": "One central translator who understands all the languages. Everyone talks only to the hub, so adding a new language means one new link, not a new link to every person.",
+    "J2": "Japanese now has a single connection, to the hub. Through it, the delegate reaches Spanish, French, Hindi and German without extra translators.",
+    "F2": "French also needs just one line to the hub. If the French side changes how it talks, only the hub needs to adjust.",
+    "S2": "Spanish joins through the same hub, with one connection. The hub converts its messages for whoever is listening.",
+    "H2": "The Hindi-speaking hosts connect once to the hub and can talk to every delegate. This is like a company system linked once to MuleSoft.",
+    "G2": "The German delegate arrives late. In the hub design you add one line, to the hub, and the job stays easy instead of growing for everyone."
+   }
+  },
+  {
+   "hash": "065b4eca0438",
+   "overview": "One Flipkart order, step by step. Watch MuleSoft in the middle: it calls each system in the right order, converts data for each one, and only answers the app when everything is done.",
+   "messages": [
+    "You tap Buy on a Samsung phone. The app sends one simple request to MuleSoft; it does not call SAP, Salesforce or Razorpay itself.",
+    "MuleSoft first asks SAP whether the phone is in stock, through the SAP connector. Checking stock first matters: there is no point taking money for a phone you cannot ship.",
+    "SAP answers with the available quantity in its own format. MuleSoft reads it and decides whether to carry on with the order.",
+    "Next MuleSoft asks Salesforce for the customer's name and billing and delivery addresses, through the Salesforce connector.",
+    "Salesforce sends first name and last name separately; MuleSoft joins them into one full name. Shaping data like this for the next system is the enrichment and transformation the lesson talks about.",
+    "Now MuleSoft asks Razorpay to take the payment, sending the amount and order details in the form Razorpay expects.",
+    "Razorpay confirms the payment. Only after this success should the bill and delivery happen; on a failure the order must stop here.",
+    "MuleSoft asks the billing system (Geneva) to make the invoice, using the customer and payment details gathered in the earlier steps.",
+    "Billing confirms the bill is ready. MuleSoft moves on to the last system.",
+    "MuleSoft asks the delivery app to book the shipment to the customer's delivery address.",
+    "The delivery app replies with the expected delivery date, the last piece of information the customer needs.",
+    "Finally MuleSoft sends one friendly answer back to the app: ordered successfully, arriving on that date. Five systems were called, but the app saw only one request and one response."
+   ]
+  },
+  {
+   "hash": "6e8fd7e13eac",
+   "overview": "The small demo app built in class: a browser-style request in, database rows out as JSON. Follow the arrows left to right; this is the same shape almost every Mule API has.",
+   "boxes": {
+    "P": "Postman plays the role of the client. You send GET http://localhost:8081/db; localhost means the Mule app is running on your own machine.",
+    "L": "The HTTP Listener waits on port 8081 for the path /db. If the port or path in Postman doesn't match, the request never reaches the flow and you get an error instead.",
+    "G1": "A Logger writes a line to the console so you can see the flow started. It changes nothing in the data; it is just your proof that the request arrived.",
+    "S": "The Database connector runs a select on the EMPLOYEES_INFO table. MySQL must be running and the connection details correct, or this step fails.",
+    "G2": "A second Logger shows the flow got past the database call. If you see the first log line but not this one, you know the problem is in the select.",
+    "T": "The database result comes back as Java objects, which a client can't read. Transform Message uses DataWeave to turn it into JSON.",
+    "R": "Postman receives 200 OK with the employee rows as JSON. The whole app took minutes to build, mostly by dragging components, which was the point of the demo."
+   }
+  }
+ ]
+}

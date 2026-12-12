@@ -1,0 +1,72 @@
+{
+ "lesson": "day24",
+ "diagrams": [
+  {
+   "hash": "59ed0fe8cd72",
+   "overview": "One long RAML file is the problem; two different tools fix it. Examples and data types both move into their own files, but they are pulled back in different ways.",
+   "boxes": {
+    "Big": "After Day 23 the Employee spec is over 300 lines, with headers, bodies, examples and schemas all written inline. The same blocks appear three times, once for each method.",
+    "Problem": "To change one field you scroll through hundreds of lines and edit every copy. Miss one and POST and PATCH quietly disagree. Large repeated code is hard to read in any language, and RAML is no different.",
+    "Fix1": "Sample JSON goes into files under an examples folder and is pulled in with !include. Examples only show consumers what a message looks like; they don't check anything.",
+    "Fix2": "Schemas move into files under dataTypes. You declare them once under types: with a name, then use type: wherever a body needs them. This is the part that actually validates requests."
+   }
+  },
+  {
+   "hash": "d8a2ae31bb32",
+   "overview": "A single example moved out of the main file. The main RAML keeps only a one-line pointer to the JSON file.",
+   "boxes": {
+    "Main": "In the body, instead of a long inline JSON block, you write example: !include examples/requests/postRequestExample.json. Right-click the file and use Copy Path so you don't mistype the path.",
+    "File": "postRequestExample.json is plain JSON, the same sample you used to paste inline. It appears in the docs and in the mock response. Edit this file and every place that includes it shows the change."
+   }
+  },
+  {
+   "hash": "3351bd1a552d",
+   "overview": "Data types take two steps, not one: first declare the type with a name, then apply that name to a body. Mixing this up with !include for examples is the common mistake.",
+   "boxes": {
+    "Main": "The main RAML does both steps. At the top level it lists types; inside a method body it refers to them by name. Nothing about the schema itself stays in this file.",
+    "Import": "Under types: you write PostRequestDataType: !include dataTypes/requests/post-request-datatype.raml. That gives the schema file a short name, an alias, you can use anywhere in this spec.",
+    "Apply": "In the POST body you write type: PostRequestDataType. Now every incoming request is checked against that schema: field names, types and required fields. Declaring without applying does nothing to requests."
+   }
+  },
+  {
+   "hash": "f961ae661157",
+   "overview": "Two quick tests that show the data type really validates. Changing a value is fine; changing its type is not.",
+   "boxes": {
+    "Test1": "You change empSalary from 80000 to 100000. The value is different, but it is still a number, exactly what the data type asks for.",
+    "Pass1": "The request is accepted. A schema checks the shape and type of each field, not whether the number is the one in your example.",
+    "Test2": "Now you send \"80000\" in quotes. To you it's the same salary, but in JSON the quotes make it a string, and the data type says number.",
+    "Fail": "The request is rejected with a 400. This proves the data type is real validation, while an example alone would never stop bad input."
+   }
+  },
+  {
+   "hash": "0cb37b47c301",
+   "overview": "Two reuse decisions side by side. The success response is shared because it is truly the same; the error response stays separate because it only looks the same.",
+   "boxes": {
+    "Success": "The POST success response has just statusCode and message. PATCH returns the same two fields, only with a different message text.",
+    "Check1": "Ask: do these two responses have exactly the same fields and types? Compare them field by field instead of trusting a quick look.",
+    "Reuse": "They match, so POST and PATCH point to one shared data type file. Change it once and both methods follow, which is the whole point of reuse.",
+    "Error": "The error response looks similar at first, with a status code and a message too. It is tempting to point it at the same shared file.",
+    "Check2": "Here the same check gives a different answer. Look at every field, not just the first two, before you merge anything.",
+    "Separate": "The error response carries four or five extra fields, such as an event ID, so it gets its own data type. Forcing them into one schema would break validation for one side."
+   }
+  },
+  {
+   "hash": "42a613eda2e9",
+   "overview": "How far today's reuse reaches. Files inside one specification can be shared inside it, but not with a different specification; that needs a fragment.",
+   "boxes": {
+    "ThisSession": "The examples and data type files you made today live inside the Employee API project's own folders.",
+    "OneSpec": "Any file in this project can be included by any other file in it, so POST and PATCH can share freely. The boundary is the project itself.",
+    "OtherSpec": "A second API, say a Customer API, can't !include files from the Employee project. Copying them across would mean two copies to keep in step.",
+    "Fragment": "A fragment is a separate Design Center project published to Exchange that many specs can depend on. Write a common error type once, and every API uses it. That's the next session."
+   }
+  },
+  {
+   "hash": "7dfb55c3a4d1",
+   "overview": "Building the folder layout by hand for every new API, versus copying a ready template. The template saves time and keeps every project looking the same.",
+   "boxes": {
+    "Scratch": "Making examples/requests, examples/responses, dataTypes and the rest by hand takes 10 to 15 minutes for every new spec, and each developer may name things a little differently.",
+    "Template": "Duplicate an existing template project in Design Center, rename it and fill in the specifics. You start in seconds, and every API in the company has the same structure, so anyone can find their way around."
+   }
+  }
+ ]
+}

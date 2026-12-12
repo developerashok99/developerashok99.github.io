@@ -1,0 +1,142 @@
+{
+ "lesson": "day27",
+ "diagrams": [
+  {
+   "hash": "66fb0f38719c",
+   "overview": "How the hr-employees-sapi-7303 project is split into folders. Mule doesn't require this layout; it keeps a growing project easy to find your way around.",
+   "boxes": {
+    "Root": "src/main/mule is where Studio keeps all Mule configuration XML files. Mule loads every XML file in it, including ones in subfolders, so you're free to organise them.",
+    "Common": "common holds things shared by every flow: globall-config.xml (the class file name, typo and all) with the listener, router and database configs, and common-error-handler.xml. When you need a new global element, it goes here.",
+    "Impl": "implementation holds one file per operation, such as post-employee-implementation.xml. The real logic lives here, so with ten resources you still know exactly which file to open.",
+    "Scaffold": "hr-employees-sapi-7303.xml is the file Studio scaffolded: the listener, the APIkit Router and the resource flows. It stays thin, with each resource flow just calling its implementation flow."
+   }
+  },
+  {
+   "hash": "39a8f035a018",
+   "overview": "Moving the listener and router configs into a separate global config file, and the Studio display glitch that follows. The fix is to close and reopen the project, not just refresh.",
+   "boxes": {
+    "Create": "Create a new Mule configuration file named global-config. It starts empty, with just the mule root tag ready for global elements.",
+    "Move": "Drag the new file into the common folder. Doing it now keeps the layout clean before anything is added to it.",
+    "Cut": "In the scaffolded file's XML view, cut the HTTP Listener config and the APIkit Router config. Cut, not copy: two elements with the same name in one app fail with an error.",
+    "Paste": "Paste them inside the mule tag of global-config. In Global Elements you'll now see hr-employees-sapi-7303-httpListenerConfig and the router config hr-employees-sapi-7303-config.",
+    "Glitch": "Studio may still show the old copy and complain that the name must be unique, even though the XML is correct. The editor is showing stale state, not a real duplicate.",
+    "Fix": "Use Save All first. If the error stays, close the project and open it again; a plain Refresh didn't clear it in class. A \"Widget is disposed\" error needed the same reopen."
+   }
+  },
+  {
+   "hash": "9c7825ddd3ae",
+   "overview": "Reusing an error handler from an earlier project. The error types it covers come across unchanged; only the shape of the response is adapted.",
+   "boxes": {
+    "Prev": "The error handler you finished in an earlier project already catches the common errors and builds responses. Rewriting it from zero would waste time and risk new mistakes.",
+    "This": "Copy the XML into this project's common folder, then point the main flow at it and delete the old inline handler. Now every flow shares one place for errors.",
+    "Adapt": "Change the Transform Message in each handler so the error body matches this API's contract, the 400 and 500 response types in the RAML. Consumers expect exactly those fields.",
+    "Keep": "The list of error types stays: bad request, not found, method not allowed, database connectivity, bad SQL and ANY. Careful with DATABASE:NO_DATA_FOUND: on Day 29 it stopped the app deploying until it was commented out, because nothing raises that type yet."
+   }
+  },
+  {
+   "hash": "736dda7c6a69",
+   "overview": "The scaffolded API Console flow is removed. You test with Postman and debug mode, so the console adds nothing.",
+   "boxes": {
+    "Console": "Scaffolding adds an API Console flow, a small web page for trying the API from the browser. It's a main flow with its own listener path.",
+    "Delete": "Since testing is done in Postman and the debugger, the console is deleted, as it is in most real projects. Fewer flows means less to maintain and one less endpoint exposed."
+   }
+  },
+  {
+   "hash": "bc9ae776ac84",
+   "overview": "Does a flow have to be in the same file as the router? No: the router looks for flows by name across the whole app.",
+   "boxes": {
+    "Router": "The APIkit Router works out a flow name from the request's method, path and media type, and asks the app for a flow with that name.",
+    "AnyFile": "All XML files in the project form one app, so the flow can sit in any file and still be found. What breaks routing is changing the name, not moving the flow."
+   }
+  },
+  {
+   "hash": "5892a569f0a8",
+   "overview": "The pattern every operation follows: the scaffolded flow calls a private flow, and the private flow logs, talks to the database, logs again and builds the response.",
+   "boxes": {
+    "Public": "The scaffolded flow, such as post:\\employees, stays thin. For GET it also keeps the variable that reads empid from the URI, since that's where the attributes arrive. Then a Flow Reference hands over.",
+    "Private": "The private flow, named in kebab-case like post-employee-implementation-flow, holds the real logic. It's easier to find and test on its own, and the router-facing flow stays untouched.",
+    "Logger1": "Log just before calling the database, for example the employee ID being inserted. If the call hangs or fails, the log shows how far the request got.",
+    "DB": "One database operation per method: Insert for POST, Update for PATCH, Select for GET. A handful of these operations cover most real work.",
+    "Logger2": "Log right after the call, such as rows affected. Logs before and after an external call show how long it took and whether it returned.",
+    "TM2": "A Transform Message builds the final response, for example statusCode 201 and a success message for POST, matching the response type in the RAML."
+   }
+  },
+  {
+   "hash": "7f5bbd006a8b",
+   "overview": "Two mistakes caught in class while building PATCH and GET by copying the POST flow. Copying saves time but carries old values along.",
+   "boxes": {
+    "Copy": "To build PATCH you copy the whole POST implementation flow and paste it. The structure is the same, so this is a sensible shortcut.",
+    "Bug1": "The pasted flow kept the name of the POST flow. Flow names must be unique in an app, so Studio reports that the flow name should be unique.",
+    "Fix1": "Rename the pasted flow straight away, to patch-employee-implementation-flow, before doing anything else. Also give the Flow Reference a clear name, like Flow Reference to Patch.",
+    "Copy2": "For GET you copy the structure again and switch the database operation from Insert to Select.",
+    "Bug2": "The new Select operation had no SQL written in it, so Studio complained that the required SQL query text is missing. Easy to miss when the rest of the flow looks finished.",
+    "Fix2": "Copying gives you the skeleton only. Go through each component and fill in what's specific to this operation: the SQL, input parameters and response."
+   }
+  },
+  {
+   "hash": "390e5aee141b",
+   "overview": "Naming the database configuration. The name doesn't change how it works, but it decides whether the next developer understands it.",
+   "boxes": {
+    "Config": "The Database connector config holds the connection details every Insert, Update and Select uses. Studio gives it a default name like Database_Config.",
+    "Bad": "Leaving default or vague names leads to Database_Config and Database_Config1 side by side, and nobody knows which one points where. That's how a flow ends up using the wrong database.",
+    "Good": "The class used MySQL80_Database_Config, which says the database type and instance. A new person reading the flow knows right away what it connects to."
+   }
+  },
+  {
+   "hash": "553cbae17800",
+   "overview": "Which connection details go in a plain property file and which get encrypted. Watch the warning: the encryption key must never change once values are encrypted.",
+   "boxes": {
+    "Host": "Host, port and database name aren't secret. They change per environment, so they go in the property file and are used as ${database.host} and ${database.port}.",
+    "Regular": "The plain YAML file, such as qa.yaml, holds those values in readable text. Anyone with the code can read them, which is fine for non-secret values.",
+    "User": "The username and password are secrets. Writing them in plain text would show them to anyone who opens the code or the repository.",
+    "Secure": "They go in encrypted form, written as ![...] in the file, and are read with ${secure::database.username}. Secure Configuration Properties decrypts them at runtime using the AES/CBC settings and a key.",
+    "Warn": "Use the same algorithm, mode and key that encrypted the values. Change any of them and Mule can't decrypt, so the app fails at startup. Keep the key outside the code, passed in at deploy time."
+   }
+  },
+  {
+   "hash": "cf3944fa83f8",
+   "overview": "Where the database details come from. At work a database team gives them to you; in this course you install MySQL yourself to play that role.",
+   "boxes": {
+    "RealWorld": "In a real company a separate database team owns the servers. Developers usually don't install or manage the database.",
+    "Provides": "They send you the host, port, database name, username and password, often by email. You don't need to know how the server was set up.",
+    "Dev": "You put host and port in the property file, encrypt the credentials into secure properties and press Test Connection. Add the MySQL driver with Add Recommended Libraries, or the connection can't be made.",
+    "Training": "In training there's no database team, so someone has to provide a database for the flows to talk to.",
+    "SelfInstall": "You install MySQL on your own machine and create the database and table. In class it was Windows; on Linux you'd install the mysql-server package and manage it with sudo systemctl start mysql."
+   }
+  },
+  {
+   "hash": "3d9d33958f31",
+   "overview": "An analogy: Workbench is to the database what a mobile app is to backend systems. It's only a screen for something running elsewhere.",
+   "boxes": {
+    "App": "A mobile app is what users see and tap. It doesn't hold the data itself; it shows and sends data to systems behind it.",
+    "Backend": "The backend systems do the real work and store the data. The app is just a friendly window into them.",
+    "Workbench": "MySQL Workbench, or Oracle SQL Developer for Oracle, is a desktop tool where you write SQL, create tables and look at rows. Closing it doesn't stop the database.",
+    "DB": "The database engine, the MySQL80 service in class, runs in the background and is what your Mule app connects to. Stopping that service is what makes connections fail."
+   }
+  },
+  {
+   "hash": "d0da402687be",
+   "overview": "Can another project reuse this project's global config? Only on your own servers, through a domain project. On CloudHub and Runtime Fabric each app is isolated.",
+   "boxes": {
+    "Q": "This project's common folder works only for this app. The question is whether a second app could share the same listener or database config instead of having its own copy.",
+    "OnPrem": "On an on-premises runtime you can create a domain project, define shared configs once, and deploy several apps that use them. They share the same runtime, so sharing is possible.",
+    "Cloud": "On CloudHub or Runtime Fabric, domains are not supported. Every app keeps its own global configs.",
+    "Why": "Each app runs in its own worker or container, isolated from the others. One worker doesn't talk to another, so there's nothing to share a domain through."
+   }
+  },
+  {
+   "hash": "260c52fb18ac",
+   "overview": "A checklist for an OAuth Invalid Token or 400 error. Go through the checks in order; each No has a direct fix.",
+   "boxes": {
+    "Error": "Your call returns Invalid Token or a 400. The message doesn't say why, so instead of guessing, work through the likely causes one by one.",
+    "Check1": "Check the client ID, client secret, scope and grant type against what the provider gave you. One wrong character or a missing scope is enough to get rejected.",
+    "Fix1": "You end up here if any of those values is wrong. Correct them, or ask the provider to confirm them, then request a new token.",
+    "Check2": "Check how the token is sent. It should be the Authorization header as Bearer followed by a space and the token. Bearer typed twice, or missing, breaks it.",
+    "Fix2": "You come here if the header format is off. Fix the header and send the same token again; often that is all it was.",
+    "Check3": "Check whether the token has expired. Many tokens live only an hour, so one that worked this morning may fail this afternoon.",
+    "Fix3": "You land here when the token is too old. Request a new one; in real apps the code fetches a fresh token before the old one runs out.",
+    "Check4": "If it isn't expired, the token may be single-use, like an SMS OTP: valid once, rejected the second time. Get a new token for every call."
+   }
+  }
+ ]
+}

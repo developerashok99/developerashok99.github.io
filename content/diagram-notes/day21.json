@@ -1,0 +1,57 @@
+{
+ "lesson": "day21",
+ "diagrams": [
+  {
+   "hash": "0501c467d0d9",
+   "overview": "Before any real code, the API design goes round a small loop: write it, mock it, let the consumer try it. The loop repeats until the consumer approves the shape.",
+   "boxes": {
+    "Design": "You write the API contract in RAML: the resources like /employees, the methods, and the request and response examples. It is the blueprint, so nothing is built yet.",
+    "Simulate": "Design Center's mocking service turns your RAML into a fake API that answers with your example data. The consumer gets a working URL in minutes, with no backend or database behind it.",
+    "Validate": "The consumer, for example the HR app team, calls the mock and checks if the fields and paths suit them. If something is missing, like a department field, you go back to Design and fix the RAML, which is cheap at this stage.",
+    "Spec": "When the consumer is happy, the RAML becomes the final API specification. Developers now build the real implementation from it, and the consumer can start their own work in parallel."
+   }
+  },
+  {
+   "hash": "7bcfa357c242",
+   "overview": "Two languages for writing an API specification. They do the same job; what differs is where you'll meet them.",
+   "boxes": {
+    "RAML": "RAML is written in YAML, so it relies on indentation. Version 1.0 is what you'll use; 0.8 is old. MuleSoft backs it, which is why people say \"is the RAML ready?\" when they mean the API spec.",
+    "MuleProjects": "Inside MuleSoft projects RAML is the usual choice: Design Center, Exchange and APIkit in Studio all work smoothly with it, generating flows straight from the file.",
+    "OAS": "OAS, the OpenAPI Specification, can be JSON or YAML, with versions 2.0 and 3.0. Its old name is Swagger, and you will still hear that name at work.",
+    "OtherTools": "Teams using Spring Boot, TIBCO and most general web services write OAS. Anypoint can import OAS too, so knowing both helps when a MuleSoft project talks to those teams."
+   }
+  },
+  {
+   "hash": "8ca2ba06541c",
+   "overview": "The Employee use case that the next sessions build in RAML. One resource, /employees, and three methods do all the work.",
+   "boxes": {
+    "HR": "The HR app, mobile or web, is the consumer. It creates employees with POST, changes some fields with PATCH (for a promotion, only salary and designation) and reads them with GET.",
+    "API": "The Employee API exposes a single resource, /employees. The method already tells it what to do, so you don't need separate paths like /addEmployee or /updateEmployee.",
+    "DB": "The employee records live in a database. The HR app never touches it directly; every read and write goes through the API, so rules and security sit in one place."
+   }
+  },
+  {
+   "hash": "55e310229a05",
+   "overview": "API-led layers applied to the Employee API, with a real choice in the middle: add a Process layer now, or go straight from Experience to System. Each extra API costs vCores and licence money.",
+   "boxes": {
+    "Consumer": "The HR app sends its requests to the Experience API only. It does not know or care how many layers sit behind it.",
+    "Exp": "The Experience API shapes data for this consumer, for example the format a mobile screen needs. It is the front door, so it is always built.",
+    "Decision": "The architect decides whether a Process API is worth it. If the logic is simple and no other system needs combining, skipping it saves money; if orchestration or reuse is expected soon, it is built.",
+    "Proc": "You take this path when the architect says yes. The Process API holds business logic and can combine several System APIs, but here it adds one more running app, maybe 0.1 vCore more.",
+    "Sys": "On the three-layer path the System API is the only one that talks to the database. Three apps at 0.1 vCore each make about 0.3 vCore for a simple requirement.",
+    "DB": "The same Employee database sits at the end of both paths. The design choice changes the number of APIs in front of it, not the data itself.",
+    "Sys2": "On the short path the Experience API calls the System API directly. Two apps instead of three means fewer vCores and lower licensing cost, at the price of less room for future changes."
+   }
+  },
+  {
+   "hash": "a64feabe0376",
+   "overview": "Security grows with exposure. The layer that faces the internet gets the strongest protection; the inner layers can use lighter policies.",
+   "boxes": {
+    "Internet": "Anyone on the internet can try to reach your API, including attackers. That's why the outer edge of the system needs the most care.",
+    "Exp": "The Experience API is the only internet-facing layer, so HTTPS is a must and OAuth is often added. A leak here would expose data to the whole world.",
+    "Proc": "The Process API is called only by your own Experience API, inside your network. Basic Auth or Client ID Enforcement is usually enough, though banks and other regulated companies may still demand more.",
+    "Sys": "The System API sits deepest, next to the database, and receives calls from the Process API. Lighter policies are fine, but internal never means no security at all."
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "lesson": "day22",
+ "diagrams": [
+  {
+   "hash": "fadeb7c1eea5",
+   "overview": "Two consumers and two backend systems. Count the boxes in the middle: one Experience API per consumer, one shared Process API, one System API per backend, five APIs in all.",
+   "boxes": {
+    "Mobile": "The mobile app has a small screen, so it wants only a few fields. It calls its own Experience API and never talks to the backends directly.",
+    "ExpM": "This Experience API is built for the mobile app. It trims and shapes the response to what the phone screen needs, so the shared logic below doesn't have to care about screen size.",
+    "Web": "The web app has more space to show data, so it asks for more fields than the phone. That difference is the only reason it gets a separate Experience API.",
+    "ExpW": "The web Experience API returns the richer response the browser page needs. Both Experience APIs call the same Process API underneath.",
+    "Proc": "One Process API serves both consumers because the business logic is the same for mobile and web. Building it once avoids two copies of the same rules that slowly drift apart.",
+    "SysDB": "This System API is the only one that talks to the database. If the table changes, you fix it here and nothing above has to change.",
+    "SysSF": "This System API wraps Salesforce. It hides Salesforce details, like login and object names, from the Process API.",
+    "DB": "The company database holds, for example, employee records. Only its own System API reads or writes it.",
+    "SF": "Salesforce is the second backend, a cloud CRM. One System API per backend is why this design ends with two System APIs."
+   }
+  },
+  {
+   "hash": "ee9490845aaf",
+   "overview": "Two API names that look almost the same. Only the hyphen version follows the usual convention, and the small difference matters when names appear in URLs and Exchange.",
+   "boxes": {
+    "Correct": "hr-employee-sapi uses kebab-case: lower-case words joined with hyphens. It reads cleanly in URLs and app names. The -sapi ending tells everyone at a glance that this is a System API.",
+    "Wrong": "hr_employee_sapi uses underscores, which is easy to type by mistake but isn't the convention here. Different companies have different rules, so always copy the pattern your team already uses."
+   }
+  },
+  {
+   "hash": "0e8f0e11fc63",
+   "overview": "How a perfectly correct JSON sample breaks just by copying it from a slide. Watch the quotes change without you noticing.",
+   "boxes": {
+    "Copy": "You copy a sample request from a PowerPoint slide or Word document into Postman or your RAML example. It looks fine on screen, which is what makes the next step sneaky.",
+    "Smart": "Office programs change straight quotes \" into curly smart quotes “ and ”. JSON only accepts the straight kind, so every key and string value is now invalid.",
+    "Break": "The text looks the same to your eye, but the parser fails. You can stare at it for a long time, so when valid-looking JSON won't parse, suspect the quotes or a trailing comma first.",
+    "Fix": "Retype the quotes by hand, or paste the JSON into Postman or a validator that highlights the bad character. Some companies block outside validator websites, so practise reading JSON slowly, line by line, yourself."
+   }
+  },
+  {
+   "hash": "7ba6d43d5b4d",
+   "overview": "For every field in your RAML you decide three things: its type, its allowed length, and whether it is required. The trap is the default for required.",
+   "boxes": {
+    "Field": "empId is one field of the employee request. Each field in the spec gets the same small checklist, so the API can reject bad data before it reaches the database.",
+    "Type": "Declaring type: string means a number or object sent here is rejected. empId is a string because IDs can contain letters or leading zeros, like E0042.",
+    "Length": "minLength and maxLength set limits, for example at most 20 characters. If the database column holds 20 characters, the API should refuse longer values instead of failing later at the insert.",
+    "Mandatory": "In RAML a field is required: true unless you say otherwise, so leaving it out makes the field mandatory. The opposite is additionalProperties, which defaults to true and accepts extra fields. The business team decides what is optional."
+   }
+  },
+  {
+   "hash": "7be42326c21a",
+   "overview": "The token travels in a header and is checked by the gateway before your API even sees the request. Notice the two outcomes: forwarded or rejected at the door.",
+   "messages": [
+    "The HR app sends the request with its token in a header, such as Authorization. The body carries only business data like the employee details. A token in the body would work, but it breaks the convention everyone expects.",
+    "API Manager's gateway checks the token against the policy applied to this API. Doing it here means your own flow code doesn't need any security logic.",
+    "If the token is valid, the gateway passes the request on to the Experience API, which now processes it as normal.",
+    "If the token is missing or invalid, the gateway refuses the call, usually with a 401. Your Experience API never runs, which saves resources and keeps attackers away from your logic."
+   ]
+  },
+  {
+   "hash": "f3bd43a74ffa",
+   "overview": "Three calls from the Experience API, but only one carries a token check. A sequence diagram makes that difference obvious, where the code alone might not.",
+   "messages": [
+    "The call to checkUserExistence on the cprv System API is the one place where sysToken is validated. Without the diagram, you might build token handling for every endpoint and waste time.",
+    "This call to Process API 1 doesn't validate the token. Seeing it drawn plainly tells you not to add extra checks that nobody asked for.",
+    "Process API 2 is the same: no token validation. The diagram answers the question \"one endpoint or all of them?\" in one look: only cprv."
+   ]
+  },
+  {
+   "hash": "da50cb689e01",
+   "overview": "API field names and database column names rarely match. A mapping sheet lists each pair so the DataWeave transform knows exactly where every value goes.",
+   "boxes": {
+    "API": "empSalary is the name consumers see in the JSON. API names are short and friendly, chosen when the RAML was designed.",
+    "DB": "employee_salary is the real column in the table. Your DataWeave in the System API writes empSalary into this column; get the pair wrong and salaries land in the wrong place or the insert fails.",
+    "API2": "empName is another API field. Even when the meaning is obvious, write the pair in the sheet so nobody has to guess later.",
+    "DB2": "employee_name is the matching column. The mapping sheet is the single place both the developer and the tester check against.",
+    "API3": "active is a field whose meaning isn't clear from the name alone: true or false? Fields like this are why you need a call with the business or data team.",
+    "DB3": "employee_status is the column it maps to, and it may hold values like ACTIVE or INACTIVE rather than true or false. The sheet records how to convert between them."
+   }
+  }
+ ]
+}

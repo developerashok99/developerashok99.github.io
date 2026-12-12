@@ -1,0 +1,71 @@
+{
+ "lesson": "day54",
+ "diagrams": [
+  {
+   "hash": "505fc2675cf8",
+   "overview": "A file-based integration: read a CSV of employees from an FTP server and load it into the database. The two branches compare inserting one row at a time with one bulk insert.",
+   "boxes": {
+    "Sch": "Nobody calls this flow. A Scheduler runs it with a fixed frequency or a cron expression, for example once a night, because files land on the server on a schedule.",
+    "R": "FTP Read fetches employees.csv from the FTP server. You get the host, user, password and folder from the team that runs that server.",
+    "T": "Transform the CSV to Java. Each row becomes an object with the header names as keys, ready to map to database columns.",
+    "FE": "For Each with an Insert sends one row per database call. Five records took about 500 ms, because every row pays the full cost of a database call.",
+    "BI": "Bulk insert sends all rows in one call, about 120 ms for the same five records. The gap grows with bigger files.",
+    "DB": "Both paths end in the EMPLOYEES_INFO table. The insert query uses named parameters like :emp_id and :emp_name that match the Java keys."
+   }
+  },
+  {
+   "hash": "fa15b196d6e6",
+   "overview": "Setting up a small FTP server on your own computer, just for practice. In real projects a separate team owns the FTP server and gives you the details.",
+   "boxes": {
+    "I": "Install the old FileZilla Server 0.9.x with default settings. It runs on Windows only; on Linux, a simple server such as vsftpd does the same job for practice.",
+    "C": "Open the admin interface, which connects to localhost on port 14147 with the password admin. This port is only for managing the server; FTP clients use port 21.",
+    "U": "Under Edit, Users, add a user, mahesh with password mahesh. Your Mule FTP config will log in with exactly these credentials.",
+    "SF": "Give the user a shared folder, here an FTP folder on the desktop. This becomes the user's home, and the alias /emp points to the employee folder inside it, so paths are short.",
+    "P": "Tick the permissions the user needs: Read, Write, Delete, Create and so on. Without Create, the Create directory operation fails; without Write, the Write operation fails."
+   }
+  },
+  {
+   "hash": "d8aaad7af234",
+   "overview": "How the FTP connector finds a file: the working directory and the file path are joined. Get the starting point wrong and you see a path doesn't exist error.",
+   "boxes": {
+    "WD": "The working directory, set in the FTP config (here EMP), is the folder Mule starts from. Every file path you give is relative to it.",
+    "FN": "In the Read operation you then give just the file name, employees.csv. Mule joins it to the working directory.",
+    "OK": "Working directory plus file name points to the real file, and the read works. FileZilla's log shows 230 Logged on followed by RETR employees.csv.",
+    "Full": "Instead of a working directory, you can put the whole path in the operation. Either way works, as long as the final path is right.",
+    "Bad": "Paths on an FTP server start from the user's home folder, not from your computer's root. In class the file sat in the emp folder, while the user's home was the FTP folder.",
+    "Err": "So the server looked for /EMP/employees.csv in the wrong place and replied Path '/EMP/employees.csv' doesn't exist. Fix the path relative to the user's home. Servers also differ on leading slashes, so test from your machine first."
+   }
+  },
+  {
+   "hash": "89ee456a5645",
+   "overview": "The File, FTP and SFTP connectors share the same set of operations and the same polling source. Watch out for how List changed between versions 1.x and 2.x.",
+   "boxes": {
+    "FTP": "File, FTP and SFTP work the same way; only the connection settings differ. Learn one and you know all three.",
+    "Ops": "These are the operations you drop in a flow. After processing a file, Move or Delete it so the next run doesn't pick it up again.",
+    "Src": "On New or Updated File is a source that polls the folder and starts the flow for each new or changed file. Auto delete is false by default, so the file stays unless you move or delete it.",
+    "L1": "In version 1.x (the project uses FTP 1.5.5), List returns each file's name and its content together.",
+    "L2": "In 2.x, List returns only file names and paths. Loop over them with For Each and use Read on each file to get its content."
+   }
+  },
+  {
+   "hash": "200ab24813d4",
+   "overview": "The reverse direction: read rows from the database and write them into a file on the FTP server. The write mode decides whether the file is replaced or grows.",
+   "boxes": {
+    "Sch": "A Scheduler runs the export on a timetable, for example every night, so the other team finds a fresh file each morning.",
+    "Sel": "The Select reads the rows. With select * you get every row each time; with a watermark you get only the new ones (delta data).",
+    "Tr": "The Transform maps each row to the file's columns and output format, usually CSV. Convert numbers with as String if the target expects text.",
+    "W": "FTP Write saves the file. Overwrite replaces it each day, which suits a full select. Append adds to the end, which only makes sense with delta data; select * plus Append repeats rows. Create new fails if the file already exists."
+   }
+  },
+  {
+   "hash": "0fd71437be81",
+   "overview": "Which connector to use depends only on where the file lives. The operations are the same in all three.",
+   "boxes": {
+    "Q": "Ask where the file is stored: on the same machine as the Mule runtime, or on a separate FTP or SFTP server.",
+    "F": "The File connector reads the local disk where Mule runs, so it needs only a path, no login. On Linux that's a path like /home/user/files, not C:\\files.",
+    "FT": "The FTP connector reaches another server over the network, so it needs host, port (21 by default), username and password. Plain FTP sends these without encryption.",
+    "SF": "SFTP is FTP over SSH, encrypted, on port 22 by default. Besides a password it supports other authentication methods such as a private key, and a known hosts file to check you're talking to the right server."
+   }
+  }
+ ]
+}

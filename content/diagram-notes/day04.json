@@ -1,0 +1,201 @@
+{
+ "lesson": "day04",
+ "diagrams": [
+  {
+   "hash": "d090d394c1db",
+   "overview": "The six steps every API goes through, each paired with a step in building a house. The order matters: you don't build before the plan is approved.",
+   "boxes": {
+    "D": "Like getting an architect's plan approved, you first write the API's contract: request, response, examples and security needs. Changing a plan is cheap; changing a built API is not.",
+    "I": "Now the builders work from the plan. You build the flows in Anypoint Studio, following the design exactly so callers get what was promised.",
+    "Dep": "Moving in: the app goes onto a server, such as CloudHub, so it can actually receive requests. Until then it only runs on your laptop.",
+    "T": "Like an inspector checking the house, the QA team tests the deployed API with good and bad inputs before real users touch it.",
+    "Sec": "Locks and a fence for the house; policies like client ID enforcement or rate limiting for the API, so only allowed callers get in and nobody floods it.",
+    "Mon": "A house needs upkeep, and an API needs watching: request counts, failures and response times. Monitoring tells you about problems before customers do."
+   }
+  },
+  {
+   "hash": "2d676d872ee9",
+   "overview": "Which Anypoint tool handles which lifecycle step. Everything except building lives in the web-based Anypoint Platform; building happens in Studio on your computer.",
+   "boxes": {
+    "DC": "Design Center is the web editor where you write the API design in RAML.",
+    "Spec": "The result is the API spec, the contract both sides agree on. Front-end teams can start their work from it even before your flow exists.",
+    "RM": "Runtime Manager is where you deploy your app and choose where it runs, for example CloudHub.",
+    "Dep": "Deploying puts the app on a running Mule server, so it gets a real address that callers can use.",
+    "AM": "API Manager is the tool for protecting an API that is already running.",
+    "Sec": "You apply ready-made policies, like client ID enforcement, with a few clicks instead of writing security code in every flow.",
+    "MON": "Anypoint Monitoring collects numbers about your running APIs: how many requests, how many failed, how fast they answered.",
+    "Mon": "Monitoring lets you spot a slow or failing API early, for example a sudden rise in 500 errors.",
+    "RM2": "Runtime Manager appears twice because it also holds your app's logs, not only the deploy button.",
+    "Logs": "When something fails on the server you can't attach a debugger, so the Logger lines you placed in the flow are how you find out what happened.",
+    "Impl": "Building is the one step outside the Platform. You do it in Anypoint Studio, the desktop IDE, where most of your hours go."
+   }
+  },
+  {
+   "hash": "2d86c37ea012",
+   "overview": "Point-to-point with four languages: every pair needs its own translator. Count the lines: four languages already need six translators.",
+   "boxes": {
+    "J": "Japanese needs three translators, one each for Spanish, French and Hindi. Each line is a separate piece of work to set up and maintain.",
+    "S": "Spanish also needs its own links to French and Hindi, on top of the link to Japanese. Nothing is shared between the lines.",
+    "F": "French has three lines too. If French changes how it speaks, all three translators touching it must be retrained.",
+    "H": "Hindi completes the picture: six lines for four languages. Add a fifth language and you need four more, which is how point-to-point integration grows out of control."
+   }
+  },
+  {
+   "hash": "23c65e719da3",
+   "overview": "The same problem drawn with systems: four systems connected directly to each other need six integrations. For n systems the count grows about as n(n-1)/2.",
+   "boxes": {
+    "A": "System A has a direct integration to B, C and D, each built for that one partner's format. Three separate pieces of code to look after.",
+    "B": "System B carries its own three links. None of the work done for A's links helps here, because each link is custom.",
+    "C": "System C has three links as well. Bring in a fifth system and C may need yet another custom integration.",
+    "D": "System D closes the mesh: six links in total. In a big company with thousands of APIs, this web becomes impossible to manage."
+   }
+  },
+  {
+   "hash": "6793c4b172ec",
+   "overview": "What happens in a point-to-point world when one system changes. Every arrow ends in a broken integration that someone has to fix.",
+   "boxes": {
+    "Sys": "System X changes its data format, for example renaming a field. Each direct integration was written for the old format, so each one is now wrong.",
+    "I1": "The link to A expects the old field name and fails. A developer must change and redeploy it.",
+    "I2": "The link to B breaks for the same reason, and needs its own separate fix and test.",
+    "I3": "The link to C too. Each fix is the same idea, but done again in a different place.",
+    "I4": "And so on for dozens more. One small change has become weeks of work, which is the cost ESB architecture was invented to remove."
+   }
+  },
+  {
+   "hash": "cc6748f94b3a",
+   "overview": "The ESB fix: every system connects once, to a bus in the middle. Look at the new system: it needs only one dotted line, not one to every other system.",
+   "boxes": {
+    "A": "System A talks only to the bus. It doesn't need to know the format of B, C or D; the bus converts for it.",
+    "Bus": "The ESB, such as MuleSoft, sits in the centre and handles routing and conversion. When a system changes, you fix its one connection here instead of every integration.",
+    "B": "System B also has a single link to the bus. Its own format can stay as it is.",
+    "C": "System C connects the same way. Through the bus it can reach any other system.",
+    "D": "System D connects the same way, so four systems need four links instead of six, and the saving grows with every system.",
+    "NewSys": "A new system just joined. With an ESB that costs one new connection; in point-to-point it would mean a link to every system it needs."
+   }
+  },
+  {
+   "hash": "eb70db62c884",
+   "overview": "The three things a tool must do to count as an ESB. MuleSoft does all three, which is why it is sold as one.",
+   "boxes": {
+    "ESB": "An ESB is more than a pipe between systems. It decides the order of calls, changes formats and adds data along the way.",
+    "O": "Orchestration means calling systems in the right order, like a conductor: check stock, then take payment, then bill, then ship. Take payment before checking stock and you charge for phones you don't have.",
+    "Tr": "Transformation changes the data's format or shape so the next system can read it, for example XML to JSON, or Java objects to JSON.",
+    "En": "Enrichment adds to or combines data, such as joining first, middle and last name into one full name before sending it on."
+   }
+  },
+  {
+   "hash": "a2a213d440f3",
+   "overview": "The Flipkart order as one Mule app: a chain of connectors, each linked by a dotted line to the system it talks to. All three ESB features appear in a single flow.",
+   "boxes": {
+    "Req": "The customer's order arrives from the Flipkart app. Everything to the right happens because of this one request.",
+    "Src": "The source is the flow's first component, such as an HTTP Listener, which receives the request and starts the flow.",
+    "IM": "The inventory connector asks the inventory system whether the item is in stock. It comes first, because nothing else makes sense if there is no stock.",
+    "SF": "The Salesforce connector fetches the customer's name and addresses from the CRM.",
+    "TR": "Transformation reshapes the data gathered so far into the format the next systems expect.",
+    "EN": "Enrichment adds or combines data, for example building the full name from separate name fields.",
+    "P": "The payment connector charges the customer through Razorpay. Only after success should the flow carry on.",
+    "B": "The billing connector asks the billing system to create the invoice.",
+    "D": "The delivery connector books the shipment. The whole chain sits inside an error handling block, so a failure at any step is caught.",
+    "INV": "The inventory system keeps stock numbers. Mule reaches it only through the IM connector.",
+    "CRM": "Salesforce holds customer records. The connector hides its login and API details from you.",
+    "PAY": "Razorpay is the payment gateway. It expects data in its own format, which the earlier transform prepared.",
+    "BILL": "Geneva is the billing system that produces the bill.",
+    "DEL": "The delivery app schedules the courier and returns a delivery date."
+   }
+  },
+  {
+   "hash": "f7c29a94f6d8",
+   "overview": "A banking app built as one single application. All five features live together, so they are deployed, scaled and broken together.",
+   "boxes": {
+    "L": "Login lives inside the same app as everything else. Another app that wants this login can't reuse it on its own.",
+    "PR": "Fixing a small bug in password reset means redeploying the whole app, and during that one or two hours nothing else works.",
+    "UR": "User ID recovery shares code and resources with the rest. A crash here can take down the whole application.",
+    "BC": "Balance check is busy all day, but you can't give it more power alone; you must scale the whole app.",
+    "FT": "Fund transfer is the most sensitive feature, yet it is redeployed every time any other feature changes."
+   }
+  },
+  {
+   "hash": "1692d9469d84",
+   "overview": "The same banking features, each now its own small service. The dotted line shows the big win: another app can reuse a service as it is.",
+   "boxes": {
+    "L2": "Login is now its own service with its own deployment. Fix it and only login restarts; the rest keep running.",
+    "PR2": "Password reset can be changed and redeployed alone, without any downtime for balance check or transfers.",
+    "UR2": "User ID recovery runs separately, so if it crashes, the other services stay up.",
+    "BC2": "Balance check can be given more resources on its own when traffic is high.",
+    "FT2": "Fund transfer is isolated from changes elsewhere. The cost is more network calls between services, and each service uses its own vCores.",
+    "OtherApp": "A Mutual Funds app can call the same login service instead of building its own. Reuse like this is a main reason companies choose microservices."
+   }
+  },
+  {
+   "hash": "0e6cc1ebcbd1",
+   "overview": "Festive season triples the order traffic. The decision box shows how differently the two designs cope with that one busy feature.",
+   "boxes": {
+    "Normal": "On a normal day about 1 lakh orders come in, and the app is sized for that load.",
+    "Festive": "During a festive sale orders jump to about 3 lakh, three times the usual. Like a car made for 1,000 kg forced to carry 3,000 kg, something will fail unless you add capacity.",
+    "Q": "What decides the outcome is how the app was built: one big application or separate services.",
+    "M": "You end up here with a monolith. To handle more orders you must scale the whole app, including features nobody is using more, so you pay for resources you don't need.",
+    "Ms": "You end up here with microservices. Only the hot services, like order status and shipment status, get extra vCores; the rest stay the same size."
+   }
+  },
+  {
+   "hash": "249efc1ef5f3",
+   "overview": "API-led connectivity in three layers: Experience at the top for each app, Process in the middle for business logic, System at the bottom for each backend. Notice that the Process API is shared by both apps.",
+   "boxes": {
+    "Mob": "The mobile app wants small, quick answers suited to a phone screen.",
+    "Desk": "The desktop app can show more detail, so it may want more data than mobile.",
+    "ExpM": "The mobile Experience API shapes and trims the data just for the mobile app. It is made for one consumer, so it isn't reused elsewhere.",
+    "ExpD": "The desktop Experience API does the same job for the desktop app, giving it the fuller data it needs.",
+    "Proc": "The Process API holds the business logic: it calls the System APIs, combines their data and applies the rules. Both Experience APIs reuse it, so the logic is written once.",
+    "SysSF": "The Salesforce System API only fetches or sends Salesforce data, with no business logic. Any Process API that needs Salesforce reuses it.",
+    "SysDB": "The Database System API hides the database details. If the database changes, only this API changes.",
+    "SysSAP": "The SAP System API gives clean access to SAP for every Process API that needs it.",
+    "SF": "Salesforce itself, reached only through its System API.",
+    "DB": "The database itself, reached only through its System API.",
+    "SAP": "SAP itself, reached only through its System API."
+   }
+  },
+  {
+   "hash": "0bfa86fc5513",
+   "overview": "Order history requested from the mobile app and then from the web app. The top half builds the answer; the bottom half shows the web app reusing the same Process API, with only the Experience layer different.",
+   "messages": [
+    "You open order history on the phone. The mobile app calls its own Experience API, never the backends directly.",
+    "The mobile Experience API has no business logic of its own, so it passes the request down to the shared Process API.",
+    "The Process API needs to know who the customer is, so it calls the Customer System API.",
+    "It also needs the orders, so it calls the Order System API. Each System API fronts one backend.",
+    "The customer details come back to the Process API.",
+    "The order details come back too. Now the Process API has both pieces.",
+    "The Process API combines customers and orders into one processed answer. This logic lives in one place only.",
+    "The mobile Experience API trims the answer for a small screen and returns it to the phone.",
+    "Now the same request comes from the web app, through its own Web Experience API.",
+    "The web Experience API calls the same Process API. Nothing in the Process or System layers had to be built again.",
+    "The Process API returns the same combined answer as before.",
+    "The web Experience API keeps more fields, since a big screen can show more, and returns them. Only this top layer differs per consumer."
+   ]
+  },
+  {
+   "hash": "842ae91b6ef4",
+   "overview": "The class slide for Flipkart: two Experience APIs at the top, Process APIs in the middle, System APIs at the bottom. Follow how Customers and Orders are each used by more than one API above them.",
+   "boxes": {
+    "MA": "The Mobile API is the Experience API for the phone app. It uses three Process APIs: shipment status, order status and order history.",
+    "SS": "The shipment status Process API combines tracking from different couriers into one answer.",
+    "OS": "The order status Process API is shared by both the mobile and web APIs, so its logic is built once.",
+    "OH": "The order history Process API is also shared by mobile and web. It needs both customer and order data.",
+    "WA": "The Web app API is the Experience API for the website. It reuses order status and order history instead of building its own.",
+    "CU": "Customers sits in the middle and is used by both order status and order history. It gathers customer data from SAP and Salesforce.",
+    "TOLL": "A System API for Toll's shipment data. The dotted line shows the mobile API calling it directly, skipping the Process layer.",
+    "UPS": "A System API for UPS shipment data, used by the shipment status Process API.",
+    "SAP": "A System API for customers stored in SAP.",
+    "SFC": "A System API for customers stored in Salesforce. Together with SAP it lets the Customers API give one complete view.",
+    "ORD": "The Orders System API, reused by both order status and order history. Built once, used twice."
+   }
+  },
+  {
+   "hash": "310d009cf914",
+   "overview": "The Process layer is a best practice, not a rule. When there is no logic to add, an Experience API may call a System API directly.",
+   "boxes": {
+    "Exp2": "This Experience API only shows shipment status exactly as the tracking system gives it. There is nothing to combine or change.",
+    "Sys2": "The tracking System API already returns what the screen needs. A Process API in between would just pass data through and waste resources, so an architect may choose to skip it."
+   }
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "lesson": "day05",
+ "diagrams": [
+  {
+   "hash": "87e646d0cd3c",
+   "overview": "The requirement as a picture: Postman sends an employee ID, the Mule API looks it up in MySQL and answers in JSON. Watch the labels on the arrows for how the data changes shape.",
+   "boxes": {
+    "PM": "Postman stands in for a real front-end, which doesn't exist yet. You send {\"empid\": 120} and read the reply, the normal way to test an API while building it.",
+    "API": "The Mule app db-select-demo receives the ID, runs the query with it, and converts the database's answer into JSON before replying.",
+    "DB": "The MySQL database mule11 holds the EMPLOYEES_INFO table. It returns a raw Java object, which is why the API has to convert it before Postman can read it."
+   }
+  },
+  {
+   "hash": "48104707896f",
+   "overview": "The five components of the flow, in the order they run. Notice the two Loggers placed around the risky database step.",
+   "boxes": {
+    "L": "The HTTP Listener is the source: it waits on port 8081 for the request and starts the flow. Pick a port nothing else uses, or the app won't deploy.",
+    "Log1": "This Logger prints 'flow started' in the console. On a server, where you can't debug, it proves the request reached your flow.",
+    "DBc": "The Database Select runs the query with the employee ID from the request. This is where most failures happen: wrong password, MySQL not running, wrong database name.",
+    "TM": "The database answer is a Java object. Transform Message, with DataWeave, turns it into JSON so Postman gets readable output.",
+    "Log2": "The last Logger prints 'completed'. If you see 'started' but not this line, you know the request failed somewhere between them."
+   }
+  },
+  {
+   "hash": "ec31ff97ef72",
+   "overview": "Setting up the database connection and testing it before you use it. Test Connection is the decision point: it either lets you write the query or sends you to check the basics.",
+   "boxes": {
+    "Cfg": "The connection settings: MySQL, localhost, the port MySQL listens on (330 on the instructor's machine; the usual default is 3306), user root, the password and database mule11. Add Recommended Libraries first, so the JDBC driver is there.",
+    "Test": "Click Test Connection before running the app. Success or failure here decides which way you go, and it is far quicker than finding out from Postman.",
+    "Query": "You reach this once the test succeeds. :emp_id is a placeholder filled from the request at runtime, so the same query works for every employee instead of a hard-coded ID.",
+    "Debug": "You land here when the test fails. Check that MySQL is running (on Linux, systemctl status mysql), that the password is exactly right, and that the database name is correct. In class, one wrong password digit gave an Access denied error."
+   }
+  },
+  {
+   "hash": "861fcb664aa1",
+   "overview": "Choosing between Run and Debug. The question that decides it is how much you need to see while the request goes through.",
+   "boxes": {
+    "Choice": "Ask yourself whether you only need the final answer or need to watch each step. That one question picks the mode.",
+    "Run": "Pick Run when things work and you just want the response in Postman. The flow goes straight through, with no stops.",
+    "Debug": "Pick Debug when the result is wrong and you can't tell why. Put breakpoints on components, then step one by one and look at payload, attributes and variables in the Mule Debugger tab."
+   }
+  },
+  {
+   "hash": "d6827f1adfa0",
+   "overview": "Why localhost works today but not after deployment. In the top box both pieces are on your laptop; in the bottom box they are on different servers, maybe different countries.",
+   "boxes": {
+    "LMule": "During practice your Mule app runs on your own laptop, so localhost means your own machine.",
+    "LDB": "MySQL is on the same laptop, so localhost and port 3306 reach it directly. That's why it just works now.",
+    "CMule": "Once deployed to CloudHub, say in the US region, localhost means that cloud server, where no database is running. The same setting now points at nothing.",
+    "RDB": "The real employee database lives in a Mumbai data center at 10.1.25.50, port 8090, database mule10. The DB team gives you these details, and firewall or network access usually has to be opened as well."
+   }
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "lesson": "day13",
+ "diagrams": [
+  {
+   "hash": "aeab7a401a1d",
+   "overview": "The phone-signal comparison behind Reconnection Strategy. A tiny drop in connection deserves an automatic retry, not a manual restart.",
+   "boxes": {
+    "A": "Your mobile signal disappears for a moment, the way a network link can blip for a few milliseconds between your Mule app and the API it calls. It isn't a real outage.",
+    "B": "What decides the branch is how you react to a short drop: let the system try again by itself, or stop everything and start over by hand.",
+    "C": "Your phone quietly reconnects and you barely notice. Reconnection Strategy gives an HTTP Request the same habit: retry a few times before calling it a failure.",
+    "D": "Restarting the phone for a split-second drop is wasted effort. Likewise, failing the whole request and making the user retry, when one more attempt would have worked, is a poor experience."
+   }
+  },
+  {
+   "hash": "b55c9ee63433",
+   "overview": "The same connection problem twice: first with no retries, then with Standard reconnection (2000 ms, 3 tries). Watch the second run recover without the caller ever seeing an error.",
+   "messages": [
+    "Without any reconnection setting, your flow sends the request once, as it always has.",
+    "The network blips and the connection fails. This could be a problem that would be gone half a second later.",
+    "With no retry configured (None is the default), the flow fails right away and the caller gets an error, even though the target was only briefly unreachable.",
+    "Now with Standard reconnection: the first attempt goes out the same way.",
+    "It hits the same connectivity error, but this time Mule doesn't give up.",
+    "Mule waits the configured 2000 ms, giving the network time to recover.",
+    "The second attempt goes out automatically. You didn't write any loop; the connector does it.",
+    "Still failing, so Mule counts this as one retry used.",
+    "Another 2-second wait. Notice the cost: a call that normally takes 150 ms is now past 4 seconds.",
+    "The third attempt goes out. If this one also failed after all retries, the flow would raise the error.",
+    "This time the target answers. The flow carries on as if nothing went wrong, and the caller only notices a slower response."
+   ]
+  },
+  {
+   "hash": "cbf7e967dbe9",
+   "overview": "How to pick between Standard and Forever. It depends on whether someone is waiting for this exact response.",
+   "boxes": {
+    "Q": "Ask whether a live caller is waiting on the other end. An HTTP Request inside a request/response API has someone waiting; an event-driven source does not.",
+    "Standard": "Choose Standard when a caller is waiting: retry a fixed number of times, commonly 3 times at 2000 ms, then give up and return an error. Retrying forever would leave the caller hanging.",
+    "Forever": "Forever fits source-level triggers like Salesforce On New Object. Nobody is blocked, so it's fine to keep retrying until the connection comes back."
+   }
+  },
+  {
+   "hash": "519e9db43f04",
+   "overview": "What real production traffic looks like, unlike testing alone in Postman. Many users at once are spread across many servers.",
+   "boxes": {
+    "Users": "At peak, an app like Swiggy has around one lakh (100,000) people sending requests at the same moment. Each request runs its own retries and timeouts independently.",
+    "LB": "The load balancer is the single entry point that shares incoming requests across servers, so no one server is buried. If a server goes down, it stops sending traffic there.",
+    "S1": "Each server can handle only so much, say 5000 requests a minute. Requests beyond what the servers can take get rejected, not queued forever.",
+    "S2": "A second identical server doubles capacity, and it also gives reliability: if Server 1 crashes, the application keeps running on the others.",
+    "S3": "Real systems run 30 to 40 such servers at peak. Running everything on one server would mean one failure stops the whole application."
+   }
+  },
+  {
+   "hash": "ec78a11e9e86",
+   "overview": "How the HTTP Request decides whether a status code is success or error, and how the Response Validator lets you change that rule.",
+   "boxes": {
+    "Resp": "Every response carries a status code such as 200, 404 or 500. The HTTP Request checks it before your next step runs.",
+    "Default": "If you haven't configured anything, the built-in rule applies, and every earlier lesson relied on it without saying so.",
+    "Success": "Codes in the 200 range, like 200 OK or 201 Created, count as success. The response becomes the payload and the flow continues.",
+    "Fail": "Error codes such as 404 or 500 raise a Mule error, like HTTP:NOT_FOUND, and the flow jumps to error handling. A wrong city name for OpenWeatherMap ends up here.",
+    "Custom": "On the Request operation's Response tab you can set your own Success or Failure Status Code Validator, with lists like 200,404 or ranges like 400..499. Use this rarely, only when the business really needs it.",
+    "CustomSuccess": "With success set to 200,404, a not-found answer lets the flow continue as normal, as the class confirmed in the debugger. Your next steps must then handle the empty data, or they fail later, like null - 273.15.",
+    "CustomFail": "The Failure validator works the other way: only the codes you list are treated as errors. Use it when a system's codes don't follow the usual meaning."
+   }
+  },
+  {
+   "hash": "3e3096de235d",
+   "overview": "Where HTTPS is really needed in API-led layers. Only the hop from the public internet must be encrypted; internal hops often use plain HTTP.",
+   "boxes": {
+    "Internet": "Calls from the outside world travel over networks you don't control, so anyone could watch them. That's why this hop uses HTTPS (port 443).",
+    "Exp": "The Experience API is the only layer exposed to the internet, so it's the one that typically needs HTTPS and a certificate.",
+    "Proc": "The call from Experience to Process stays inside your company's private network, so it's commonly plain HTTP. In regulated fields like banking, internal traffic may still have to be encrypted.",
+    "Sys": "The System API is the deepest layer and is reached only from inside. Same rule: usually HTTP, unless your organisation's security policy says otherwise."
+   }
+  }
+ ]
+}

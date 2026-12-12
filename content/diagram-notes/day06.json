@@ -1,0 +1,113 @@
+{
+ "lesson": "day06",
+ "diagrams": [
+  {
+   "hash": "559cc2f0f0e5",
+   "overview": "The same request sent twice, first over HTTP and then over HTTPS, with someone listening on the network in between. Compare what the attacker can see in each half.",
+   "messages": [
+    "Over plain HTTP the consumer sends employeeId=120 exactly as typed. Anything on the network path can read it.",
+    "An attacker watching the network reads the value directly. For an employee ID that may be fine; for a card number or password it is a real leak.",
+    "The message still reaches the API, so nobody notices the leak. HTTP has no way of telling you someone looked.",
+    "Over HTTPS the same data leaves the consumer already encrypted, so on the wire it looks like random characters.",
+    "The attacker can still capture the traffic, but sees only gibberish they can't read without the key.",
+    "The network passes the message on, still encrypted the whole way.",
+    "Only when it arrives does the API decrypt it back to plain data. HTTPS protects data in transit only; what the API does with it afterwards is a separate concern."
+   ]
+  },
+  {
+   "hash": "7f3ac0469d8d",
+   "overview": "Picking an HTTP method comes down to one question: what are you doing to the resource? Each answer leads to exactly one method.",
+   "boxes": {
+    "Q1": "Look at the action, not the data. Reading, creating, fully replacing, partly changing or removing each has its own method, and callers rely on that meaning.",
+    "GET": "Choose GET when you only read, like GET /employees/120 to fetch employee 120. It should change nothing on the server.",
+    "POST": "Choose POST to create something new, like POST /employees with a full employee in the body. The server usually answers 201 Created.",
+    "PUT": "Choose PUT to replace a resource completely. Any field you leave out is treated as gone, so send the whole record.",
+    "PATCH": "Choose PATCH to change only some fields, like just the salary. Fields you don't send stay as they were.",
+    "DELETE": "Choose DELETE to remove a resource, like DELETE /employees/120. These meanings are a convention: Mule doesn't enforce them, so it's on you to follow them."
+   }
+  },
+  {
+   "hash": "47ce14ffb3d0",
+   "overview": "A request taken apart. The top half splits the URL into its pieces; the bottom half lists everything else a request can carry besides the URL.",
+   "boxes": {
+    "URL": "One address holds four pieces of information. Each one must match what the API expects, or the request goes to the wrong place or nowhere.",
+    "Proto": "http or https. It is fixed by how the API was built; calling an HTTPS-only API with http fails.",
+    "Host": "Which machine the API runs on. localhost means your own computer, which is why it works only while the app runs locally.",
+    "Port": "Which program on that machine should answer. 8081 is the port the HTTP Listener is set to; a different port reaches nothing or another app.",
+    "Path": "Which resource you want. /employees/120 must match the Listener's path, or Mule answers 404 No listener for endpoint.",
+    "Req": "The full request is the URL plus the parts below. Which of them are required is decided when the API is designed, not automatically.",
+    "Method": "The action you want: GET, POST, PUT, PATCH or DELETE. The same path can do different things with different methods.",
+    "Headers": "Extra information about the request, such as Content-Type: application/json telling the API what format the body is in.",
+    "Body": "The main data you send, like a new employee's JSON in a POST. GET requests usually have no body.",
+    "Auth": "Proof of who you are, like a username and password or a token. Without it, a secured API answers 401.",
+    "QP": "Optional extras after the ?, such as ?salary=10000&sortBySal=DESC, used to filter, sort or page the results.",
+    "UP": "Values inside the path itself, like the 120 in /employees/120. They point to one specific resource."
+   }
+  },
+  {
+   "hash": "7c08076978e3",
+   "overview": "The two kinds of parameters side by side. Query params narrow down a list; URI params pick out exactly one item.",
+   "boxes": {
+    "Q1": "Start with a company of 50 employees. Without any filter, GET /employees would return all 50.",
+    "Q2": "The part after ? holds query params: salary=10000 filters and sortBySal=DESC sorts. They are optional, and you can add or drop them freely.",
+    "Q3": "The result is only those earning more than 10000, highest first. Same resource, smaller and ordered list.",
+    "U1": "The API design puts a placeholder in the path: {empid}. Whatever value sits in that spot becomes the URI param.",
+    "U2": "Calling GET /api/employees/100 puts 100 into the {empid} slot. Mule reads it as attributes.uriParams.empid.",
+    "U3": "You get exactly one employee, number 100. A URI param identifies a single resource; a query param shapes a list."
+   }
+  },
+  {
+   "hash": "f7b845ccff66",
+   "overview": "Every HTTP response carries a status code, and its first digit tells you the family. Learn the families first; the exact codes come easily after that.",
+   "boxes": {
+    "Resp": "Every response starts with a three-digit code. Read the first digit to know at once whether it worked and, if not, whose problem it is.",
+    "S1": "1xx codes are informational messages before the real answer. You will almost never see them when building APIs.",
+    "S2": "2xx means it worked: 200 OK for most cases, 201 Created after a POST, 204 when there is nothing to return.",
+    "S3": "3xx means the resource is somewhere else and the client should go there. Common for websites, rare for APIs.",
+    "S4": "4xx means the caller made a mistake: 400 bad data, 401 not logged in, 404 wrong path. Retrying the same request won't help; the caller must fix it.",
+    "S5": "5xx means the server failed even though the request may be fine: 500 an error inside the API, 503 the API is down, 504 a timeout."
+   }
+  },
+  {
+   "hash": "e8e5c7ec6ee6",
+   "overview": "The quickest way to read an error: 4xx points at the caller, 5xx points at the server. It tells you who should fix it.",
+   "boxes": {
+    "Client": "The consumer, for example Postman or a mobile app. If it gets a 4xx, the fix is on its side: correct the URL, body or credentials.",
+    "API": "The API checks each request. If the request itself is wrong it answers 4xx; if the API breaks while handling a good request, such as a database being down, it answers 5xx."
+   }
+  },
+  {
+   "hash": "bf224e7f59b1",
+   "overview": "Why you get 504 Gateway Timeout. A gateway sits in front of the API like a security guard, and here the API behind it never answers in time.",
+   "messages": [
+    "The consumer sends its request to the gateway, not straight to the API. The gateway checks credentials first.",
+    "The gateway passes the checked request on to the real API and starts waiting, but only for a limited time.",
+    "The API is too slow or silent, for example it needs 150 ms when the gateway waits only 100 ms. No usable reply comes back in time.",
+    "The gateway gives up and tells the consumer 504 Gateway Timeout. Compare 502, which means the API did answer but with an invalid reply, and 503, which means the API itself is down."
+   ]
+  },
+  {
+   "hash": "78486faa86f5",
+   "overview": "Every value in JSON is one of these six types. Notice which ones use quotes: only strings do.",
+   "boxes": {
+    "JSON": "Any JSON value, whether a whole document or one field, is one of these six types. Knowing the type tells you how DataWeave will treat it.",
+    "Obj": "Curly braces hold key-value pairs, like {\"name\": \"Mahesh\", \"salary\": 100000}. Keys are always in double quotes.",
+    "Arr": "Square brackets hold an ordered list, like [\"reading books\", \"watching movies\"]. Items can be any type, even objects.",
+    "Str": "Text goes in double quotes, like \"Mahesh\". Dates are strings too, such as \"2024-10-25\", because JSON has no date type.",
+    "Num": "Numbers have no quotes, like 100000, so you can do maths and comparisons on them. Write \"100000\" and it becomes text.",
+    "Bool": "true or false, lowercase and without quotes. \"false\" in quotes is a string, and a check on it may behave wrongly.",
+    "Null": "null without quotes means no value, like an unknown address. \"null\" in quotes is just a four-letter word."
+   }
+  },
+  {
+   "hash": "aadd41d90e39",
+   "overview": "One question decides whether a value gets quotes. Look at what the value means, not just how it looks.",
+   "boxes": {
+    "V": "Ask what you will do with the value. Text, maths, or a fixed keyword each lead down a different path.",
+    "Q": "You end up here for any text, even if it looks like a number, such as an ID like XYZ1000 or a phone number with a leading zero. Quote it so it stays exactly as written.",
+    "NQ": "You end up here when the value is a real number you will add, compare or sort, like a salary of 100000. No quotes.",
+    "BareOnly": "You end up here for true, false and null. Write them lowercase with no quotes; quoting them turns them into ordinary strings."
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "lesson": "day14",
+ "diagrams": [
+  {
+   "hash": "a6d7089662e5",
+   "overview": "One build of the app goes to three environments. Watch what happens to the database host: it was typed into the code, so it travels everywhere unchanged.",
+   "boxes": {
+    "Code": "The database host is written straight into the app, and it's the Dev host because that's where you built it. Nothing tells the app it has moved, so this one value decides where every copy connects.",
+    "Dev": "In Dev the hardcoded host happens to be right, so everything works. That's the trap: the problem stays hidden until the app leaves your own environment.",
+    "UAT": "Same jar, same hardcoded host, so UAT quietly talks to the Dev database. Testers would be checking against the wrong data without knowing it.",
+    "Prod": "In production this is serious: live traffic hitting a Dev database. The only fix without externalizing would be editing and rebuilding the app for every environment, which is exactly what this lesson removes."
+   }
+  },
+  {
+   "hash": "7000aebcc0b6",
+   "overview": "The whole lesson in four moves. Steps 1 to 3 are done once while you build; step 4 is the only thing that changes when you deploy somewhere else.",
+   "boxes": {
+    "S1": "Make one file per environment with the same keys in each, only different values. dev.yaml says host: dev-db, prod.yaml says host: prod-db. The app will read whichever one it's told to.",
+    "S2": "The Configuration Properties global element is how Mule loads a property file. The trick is that its file path isn't fixed: it contains a placeholder, so the same element can load dev.yaml or prod.yaml.",
+    "S3": "Everywhere you used to type a real value, you now write the key instead: ${host} in a connector field, p('host') inside DataWeave. The components never know which environment they're in.",
+    "S4": "At deploy time you supply one word, the environment name (mule.env=prod). That single value picks the file, and every ${key} in the app follows. No code changes between Dev, UAT and Prod."
+   }
+  },
+  {
+   "hash": "30034fbec30e",
+   "overview": "Where the files live in the project. Anything under src/main/resources is packaged into the app, so Mule can find it at runtime.",
+   "boxes": {
+    "Res": "src/main/resources is the folder Mule packages with your app and searches when you give a relative path. Put property files here, not on your desktop, or the deployed app won't have them.",
+    "Config": "A config subfolder isn't required, but it keeps environment files together and makes the path read clearly: config/dev.yaml. The path you write in the global element must match this folder exactly, including case (Linux file names are case-sensitive).",
+    "Dev": "The Dev file holds the values for your own testing, such as a local or Dev database host and port. Same key names as the other two files.",
+    "UAT": "The UAT file has the same keys with the test environment's values. If a key is missing here, the app fails on UAT with 'could not resolve placeholder', so keep the three files in step.",
+    "Prod": "The production values. In real projects the passwords in here are encrypted (that's the second half of this lesson), because this file ships inside the app."
+   }
+  },
+  {
+   "hash": "bb4abf4a464a",
+   "overview": "How one setting chooses the file. Follow the value prod from the run configuration into the file path.",
+   "boxes": {
+    "RunConfig": "You set mule.env=prod in the Run Configuration (Studio passes it to Mule as -Dmule.env=prod). On a server or CloudHub it's set as a property of the deployment instead. Nothing in the project changes.",
+    "ConfigProps": "The global element's file is config/${mule.env}.yaml. Mule fills in ${mule.env} first, before loading anything, so this one element works for every environment.",
+    "Resolved": "With mule.env=prod the path becomes config/prod.yaml, and every ${key} in the app now gets its Prod value. If mule.env isn't set at all, the path can't be resolved and the app won't start, which is a useful early warning."
+   }
+  },
+  {
+   "hash": "4a3d0b8b1590",
+   "overview": "The clicks in Anypoint Studio to run the app as a given environment. The menus are the same on Linux, Windows and Mac.",
+   "boxes": {
+    "RunMenu": "Run → Run Configurations opens the saved ways of starting your app. Each one can carry its own settings, so you can keep one per environment instead of editing values before every run.",
+    "New": "Create a Mule Application configuration and give it a name that says what it does, like prod-configuration. You'll pick it from the list later, so a clear name saves mistakes.",
+    "App": "Choose which project this configuration starts. If you have several projects open, picking the wrong one is a common reason the change seems to do nothing.",
+    "Env": "On the Arguments or Environment tab, set mule.env=prod (as -Dmule.env=prod in the VM arguments). This is the only thing that differs between your configurations.",
+    "Deploy": "Run this configuration and the app starts with config/prod.yaml loaded. Careful: the plain Run button on the toolbar reuses whichever configuration ran last, so check which one it was."
+   }
+  },
+  {
+   "hash": "dddb752b6ef5",
+   "overview": "Why encryption helps, using a chat message. Anyone in the middle can see the message travel, but can't read it.",
+   "messages": [
+    "Your phone scrambles the message with a key before it leaves, so what goes on the network is unreadable text. The secret is the key, not the scrambled text.",
+    "Anyone in the middle (a Wi-Fi router, a server, someone reading the file) sees only the scrambled text. That's exactly what we want for passwords sitting in a property file.",
+    "The message travels on still encrypted; nothing along the way needs to understand it.",
+    "Only the receiver has the right key and algorithm, so only they can turn it back into 'Hi Ramesh'. In Mule, the 'receiver' is your running app, which gets the key at start-up."
+   ]
+  },
+  {
+   "hash": "fc436400cef6",
+   "overview": "Five steps to keep a password encrypted in a property file and still use it in the app. Skipping any one of them is a real mistake shown in the class.",
+   "boxes": {
+    "S1": "Add the Secure Properties module to the project first. Without it, the Secure Properties Config doesn't even appear in Global Elements, which is what the class showed live.",
+    "S2": "Create a Secure Properties Config that points at the file and says how it was encrypted: algorithm (AES or Blowfish), mode (CBC) and the key. The key itself should come in at deploy time (for example -Dsecure.key=...), not be typed into the project.",
+    "S3": "Encrypt each secret value with the same algorithm, mode and key. The secure-properties-tool jar runs the same on Linux: java -cp secure-properties-tool.jar com.mulesoft.tools.SecurePropertiesTool string encrypt Blowfish CBC mykey password. AES needs a key of exactly 16 characters.",
+    "S4": "Paste the result into the file wrapped as ![...]. Those marks tell Mule this value is encrypted and must be decrypted before use; without them it's treated as plain text.",
+    "S5": "Use the value as ${secure::key}. Forget the secure:: prefix and Mule hands the connector the still-encrypted text, so the login fails with a confusing error, the other mistake from the class."
+   }
+  }
+ ]
+}
