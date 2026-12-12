@@ -74,6 +74,19 @@
     "API3": "active is a field whose meaning isn't clear from the name alone: true or false? Fields like this are why you need a call with the business or data team.",
     "DB3": "employee_status is the column it maps to, and it may hold values like ACTIVE or INACTIVE rather than true or false. The sheet records how to convert between them."
    }
+  },
+  {
+   "hash": "c9cae9fd9be0",
+   "overview": "The class's scenario of two consumers and two back ends with one business function. Experience APIs follow consumers, the process API follows the function and is shared, system APIs follow back ends: five APIs in total.",
+   "boxes": {
+    "Mob": "The mobile app is one consumer. It has a small screen and often a slower connection, so it usually wants less data than the web screen.",
+    "EM": "The mobile experience API shapes the response for the mobile app and applies the security the app needs. It holds little logic of its own.",
+    "Web": "The web app is the second consumer. It has room to show more, so its needs can differ from the mobile app's even for the same function.",
+    "EW": "The web experience API does the same job for the web app: its own contract and security, calling the same process API underneath.",
+    "P": "One process API holds the employee business logic and is reused by both experience APIs. Sharing it is why the count is five and not more.",
+    "SD": "The database system API is the only place that knows the HR database's tables and credentials. Any other process API needing employee data can reuse it.",
+    "SS": "The Salesforce system API hides Salesforce's objects and login the same way. One system API per back end keeps each system's details in one place."
+   }
   }
  ]
 }

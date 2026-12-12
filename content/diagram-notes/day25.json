@@ -71,6 +71,19 @@
     "SoapUI": "SoapUI looks different, but you still fill in the same method, URL, headers and body. It's common where SOAP services are tested, and you'll adjust to it in an hour.",
     "Other": "Any other REST client, or curl in a Linux terminal, works on the same ideas. Understand HTTP well and the tool becomes a small detail."
    }
+  },
+  {
+   "hash": "7e17dbae26d4",
+   "overview": "How a shared fragment travels from its own project into an API spec, and why a new version doesn't reach that spec until its owner moves to it. Each spec depends on one exact, pinned version.",
+   "boxes": {
+    "Frag": "The fragment is a separate Design Center project, created with New Fragment, holding one reusable piece such as the business headers trait. It has no endpoints of its own.",
+    "Pub1": "Publishing puts version 1.0.0 in Exchange with a lifecycle state, Development or Stable. Its group ID and asset ID become part of every consumer's include path.",
+    "Dep": "In the Employee spec, Add dependency picks the fragment from Exchange. This records which exact version the spec relies on.",
+    "Copy": "Design Center places a copy of that version under exchange_modules, in a folder named after the group, asset and version.",
+    "Inc": "The spec's traits: entry includes the file from that copy. Keeping the same trait name means none of the is: lines on the methods have to change.",
+    "Pub2": "Someone changes the fragment and publishes 1.0.1. Exchange now has both versions, and the Employee spec still uses 1.0.0 untouched.",
+    "Bump": "Only when the spec's owner changes the dependency to 1.0.1 and checks the include path does the change arrive. This protects every API from surprise breakage."
+   }
   }
  ]
 }

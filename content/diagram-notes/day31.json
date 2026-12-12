@@ -81,6 +81,19 @@
     "Proc": "The Process API is reached only from inside the company network. Lighter checks like Client ID Enforcement are usually enough, though banks may still need more because auditors require it.",
     "Sys": "The System API is the deepest layer and is called only by Process APIs. It still gets basic protection, but strong external-style security here would mostly add cost."
    }
+  },
+  {
+   "hash": "8c7d7db96167",
+   "overview": "How a policy you configure in API Manager ends up checking requests to your running app. The first three boxes happen in the web console; the rest happen when the app starts and keeps running.",
+   "boxes": {
+    "Spec": "The API's RAML or OAS specification, published to Exchange with an asset version (1.0.1 in class). It describes the API but protects nothing on its own.",
+    "Inst": "In API Manager you create an API instance from that asset, choosing Mule Gateway and a basic endpoint. Policies, SLA tiers and contracts will all hang off this instance.",
+    "Id": "Saving the instance gives it a unique number. Each environment's instance has its own, so the ID goes into that environment's property file, not into the XML.",
+    "App": "The API Autodiscovery global element in your Mule app holds that ID and names the main flow, the one with the HTTP Listener. This is how the app says which instance it belongs to.",
+    "Login": "At start-up the runtime signs in to Anypoint Platform with the environment's client ID and secret, passed as deploy properties. Without them it can't reach API Manager at all.",
+    "Pol": "The runtime fetches the instance's policies and keeps polling for changes. Until this succeeds, Gatekeeper keeps the API closed with 503, so it is never briefly unprotected.",
+    "Gate": "From now on the embedded gateway checks every request before your flow runs. A request that fails a policy gets 401 or 429 and never reaches your Listener or your logs."
+   }
   }
  ]
 }

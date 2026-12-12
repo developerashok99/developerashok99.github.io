@@ -34,6 +34,19 @@
     "Fix": "Wrap each route's work in a Try with On Error Continue, and set a payload like an errorMessage saying the route failed. The error is caught inside the route, so Scatter-Gather sees no failure.",
     "OK": "Now the call returns 200, with the good results plus a clear note for the route that failed. A Try around the whole Scatter-Gather would also return 200, but you'd lose every route's result."
    }
+  },
+  {
+   "hash": "02509a207ddc",
+   "overview": "The life of one event in a Scatter-Gather. All routes run, the component waits for all of them, and only then either builds the combined payload or raises one composite error.",
+   "boxes": {
+    "In": "One event arrives with its payload, attributes and variables, for example a request to compare the price of a phone across three shops.",
+    "R": "Every route starts with the same event and the same variables. Changes made in one route are not seen by the others while they run, so routes must not depend on each other.",
+    "W": "Fast routes wait at the gather point for the slowest one. The total time is the slowest route, which is why a per-call timeout on each request matters.",
+    "Q": "Once every route has finished or failed, the component decides. One failed route doesn't stop the others; it only changes what comes out at the end.",
+    "Out": "The new payload has one entry per route, keyed \"0\", \"1\", \"2\" by route position in the XML. Each entry is a whole Mule message, so pick out .payload before replying.",
+    "Err": "If any route failed and nothing inside it handled the error, the flow stops with MULE:COMPOSITE_ROUTING, a 500 by default, and processors after the component don't run.",
+    "Keep": "The composite error still carries the successful results and the failures, keyed by route index, so a handler can return partial data instead of losing everything."
+   }
   }
  ]
 }

@@ -58,6 +58,20 @@
     "Main": "The repository starts with one branch, main, holding the README.md. In the branch-per-environment pattern, main is what goes to production.",
     "Dev": "Create a develop branch from main. Day-to-day work goes here and deploys to dev, so unfinished changes never touch main."
    }
+  },
+  {
+   "hash": "29cbf74c495f",
+   "overview": "What a simple Mule pipeline does after a push. Jenkins only runs Maven commands in order; each stage runs only if the one before it passed, and the secrets come from Jenkins, not from the repository.",
+   "boxes": {
+    "Push": "A developer pushes a commit. Nobody exports a jar from a laptop any more, so whatever reaches an environment can always be found in the repository with an author and a date.",
+    "Repo": "GitHub holds the flows, pom.xml, tests and the Jenkinsfile, but never passwords or keys. A webhook or Poll SCM tells Jenkins that something changed.",
+    "Job": "Jenkins checks out a clean copy of the code on its own machine. It knows nothing about Mule; it just runs the steps the Jenkinsfile lists.",
+    "Build": "Maven compiles and packages the app into a jar using the pom. If this command fails on your own machine, it fails here too, so run it locally first.",
+    "Test": "The MUnit tests run in Maven's test phase. One failing test fails the build, and the deploy stage never starts, so broken code can't reach any environment.",
+    "Deploy": "The Mule Maven plugin reads the deployment block in the pom and sends the jar to CloudHub, CloudHub 2.0 or Runtime Fabric, using credentials given at run time.",
+    "Creds": "Anypoint credentials, ideally a connected app, live in Jenkins' credentials store. They are handed to the deploy step only and masked in the log, so they never sit in Git.",
+    "Live": "The app runs in the target environment. Because every step was automatic, the same commit always produces the same deployment."
+   }
   }
  ]
 }

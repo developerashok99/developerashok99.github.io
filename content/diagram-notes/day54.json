@@ -20,7 +20,7 @@
     "I": "Install the old FileZilla Server 0.9.x with default settings. It runs on Windows only; on Linux, a simple server such as vsftpd does the same job for practice.",
     "C": "Open the admin interface, which connects to localhost on port 14147 with the password admin. This port is only for managing the server; FTP clients use port 21.",
     "U": "Under Edit, Users, add a user, mahesh with password mahesh. Your Mule FTP config will log in with exactly these credentials.",
-    "SF": "Give the user a shared folder, here an FTP folder on the desktop. This becomes the user's home, and the alias /emp points to the employee folder inside it, so paths are short.",
+    "SF": "SFTP is a different protocol from FTP: it is file transfer over SSH, encrypted, on port 22 by default. (FTP with encryption added is FTPS, which has its own connector.) Besides a password it supports private keys, and a known hosts file to check you're talking to the right server.",
     "P": "Tick the permissions the user needs: Read, Write, Delete, Create and so on. Without Create, the Create directory operation fails; without Write, the Write operation fails."
    }
   },
@@ -65,6 +65,19 @@
     "F": "The File connector reads the local disk where Mule runs, so it needs only a path, no login. On Linux that's a path like /home/user/files, not C:\\files.",
     "FT": "The FTP connector reaches another server over the network, so it needs host, port (21 by default), username and password. Plain FTP sends these without encryption.",
     "SF": "SFTP is FTP over SSH, encrypted, on port 22 by default. Besides a password it supports other authentication methods such as a private key, and a known hosts file to check you're talking to the right server."
+   }
+  },
+  {
+   "hash": "d66c63535cb7",
+   "overview": "The life of one file in a robust file integration. The flow only touches files that are new and finished, and it always moves the file at the end, so the input folder only ever holds files nobody has handled yet.",
+   "boxes": {
+    "Poll": "On a schedule, the connector lists the input folder. A folder has no memory of what was processed, so this list is the only thing the flow can trust.",
+    "Found": "Is there a file the flow hasn't handled? With Move to directory, Auto delete or Watermark this answer is reliable; without one, the same file looks new on every poll and is processed again.",
+    "Stable": "Has the sender finished writing? If the size still changes between two checks, the file is skipped this time, so the flow never loads half a file.",
+    "Proc": "The file is read and its rows loaded, ideally with a key or upsert so that loading the same file twice changes nothing. That makes a retry safe.",
+    "Ok": "Did the whole load succeed? The answer decides where the file goes, and it is checked before the file is moved, never after.",
+    "Done": "Only now is the file moved to processed. Moving it last means a failure earlier leaves it in the input folder for the next poll to retry, and the moved copy is kept for audits.",
+    "Err": "A failed file goes to the error folder instead of being retried forever. Someone looks at it, fixes the cause, and moves it back to the input folder to replay it."
    }
   }
  ]

@@ -89,13 +89,13 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - `parseDiagram` must agree with the ids Mermaid draws. Edge labels (`|x|`, `-- x -->`, `-.x.->`, `== x ==>`) are not boxes. Ids like `BT` and `RL` are valid boxes.
 - Tests: `tests/unit/diagram-notes.test.ts` (wrong ids fail; stale is allowed so a notes change never blocks a deploy) and the "diagram explanations" tests in `tests/e2e/interactive.spec.ts` (Day 14).
 
-### Deep dive notes (app 1.24; pilot: Day 14 only)
+### Deep dive notes (Day 14 in app 1.24; Days 15–58 in app 1.25)
 
-- A fourth notes level, "Deep dive" (`NoteLevel` "deep", URL `lessons/<id>/deep-dive/`), written by us in `content/deep-dive/<lesson>.md` (not in the notes repo). It explains the topic: why each step works, what you see when it works, a failure list with fixes, the Linux way, how real projects do it, interview depth, exercises. It links to the super-detailed notes for the class's exact screens instead of repeating them.
+- A fourth notes level, "Deep dive" (`NoteLevel` "deep", URL `lessons/<id>/deep-dive/`), written by us in `content/deep-dive/<lesson>.md` (not in the notes repo). It explains the topic: why each step works, what you see when it works, a failure list with fixes, how real projects do it, interview depth, exercises. Lessons that differ on Linux end with a short `## On Linux` section (only those; the class was taught on Windows). All 44 lessons Day 14–58 have one; Days 1–13 and the interview parts don't yet. It links to the super-detailed notes for the class's exact screens instead of repeating them.
 - Only lessons that have the file show it: the lesson tab is left out (not greyed) elsewhere (`hideIfMissing` in `LessonShell.astro`), and so are the Overview row and the tab under the video. Revision is still built from the class notes only (`ClassLevel` in `revise.astro`).
 - Links inside are written as if the file sat beside the notes folders (`../super-detailed-notes/day19.md#…`), so `rewriteLink` (kind "deep") turns them into lesson links.
 - Its diagrams get explanations in `content/diagram-notes/<lesson>.json` like the detailed notes; `scripts/diagram-notes.mjs` and the unit test read both files.
-- Plan and findings: `~/Downloads/job-pilot/briefs/notes-gap-report.md` (pilot Days 14–17, then topic batches). Check facts against docs.mulesoft.com; keep it about 1.2–1.5× the super-detailed length. Tests: "deep dive notes" in `tests/e2e/site.spec.ts`.
+- How to write one: `~/Downloads/job-pilot/briefs/deep-dive-style.md` (shape, accuracy rules, links, diagram explanations, the On Linux rule). Mistakes the writers found in the class notes: `~/Downloads/job-pilot/briefs/2026-12-13-deep-dive-all-days.md`. Facts are checked against docs.mulesoft.com; no error text is invented. Tests: "deep dive notes" in `tests/e2e/site.spec.ts`.
 
 ### Notes on phones
 
@@ -186,7 +186,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 24 / versionName "1.24"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 25 / versionName "1.25"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -197,7 +197,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.24** (1.5–1.11 were skipped).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.25** (1.5–1.11 were skipped).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk

@@ -25,6 +25,18 @@
     "E": "When the input is unknown, add a temporary Transform before it that outputs an example JSON like {\"num1\": 1, \"num2\": 2}. Its output becomes the input metadata of the real Transform.",
     "F": "The temporary Transform was only there to teach Studio the shape. Delete it, or it would replace the real request with your example values every time."
    }
+  },
+  {
+   "hash": "1bc1f54635fb",
+   "overview": "One request through the class's SOAP calculator API. The client only ever sees JSON; the Mule flow converts to SOAP XML, lets the Web Service Consumer do the SOAP call, and converts the answer back.",
+   "messages": [
+    "The client sends ordinary JSON with two numbers. It doesn't know a SOAP service is involved. POST is the right method because the request carries a body.",
+    "The Transform before Consume writes only the Add element with intA and intB, each in the http://tempuri.org/ namespace. Without the namespace, the service doesn't recognise the elements.",
+    "Consume wraps that XML in a SOAP envelope, adds the SOAPAction from the WSDL and posts it to the configured Address. You never write the envelope yourself.",
+    "The service answers with its own envelope. Mule hands it over as an object with body, headers and attachments; the AddResponse XML is inside body.",
+    "The second Transform reads payload.body.AddResponse.AddResult. XML values are text, so converting with as Number gives the client a real number rather than a string.",
+    "The client receives a plain JSON answer. If the service rejected the request instead, the flow would raise WSC:SOAP_FAULT, which you can map to a clear error response."
+   ]
   }
  ]
 }

@@ -84,6 +84,32 @@
     "Bug": "A student's project would not build: line 8 of common-error-handling.xml had a second top-level error-handler with no name. Mule requires every global element to have a name so others can refer to it.",
     "BugFix": "Give that error-handler a name attribute, or move its On Error blocks into the existing named handler. After saving, the build error goes away."
    }
+  },
+  {
+   "hash": "2b9226f08b54",
+   "overview": "How a PATCH that updates no row becomes a clear 404 instead of a false success. The database call itself doesn't fail, so you check its result, let Validation raise an error, and rename that error into a business type your handler knows.",
+   "boxes": {
+    "Up": "The UPDATE runs with input parameters. If no row has that employee ID, it still completes without any error, which is the trap.",
+    "Res": "The result is an object with affectedRows: 1 when the employee was updated, 0 when nobody matched. This number is the only sign of what really happened.",
+    "Val": "Validation's Is number checks affectedRows is between 1 and 1. Is true with affectedRows == 1 does the same job and reads more plainly.",
+    "OK": "Exactly one row changed, so the flow continues to its final response and the caller gets 200 with the update confirmed.",
+    "E1": "Zero rows, so Validation raises VALIDATION:INVALID_NUMBER carrying your message, such as 'Employee doesn't exist in HR database'.",
+    "Map": "The Error Mapping tab on the Validation operation renames that error. Mule needs this, or a Raise Error, before any handler may mention the custom type, or the app won't deploy.",
+    "E2": "The new type uses a namespace of your own, such as APP. The DB namespace belongs to the Database connector and can't be used for custom types.",
+    "H": "The shared error handler matches the business type and answers 404 Not Found with the message, rather than the 500 the class picked at random."
+   }
+  },
+  {
+   "hash": "53ec7aa2957b",
+   "overview": "The steps that keep the published spec and the running app in agreement after the response gains new fields. The version appears in two places in Studio, and both must change.",
+   "boxes": {
+    "DC": "In Design Center, add the new fields to the response data type and to the example. The example is checked against the type, so both must change together.",
+    "Pub": "Publish a new asset version to Exchange. Adding optional response fields doesn't break consumers, so a minor or patch version such as 1.0.1 is enough.",
+    "Pom": "Studio doesn't update by itself. Change the spec dependency's version in pom.xml, or use the project's Update version menu, so the build downloads the new files.",
+    "Cfg": "If the router configuration's API definition names the version in its resource:: string, change it there too. Otherwise the app looks for the old file and fails with 'Raml not found'.",
+    "Run": "Rebuild and run the app so the new RAML is loaded. The router now validates requests and responses against the updated contract.",
+    "Test": "Send a POST and check the response has the new fields. The spec in Exchange and the app in Studio now describe the same API."
+   }
   }
  ]
 }

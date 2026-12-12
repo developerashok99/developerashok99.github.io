@@ -33,9 +33,9 @@
     "b1": "With a Try and On Error Continue around the work, the first item still gives 20 as usual.",
     "b2": "The second item gives 40. The Try costs nothing when there's no error.",
     "b3": "'a' fails again, but now On Error Continue catches it inside this pass. You log it (or save it to an error list) and the loop is not stopped.",
-    "b4": "The loop moves on to the next number and multiplies it as usual. This is the whole point of the Try: one bad record shouldn't block the good ones.",
+    "b4": "The loop moves on to the next number and multiplies it as usual. (The class's input list was [1, 2, \"a\", 4, \"b\"], so this item is really 4 → 80; the 3 → 60 here came from another list.) One bad record doesn't block the good ones.",
     "b5": "'b' is another string and fails the same way. It's caught and logged just like 'a'.",
-    "b6": "The last item, 5, gives 100. Every good item was processed and every bad one was recorded."
+    "b6": "The run ends with 'b' caught and logged. With the class's input [1, 2, \"a\", 4, \"b\"] the good results are exactly 20, 40 and 80; the \"5 → 100\" here belongs to a different list. Every good item was processed and every bad one recorded."
    }
   },
   {
@@ -43,7 +43,7 @@
    "overview": "How to get results out of a For Each, which has no response of its own. Where you create the variable makes all the difference.",
    "boxes": {
     "Bad": "If you set the variable inside the loop, each pass sets it again, so you replace the value instead of adding to it.",
-    "Last": "At the end the variable only holds the last pass's value: success = 100 and error = 'b'. Every earlier result is gone.",
+    "Last": "At the end the variable only holds the last pass's value. Every earlier result is gone. (With the class's input the last good value is 80, not the 100 written here, and the last error is 'b'.)",
     "Good": "Create successResponse = [] and errorResponse = [] before the For Each. They start empty and live outside the loop, so changes made inside are kept.",
     "Acc": "Inside the loop, set the same variable names, adding to them: vars.successResponse ++ payload for good items, and in On Error Continue, vars.errorResponse ++ payload for bad ones. Each pass grows the lists.",
     "Res": "After the loop, build the response from the two variables. The caller gets 200 with every successful result and every failed item, not just the last one."
@@ -60,6 +60,19 @@
     "S": "When the insert works, add this employee to the success list. The insert itself only returns affected rows, so you add the record you sent, not the DB response.",
     "E": "When the insert fails, On Error Continue adds the employee plus an errorReason from error.description, such as a duplicate key message. Now you know exactly why it failed.",
     "R": "After the loop, return both lists in one response. The caller sees which employees went in and which didn't, and why."
+   }
+  },
+  {
+   "hash": "f873c08bc53c",
+   "overview": "What For Each does with the payload and variables. It puts the list aside, gives the steps one item at a time, and puts the original list back at the end. Only changes to variables survive the loop.",
+   "boxes": {
+    "In": "The message arrives at For Each with the whole list as its payload, for example [1, 2, 3, 4, 5]. The Collection setting can point at another list instead.",
+    "Save": "The scope keeps the complete message in a variable called rootMessage and starts the counter variable. Both exist only while the loop runs and are removed afterwards.",
+    "Item": "For each iteration the payload becomes one item, or a small list when Batch Size is above 1. counter tells you which iteration this is, starting at 1.",
+    "Steps": "Every processor inside the scope runs for this item, one item after another on one thread. If one fails without a Try, the whole loop stops here.",
+    "More": "The scope checks whether any items are left. If yes, the next item becomes the payload and whatever the last iteration produced is dropped.",
+    "Back": "When the list is finished, the original list from rootMessage becomes the payload again. That is why For Each has no output of its own.",
+    "After": "Variables changed inside keep their changes after the loop. This is the only way to carry results out, so create result lists before the loop."
    }
   }
  ]

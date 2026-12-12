@@ -137,6 +137,19 @@
     "Fix3": "You land here when the token is too old. Request a new one; in real apps the code fetches a fresh token before the old one runs out.",
     "Check4": "If it isn't expired, the token may be single-use, like an SMS OTP: valid once, rejected the second time. Get a new token for every call."
    }
+  },
+  {
+   "hash": "04d8af08e351",
+   "overview": "How the pieces of a structured API project call each other. Mule loads every XML file into one app, so each arrow works by name across files; the split into files and folders is only for the people reading it.",
+   "boxes": {
+    "Router": "The APIkit Router, in the main file, validates the request and picks the generated resource flow by its name, wherever that flow is defined.",
+    "Res": "The generated resource flow keeps its fixed name and stays thin. It holds almost nothing, so it can be regenerated from the spec without losing your work.",
+    "Ref": "A Flow Reference, given a display name that says where it goes, hands the request to your implementation flow and waits for it to come back.",
+    "Impl": "Your implementation flow, in its own file under implementation/, holds the real work: loggers, the database call and the final response. You name it, and its name must be unique in the app.",
+    "Op": "The Database operation (Insert for POST, Update for PATCH, Select for GET) is the external call. Loggers go before and after it so the logs show whether it started and finished.",
+    "Cfg": "The operation points to a connector configuration, a global element kept in common/global-config.xml with a clear name such as MySQL_HR_Database_Config, plus the JDBC driver it needs.",
+    "Props": "The configuration holds no real values, only ${...} keys. Host, port and database come from the environment's YAML file; user and password come encrypted through secure:: properties."
+   }
   }
  ]
 }

@@ -88,6 +88,19 @@
     "R3": "Steps for the oldest allowed group.",
     "Default": "Nothing matched, so the age is under 18 or over 65. The default route raises BUSINESS:AGE, turning the business rejection into a proper error for the caller. Without a default, the message would pass through untouched."
    }
+  },
+  {
+   "hash": "cb342a62332d",
+   "overview": "What happens when a flow called through Flow Reference fails. The kind of handler at each level decides whether the caller sees an error or a success, and which Listener section answers the consumer.",
+   "boxes": {
+    "Err": "A step inside the child flow fails, for example the weather call with a wrong host. The child stops at once and its own error handlers get the first chance at the error.",
+    "C": "Which handler in the child matches? On Error Continue turns the error into a success for its caller. On Error Propagate, or no matching handler at all, passes the error up to the parent.",
+    "Back": "With On Error Continue the Flow Reference in the parent returns as if nothing failed, carrying the payload the child's handler produced. The parent never learns there was an error.",
+    "Next": "The parent goes on with the step after the Flow Reference and its own error handlers never run. Useful for a fallback value, dangerous if a real failure is hidden from the consumer.",
+    "P": "The error has reached the parent, after any child Propagate handler has run. Now the parent's handlers are tried in order, and the type of the one that matches decides what happens.",
+    "Ok": "An On Error Continue in the parent makes the whole request a success: the Listener's normal Response section answers, 200 OK by default, even though the request really failed.",
+    "Bad": "On Error Propagate in the parent, or no match, sends the error to the Listener's Error Response section, which builds the error reply from the payload and variables the handlers set."
+   }
   }
  ]
 }

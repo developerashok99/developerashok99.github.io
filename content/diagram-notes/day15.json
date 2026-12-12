@@ -87,6 +87,19 @@
     "Default": "No match, so the default error handler answered with its generic reply. Nothing crashed silently, but you get Mule's message, not yours. Adding ANY at the bottom prevents this.",
     "Custom": "Had a handler for MULE:EXPRESSION or ANY existed, your own logic would run here and send your shaped error response."
    }
+  },
+  {
+   "hash": "aca11284f0ac",
+   "overview": "How Mule chooses what to do when a step fails: it stops the normal steps, builds the error object, and tries the flow's handlers from top to bottom until one matches. Either way, the response leaves through the Listener's Error Response section.",
+   "boxes": {
+    "Fail": "Any step in the flow fails: the HTTP Request gets a 404, a DataWeave expression hits null, a connection is refused. Every step after it is skipped from this moment on.",
+    "Obj": "Mule builds the error object: description, detailed description, error type, cause, and for HTTP failures the backend's own response. Handlers and loggers read it as error.something.",
+    "H1": "Mule checks the first On Error handler in the XML. Its Type (or When condition) is compared with the error type; a parent type also matches its children, and ANY matches everything.",
+    "Run": "The first handler that matches runs its steps, usually a Logger and a Transform that sets the error body and the statusCode and reasonPhrase variables. No other handler runs after it.",
+    "H2": "If the first handler didn't match, the next one down is tried, and so on. This is why ANY must be last: placed higher, it matches first and the handlers below it never run.",
+    "Def": "No handler matched, so Mule's default handling logs the error and propagates it. Nothing was shaped: the payload is whatever it was when the step failed, and the status is 500.",
+    "Resp": "The Listener's Error Response section builds the HTTP reply from the payload and variables. If it isn't mapped to them, even a matched handler's work never reaches the consumer."
+   }
   }
  ]
 }

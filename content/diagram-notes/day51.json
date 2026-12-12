@@ -88,6 +88,20 @@
     "Br": "To reach a different application, you need a real broker: ActiveMQ with the JMS connector, or Anypoint MQ.",
     "App2": "A second application consumes from the broker. It can be deployed, restarted or scaled separately from Application 1."
    }
+  },
+  {
+   "hash": "dcf773f61d0c",
+   "overview": "The life of one message on a queue with AUTO acknowledgement. The broker keeps the message until it is acknowledged, so a failed flow means another try, and a message that keeps failing ends up in the dead-letter queue instead of being lost.",
+   "boxes": {
+    "Pub": "An app sends the message to the broker and moves on. It does not wait for, or even know about, the app that will process it.",
+    "Q": "The broker keeps the message, on disk if it was sent as persistent. Until it is acknowledged, the broker still owns it and can deliver it again.",
+    "Del": "The broker hands the message to one consumer, for example a Mule On New Message source. Delivered is not the same as done: the console's dequeued count hasn't moved yet.",
+    "Flow": "Your flow processes the message: calls SAP, writes to a database. This is the window where a crash or error decides the message's fate.",
+    "Ok": "With AUTO, success means no error left the flow. An On Error Continue counts as success, so the message would be acknowledged even though the work failed.",
+    "Ack": "The consumer tells the broker the message is done, and the broker deletes it. Now enqueued and dequeued both show it in the console.",
+    "Re": "No acknowledgement arrived, so the broker delivers the same message again after a delay. The consumer may see it twice, so it should be safe to repeat.",
+    "DLQ": "After the redelivery limit, ActiveMQ moves the message to a dead-letter queue (ActiveMQ.DLQ by default) so one bad message stops blocking the rest. Someone must watch it."
+   }
   }
  ]
 }

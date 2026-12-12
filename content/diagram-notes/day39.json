@@ -46,6 +46,19 @@
     "Give the suite file a name ending in -suite and the test a name ending in -test, and choose to mock the Flow Reference. Mocking means the test doesn't need the real database, which Jenkins can't reach.",
     "Studio writes the test XML under src/test/munit, saves the recorded data as .dwl files under src/test/resources, and adds the MUnit runner, tools and Maven plugin to pom.xml."
    ]
+  },
+  {
+   "hash": "ceaefd708c71",
+   "overview": "What happens when one MUnit test runs. The three sections always run in this order, and any outside call you mocked is answered from the stored result instead of the real system.",
+   "boxes": {
+    "B": "The Behavior section sets the rules before anything runs: which processors are mocked and what they return, and what input event the flow will receive.",
+    "E": "Execution calls the flow under test through a Flow Reference, exactly as another flow would. The flow itself is not changed in any way for the test.",
+    "F": "Your flow's processors run one by one for real: loggers, transforms, choices. Only processors named in a mock are replaced; everything else does its normal work.",
+    "M": "At each processor MUnit checks the mocks set in Behavior. This is why a forgotten mock is dangerous: an unmocked database call really goes to the database.",
+    "R": "A mocked processor is skipped and the stored answer, usually from a recorded mock_payload.dwl file, is handed back as if the real system had replied.",
+    "V": "Validation checks the event that came back: asserted fields, variables, or how often a processor was called. With no assertions here, the test proves only that nothing crashed.",
+    "P": "Green if every assertion held and no unexpected error happened. In a pipeline, these results plus the coverage figure decide whether the build may continue."
+   }
   }
  ]
 }

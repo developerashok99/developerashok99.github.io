@@ -44,6 +44,20 @@
     "W": "The request waits for the delay time, 1000 ms, while the window slides and old requests drop out. Keep this short because the client is waiting for a reply.",
     "A": "With delay attempts set to 2, the request may wait twice. If attempts are left, it goes back to check for room; if not, it is rejected."
    }
+  },
+  {
+   "hash": "2e71c788e74e",
+   "overview": "A request passing three typical policies in order. Each policy can say no with its own status code, so the code you get back tells you which policy stopped the request.",
+   "boxes": {
+    "In": "The request reaches the policy layer of the runtime. The policies run in the order they are listed in API Manager, which you can change with the arrows.",
+    "IP": "An IP Allowlist or Blocklist compares the caller's address, normally the first one in X-Forwarded-For, with its list. It is the cheapest check, so it usually comes first.",
+    "R403": "The IP policies answer 403 Forbidden, with the rejected address in the message. If you see 403, open the IP lists before anything else.",
+    "ID": "Client ID Enforcement or Rate Limiting SLA checks the client ID and secret against approved contracts. Per-client limits need this step before they can count anything.",
+    "R401": "Missing or wrong client credentials, or no approved contract, get 401. A revoked contract also lands here, while the other consumers carry on unaffected.",
+    "Q": "Rate Limiting or Rate Limiting SLA counts this client's requests in the current window. With several replicas, the count is shared only in cluster mode with Distributed on.",
+    "R429": "Over the limit the caller gets 429 with Quota has been exceeded. Spike Control would instead hold the request in a queue and retry before giving up with 429.",
+    "Flow": "Only a request that passed every gate reaches your flow. Each rejection above was answered without using your flow, your database or your logs."
+   }
   }
  ]
 }

@@ -73,6 +73,18 @@
     "ScaleUp": "Before a festival sale pushes traffic to 20,000 a day, you add workers in Runtime Manager so requests aren't slowed or rejected.",
     "ScaleDown": "When traffic returns to normal, remove the extra workers, because licences are paid per vCore. Someone must do this by hand unless you pay for Auto-Scaling."
    }
+  },
+  {
+   "hash": "046f04bcc6a9",
+   "overview": "Every deployment model comes from two separate questions: who runs the management tools (the control plane) and who runs the Mule runtimes. Answer both and the model's name follows; the hardware underneath doesn't change the answer.",
+   "boxes": {
+    "Q1": "First question: who hosts Runtime Manager, API Manager and Exchange? If you log in to MuleSoft's website to manage apps, MuleSoft does, and you go right; only a self-hosted platform goes left.",
+    "OP": "You run both halves. In practice this is standalone runtimes managed by logging in to each server, or a self-hosted control plane (Private Cloud Edition). Used where no outside connection is allowed.",
+    "Q2": "Second question, only when MuleSoft runs the control plane: who owns and operates the machines the Mule runtime runs on? This, not whether it is 'cloud', decides between CloudHub, hybrid and RTF.",
+    "CH": "MuleSoft runs the runtimes too: workers in CloudHub 1.0, replicas in CloudHub 2.0. You upload a JAR and pick size and count; MuleSoft replaces failed instances and applies Mule patches.",
+    "HY": "Your own servers, physical or your own cloud account, with the Mule runtime managed from MuleSoft's Runtime Manager through an agent. Payloads and logs stay in your network; the servers stay your team's job.",
+    "RTF": "Your own Kubernetes cluster running MuleSoft's Runtime Fabric software, managed from the same control plane. MuleSoft supplies the runtime images; you operate the cluster, and patch updates need a redeploy."
+   }
   }
  ]
 }

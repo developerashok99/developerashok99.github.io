@@ -55,7 +55,8 @@ test.describe("deep dive notes", () => {
     await expect(toSuper.first()).toBeVisible();
     // its diagram has our explanations like the detailed notes' diagrams
     await expect(page.locator(".mermaid-block[data-explain]")).toHaveCount(1);
-    await page.goto("lessons/day15/");
+    // Days 1–13 have no Deep dive yet
+    await page.goto("lessons/day13/");
     await expect(page.getByRole("navigation", { name: "Lesson resources" }).getByText("Deep dive")).toHaveCount(0);
   });
 

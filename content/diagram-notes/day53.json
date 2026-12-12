@@ -25,12 +25,22 @@
    "hash": "00b0f6882b4d",
    "overview": "Two real runs of the watermark flow. The first shows the persistent store at work; the second shows what breaks when no new rows come back.",
    "boxes": {
-    "DB": "The EMPLOYEES_INFO table holds employees with IDs from 100 to 120 and from 1000 to 1009. IDs don't need to be continuous, but they must keep growing, or the watermark idea fails.",
+    "DB": "The EMPLOYEES_INFO table holds employees with growing IDs. The label's ranges (100–120 and 1000–1009) make 31 rows, not 38, so a few more IDs just above 120 must have existed for the class's numbers to work. IDs don't need to be continuous, but they must keep growing, or the watermark idea fails.",
     "R1": "The first run of the day didn't start at 99. It found 120, saved by an earlier run, because the store is persistent and survived the redeploy.",
     "Rec": "The Select returned only the rows above 120. The highest ID among them, 1009, was stored as the new watermark.",
     "R2": "Five minutes later the Scheduler runs again and reads 1009. No employees were added in between.",
     "E": "The Select returns an empty array, so payload.emp_id is null and max(null) fails with You called the function 'max' with these arguments: Null. The fix is the Choice that only stores when rows were found."
    }
+  },
+  {
+   "hash": "d0a26f25dbc1",
+   "overview": "One run of the watermark sync, in the order that makes it safe. The watermark moves only after the target has the records, so a failure anywhere means the next run repeats the same rows instead of skipping them.",
+   "messages": [
+    "The run starts by reading where the last successful run stopped. On the very first run nothing is stored yet, so the default value 99 is used instead.",
+    "Only rows with an ID above the watermark come back, so each run handles just the new employees. With nothing new, the run should log and stop before using max.",
+    "The records go to Salesforce. Using upsert on an external ID means a repeated record updates instead of duplicating, which is what makes a rerun after a failure harmless.",
+    "Only now, after the target has the records, the highest ID from this run is stored under the same key. If anything failed earlier, this step never runs and nothing is skipped."
+   ]
   }
  ]
 }

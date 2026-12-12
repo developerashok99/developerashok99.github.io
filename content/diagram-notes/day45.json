@@ -37,6 +37,20 @@
     "N": "Use as String with the new format, yyyy-MM-dd, to write the date out again. The result is \"2025-01-10\".",
     "X": "Applying the new format straight to the old string fails, because a String has no date parts to rearrange. Always parse first, then format."
    }
+  },
+  {
+   "hash": "84a787a06738",
+   "overview": "A quick way to choose a DataWeave function: look at what goes in, then at the shape you need back. Each branch ends at the function that returns that shape.",
+   "boxes": {
+    "Q": "First look at the input. Square brackets mean an array, curly braces mean an object. The functions for one don't work on the other, so this decides half the choice.",
+    "A": "With an array, ask what shape the result must have: the same number of items, items grouped by some value, or a single value built from all of them.",
+    "O": "With an object, ask whether you need an object back, with keys or values changed, or an array made from its key-value pairs.",
+    "M": "map keeps the count: four items in, four out, each changed by your lambda. If you need fewer items, filter first; if each item gives several, use flatMap.",
+    "G": "groupBy returns an object, not an array: one key per distinct value, each holding an array of the matching items. Keys are always strings, such as \"true\" and \"false\".",
+    "R": "reduce carries an accumulator from item to item and returns whatever it ends with: a sum, an object or a string. Give a start value of the type you want back.",
+    "MO": "mapObject changes each key-value pair and returns an object. Its lambda must return an object, and a computed key must be written in brackets, like {(upper(key)): value}.",
+    "P": "pluck turns an object into an array, one item per key-value pair. It is the usual answer to the interview question of how to convert an object into an array."
+   }
   }
  ]
 }

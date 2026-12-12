@@ -91,6 +91,31 @@
     "Plain": "With plain OAuth, the gateway asks the authorization server whether each token is valid. At 10,000 requests an hour, that is 10,000 extra calls, each adding delay.",
     "JWTVal": "With JWT Validation, the gateway checks the signature itself using the public key it already holds. No call to the authorization server, so each request is faster and the server isn't flooded."
    }
+  },
+  {
+   "hash": "24bf334d8410",
+   "overview": "Choosing an OAuth grant type from two questions: is the client acting for a user, and can that user see a browser? The dotted arrow shows which modern flow replaces the old password grant.",
+   "boxes": {
+    "Q1": "First question: whose access is this? If the client only needs its own access to data that belongs to nobody in particular, no user is involved at all.",
+    "CC": "The client sends its client ID and secret to the token endpoint and gets a token, with no browser and no refresh token. The normal choice for API-to-API and batch calls.",
+    "Q2": "If a user is involved, the next question is whether they can log in through a browser, on a website or in a mobile app that opens the identity provider's page.",
+    "AC": "The user logs in on the identity provider's own page and the app swaps a one-time code for a token. With PKCE it works even for mobile apps that can't keep a secret.",
+    "DC": "For TVs and command-line tools without a usable browser: the device shows a short code and the user approves it on a phone. Not taught in class, but it completes the picture.",
+    "PW": "The old way for a company's own app: the app collects the user's password and sends it to the token endpoint. RFC 9700 says it must not be used; migrate to the authorization code flow."
+   }
+  },
+  {
+   "hash": "b047d6461ee0",
+   "overview": "How a Mule experience API reuses one OAuth token across many requests by keeping it in an Object Store, and fetches a new one only when the stored one has expired.",
+   "messages": [
+    "Each request first asks the Object Store for the cached token under a fixed key. The store is shared by every request in the app, unlike a variable.",
+    "The store returns the token if it is still within its time to live. If it has expired or was never stored, the default value null comes back instead of an OS:KEY_NOT_FOUND error.",
+    "Only when nothing came back does the flow post grant_type=client_credentials with its client ID and secret to the token endpoint. Most requests skip this call entirely.",
+    "The authorization server returns a new access token and its lifetime in seconds. Read the lifetime from the response rather than assuming one hour.",
+    "The flow stores the token with a time to live a little shorter than its lifetime, such as 55 of 60 minutes, so it never sends a token about to expire.",
+    "The flow calls the process API with Authorization: Bearer and the token. If the answer is 401, remove the cached token, fetch a new one and retry once.",
+    "The process API's answer comes back as normal. Over an hour, thousands of requests have used one token and caused a single call to the authorization server."
+   ]
   }
  ]
 }

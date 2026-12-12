@@ -70,6 +70,19 @@
     "F": "Check whether the community answer solved it. If yes, you're finished; if nobody could help, then it's fair to go to a colleague.",
     "G": "Now ask a colleague, and show what you already tried. The instructor's point: if you ask first every time, you stay dependent; working through the steps first makes you independent within a year or two."
    }
+  },
+  {
+   "hash": "c34e32564e41",
+   "overview": "How a server you own gets connected to Runtime Manager in hybrid mode. Registration gives the agent a signed certificate; after that the agent keeps one outbound, mutually authenticated connection open, and every command travels down it.",
+   "messages": [
+    "In Runtime Manager, in the right environment, you add a server and copy the command it shows. The command carries a registration token, which works like a password for joining that environment.",
+    "You run the command from the runtime's bin folder on the server. It installs and configures the Runtime Manager agent inside that Mule runtime and creates a keystore for it in conf/.",
+    "The agent creates its own key and asks Runtime Manager to sign a certificate for it, using the token. This is the step that failed in class with the man-in-the-middle warning.",
+    "Runtime Manager returns a signed certificate. From now on both sides can prove who they are, which is the two-way SSL the class described. The certificate is valid for two years.",
+    "Once the runtime is started, the agent opens a WebSocket over HTTPS on port 443 and keeps it open. The connection is outbound, so no inbound firewall port is needed, but TLS inspection breaks it.",
+    "Runtime Manager sends deployments and start, stop and restart commands down the connection the agent opened. The agent hands JARs to the runtime, which deploys them exactly as on Day 19.",
+    "The agent reports the server's and the apps' status back, which is what turns the server from Created to Running in Runtime Manager. If this stops, the server shows Disconnected while apps keep running."
+   ]
   }
  ]
 }

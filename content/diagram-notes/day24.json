@@ -67,6 +67,18 @@
     "Scratch": "Making examples/requests, examples/responses, dataTypes and the rest by hand takes 10 to 15 minutes for every new spec, and each developer may name things a little differently.",
     "Template": "Duplicate an existing template project in Design Center, rename it and fill in the specifics. You start in seconds, and every API in the company has the same structure, so anyone can find their way around."
    }
+  },
+  {
+   "hash": "399535f41065",
+   "overview": "The two ways a split-up RAML spec pulls in other files. Examples are inserted where they are used; data types are first given a name under types and then used by that name wherever needed.",
+   "boxes": {
+    "Root": "The root file, starting with #%RAML 1.0, is the one RAML reads first. After the split it lists resources and methods and points to everything else.",
+    "Ex": "An example is used in one place, so the line example: !include with the JSON file's path is written exactly where the example belongs.",
+    "Paste": "RAML reads the JSON file as if it were typed at that spot. It is still checked against the body's type, so a wrong value in the file is still reported.",
+    "Decl": "A data type is declared once under types:, giving the included DataType file a name. This is the step examples don't need, because nothing refers to an example by name.",
+    "Use": "Each body or response then says type: with that name. One declaration can serve many methods, so a change to the type is made in one file.",
+    "Val": "The named type is what the mock and later APIkit enforce. Requests that break it are rejected, which is the real job of a data type."
+   }
   }
  ]
 }

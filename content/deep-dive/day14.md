@@ -305,3 +305,14 @@ These questions go beyond the eight in the super-detailed notes:
 - A wrong secure key surfacing as `MULE:EXPRESSION`: [Day 15 §8.2](../super-detailed-notes/day15.md#82-what-happened).
 - Why the listener port changes on CloudHub: [Day 17 §9.5](../super-detailed-notes/day17.md#95-ports-cloudhub).
 - Passing properties to your own server, and the errors you'll meet: [Day 19 §6.3](../super-detailed-notes/day19.md#63-confwrapperconf--runtime-properties) and [Day 19 §9](../super-detailed-notes/day19.md#9-live-deployment-and-errors).
+
+## On Linux
+
+The class was taught on Windows. On Linux, these are the only things that change for this lesson:
+
+- **Starting Studio:** run `./AnypointStudio` from the folder you extracted. Menus and shortcuts (Ctrl+/ to comment) are the same.
+- **Paths:** always write `config/${mule.env}.yaml` with forward slashes; a backslash works only on Windows.
+- **File names are case-sensitive:** `prod.yaml` and `Prod.yaml` are different files, so `mule.env` must match exactly.
+- **YAML in a plain editor:** make sure Tab inserts spaces (in vim: `:set expandtab`).
+- **Encrypting values:** use the JAR in a terminal with single quotes around the value and `read -rs` for the key (§7).
+- **Your own server:** `bin/mule` instead of `mule.bat`, and `chmod 600 conf/wrapper.conf` so only the Mule user can read the key (§8).

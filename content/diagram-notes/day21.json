@@ -52,6 +52,19 @@
     "Proc": "The Process API is called only by your own Experience API, inside your network. Basic Auth or Client ID Enforcement is usually enough, though banks and other regulated companies may still demand more.",
     "Sys": "The System API sits deepest, next to the database, and receives calls from the Process API. Lighter policies are fine, but internal never means no security at all."
    }
+  },
+  {
+   "hash": "c564435c5175",
+   "overview": "Design-first in order: the specification is written and tried against a mock until consumers agree, and only then published and built. The loop back from the mock to the spec is where design mistakes are fixed cheaply.",
+   "boxes": {
+    "Req": "The starting point is a requirement or design document from the architect: which operations, which fields, which errors. Without it, the RAML would be guesswork.",
+    "Spec": "The developer turns the agreed requests, responses, headers and errors into RAML in Design Center. This file becomes the contract that every later tool reads.",
+    "Mock": "Design Center builds a mock service straight from the spec. It checks each request against the rules and answers with your examples, before any real code exists.",
+    "Try": "Front-end developers, testers or the business call the mock. If something doesn't fit their needs, it is found now, when fixing it is only an edit to the spec.",
+    "Pub": "Once approved, the spec is published to Exchange. From there Studio imports it, API Manager manages the API it describes, and other teams can discover it.",
+    "Build": "The Mule application is built in Studio from the published spec. APIkit generates flows for each resource and method and validates real requests against the same contract.",
+    "Run": "API Manager applies policies, Runtime Manager deploys and scales the app, and Anypoint Monitoring watches it. All of this refers back to the API the spec describes."
+   }
   }
  ]
 }

@@ -86,6 +86,19 @@
     "Docs": "The right panel shows documentation built from the RAML: title, version, resources, methods, which headers are mandatory, and body schemas. Consumers read this instead of a separate Word file that goes out of date.",
     "TryIt": "Try It lets you send requests to a mock of your API from the browser, like Postman. Mandatory headers are listed, optional ones sit under Show optional, and the body is pre-filled from your example."
    }
+  },
+  {
+   "hash": "0f2e417cadc7",
+   "overview": "What the mocking service does with each request before it answers. Every check compares the request with your spec; only a request that passes all of them gets your example back.",
+   "boxes": {
+    "In": "A request arrives at the mock, from Try it in the documentation panel or from Postman with the mock URL. The mock has no data of its own, only your spec.",
+    "Path": "First the path and method must exist in the spec, such as POST on /employees. A path or method you didn't declare never reaches the other checks.",
+    "H": "Every header without required: false must be present. In RAML 1.0 headers are required by default, so a forgotten optional marking shows up here as a missing header.",
+    "HV": "Each header value is checked against its type, length and enum. This is where the class's origin header failed, because the browser itself sent an Origin value that was not mobile or web.",
+    "B": "The JSON body is checked against the declared type: required fields, field types, and with additionalProperties false, no undeclared fields.",
+    "Ok": "Only now does the mock answer, with the example of the lowest status code defined for the method, such as 201 for POST, unless a behavioral header asks for another.",
+    "Bad": "Any failed check returns an error instead of your example. Its message names the header or field that broke the rules, so read it before changing the spec."
+   }
   }
  ]
 }

@@ -35,6 +35,29 @@
     "D": "The three dashes separate the header from the body. Leave them out when you have directives and the script won't compile.",
     "B": "The body is the actual transformation: the expression that builds the output from payload, vars and attributes. Its result is written in the format the header asked for."
    }
+  },
+  {
+   "hash": "617f57324e1d",
+   "overview": "What happens to one request when the slow part of the work sits inside an Async scope. The client gets its answer before the upload even starts, and the upload's result never travels back to anyone.",
+   "messages": [
+    "The client sends the loan request to the app's listener. From here, the main flow runs its quick checks, which take about half a second.",
+    "At the Async scope, Mule hands the scope a copy of the event and moves straight on. The payload object itself is shared, so don't change a mutable object inside the scope.",
+    "The main flow finishes and the response goes back at once. The client never waits for the slow upload, which is the whole point of the scope.",
+    "Meanwhile, on another thread, the scope uploads the documents. Under load this can start later than you expect, and it is lost if the app stops first.",
+    "The file server answers the scope, not the client. A failure here reaches nobody unless a Try scope inside the Async scope logs it or sends it to a queue."
+   ]
+  },
+  {
+   "hash": "cf3751c9b11b",
+   "overview": "The three stages every DataWeave script goes through: a reader turns bytes into values, the body computes one new value, and a writer turns it into the output format. Writer properties like header=false and skipNullOn belong to the last stage.",
+   "boxes": {
+    "In": "The message arrives as bytes in some format, such as JSON from an HTTP request, XML from a SOAP service or CSV from a file. Mule knows its MIME type.",
+    "R": "The reader for that MIME type parses the bytes. That is why Studio scripts don't need an input line: Mule already told the reader what the format is.",
+    "V": "After reading, everything is a DataWeave value: objects, arrays, strings, numbers, booleans, dates or null. Selectors and functions work on these, whatever the original format was.",
+    "E": "The body below the --- line is one expression that builds the new value. There are no statements or assignments, so even a long mapping is a single expression made of smaller ones.",
+    "W": "The writer named by the output directive turns the value into the target format. Its properties, such as indent=false or header=false, change only how the result is written.",
+    "Out": "The result leaves in the output type. The default application/java writes no text at all, which is ideal when the next step is another Mule component rather than an HTTP response."
+   }
   }
  ]
 }

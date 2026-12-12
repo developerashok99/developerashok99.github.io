@@ -34,6 +34,19 @@
     "D2": "The rows are inserted into the second database. With many rows, a bulk insert is much faster than one insert per row.",
     "L": "There's no caller waiting for an answer, so the flow ends with a Logger. That's what makes this an integration rather than an API."
    }
+  },
+  {
+   "hash": "25b6aa8034a6",
+   "overview": "How Salesforce Create handles a list with one bad record: each record is tried on its own, the good ones are saved, and the whole call still finishes normally. Your flow has to read the result to find the failure.",
+   "boxes": {
+    "In": "Your Transform sends a list of three accounts, already mapped to Salesforce's API field names and types. Up to 200 records can go in one call.",
+    "C": "The Create operation sends the whole list in one call. Salesforce then checks and saves each record separately rather than treating the list as all or nothing.",
+    "R1": "The first account passes Salesforce's checks and is saved. Its entry in the result holds the new record Id and successful = true.",
+    "R2": "The second account fails, for example text in a number field. Only this record is refused; its result entry carries the error code, such as INVALID_TYPE_ON_FIELD_IN_RECORD.",
+    "R3": "The third account is saved even though the one before it failed. One bad record doesn't block the rest of the list.",
+    "Res": "Salesforce sends back one result with an items list, in the same order as the records you sent. successful is false because not every record worked.",
+    "Next": "No Mule error is raised, so the error handler never runs. If the flow doesn't check payload.successful, it reports success while one customer was never created."
+   }
   }
  ]
 }

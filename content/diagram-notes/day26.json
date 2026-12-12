@@ -117,6 +117,20 @@
     "The listener passes the request to the router as usual, since it doesn't look at the body.",
     "The router checks the body against the data type, fails, and raises APIKIT:BAD_REQUEST. The main flow's error handler turns that into a 400 Bad Request, so your POST flow never sees bad data."
    ]
+  },
+  {
+   "hash": "7c5265bee02b",
+   "overview": "The path of every request through an APIkit app. The RAML is loaded inside the app and the router checks each request against it before any of your code runs; a request either reaches the flow named for it or becomes an APIkit error with a status code.",
+   "boxes": {
+    "Req": "A client such as Postman sends a request, for example GET /api/employees/1000 with its headers. Nothing in the app has looked at it yet.",
+    "L": "The Listener accepts anything under /api/* because its path is a wildcard. It no longer rejects unknown paths; that job has moved to the router, which knows the spec.",
+    "R": "The APIkit Router is the one component that knows the contract. It uses the router configuration's API definition, the imported RAML, to judge every request.",
+    "Spec": "The router checks the resource, the method, required headers, query parameters and the body against the RAML data types. This is validation you get without writing any code.",
+    "Flow": "A valid request goes to the flow whose name spells out method, resource, media type and config, such as get:\\employees\\(empid). Rename that flow and the router can't find it, giving 501.",
+    "Err": "An invalid request becomes an APIKIT error: BAD_REQUEST for a bad body, NOT_FOUND for an unknown path, METHOD_NOT_ALLOWED, UNSUPPORTED_MEDIA_TYPE and so on. Your flow never sees it.",
+    "H": "The generated error handler catches each APIKIT error, sets a short message as the payload and puts the status (400, 404, 405, 415...) in the httpStatus variable.",
+    "Resp": "The Listener sends the payload as the body and vars.httpStatus as the status. If the variable names don't match, every error comes back as the default 500."
+   }
   }
  ]
 }

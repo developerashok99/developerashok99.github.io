@@ -128,6 +128,20 @@
     "Risk2": "Regulators such as the RBI can audit a bank and ask to see production logs; you can't refuse. Unmasked sensitive data leads to formal warnings and damages the company's name.",
     "Fix": "Mask the data before logging it: hide the whole value, or show only the last four digits of a mobile number. DataWeave's mask function comes on Day 29; JSON Logger can also mask chosen fields."
    }
+  },
+  {
+   "hash": "4fe1b2e620f0",
+   "overview": "Where values are saved and where log lines go during one POST. The request's identity is copied into variables before anything can overwrite it, and every log line along the way reads from those variables.",
+   "boxes": {
+    "L": "The Listener receives the request. Right now payload and attributes still hold the body and the HTTP headers, but the next connector that runs will replace them.",
+    "V": "A sub flow, called before the router, copies headers, query parameters, the original body and now() into variables. Variables keep their values until you change them, so later loggers can rely on them.",
+    "R": "The APIkit Router validates and routes. Only here are URI parameters such as empid known, so those are saved inside the resource flow, not in the sub flow before it.",
+    "S": "The START log line marks that the request reached its flow, with the app name, flow name, transaction ID and a business key. A START without an END is a request that died.",
+    "B": "The BEFORE_REQUEST line is written just before the external call. If it appears without its AFTER line, you know the database is where the request stopped or slowed down.",
+    "DB": "The Database Insert leaves the app. It replaces the payload and attributes with its own result, which is why the log lines read the saved variables instead.",
+    "A": "The AFTER_REQUEST line proves the call returned. Subtracting the time saved before the call from now() gives how long the database took.",
+    "E": "The END line closes the request. With START and END on one line each, in JSON with indent = false, a log tool can find every line of one request by its transaction ID."
+   }
   }
  ]
 }

@@ -104,6 +104,18 @@
     "OAuthDom": "Experience APIs face external consumers, so OAuth is the usual choice: callers present short-lived tokens issued by an authorization server, not a fixed password.",
     "CIEDom": "Process and System APIs are called inside the network, so Client ID Enforcement is usually enough. Each calling app has its own client ID and secret, which is simple and still traceable."
    }
+  },
+  {
+   "hash": "32ad117f2225",
+   "overview": "A quick way to pick a traffic policy: start from the risk you're facing and follow the matching arrow. Real APIs often combine several of these.",
+   "boxes": {
+    "Q": "Start here. Each arrow is a different risk: too much traffic overall, fairness between paying clients, short bursts, repeated identical questions, or one dangerous request body.",
+    "RL": "One quota for the whole API in fixed windows that start with the first request after the policy is applied. Extra requests get 429 at once. Use it when you need a firm number.",
+    "SLA": "Limits per client, taken from the tier in each client's contract. It reads the client ID itself, so only the client who goes over its own tier gets 429.",
+    "SC": "Smooths bursts with a sliding window. A request over the limit waits a short delay and retries a few times before getting 429, so keep delay times attempts well under the caller's timeout.",
+    "HC": "Stores a response under a key and answers repeats from the cache for the time to live (600 seconds by default). Make sure the key includes everything that changes the answer.",
+    "JT": "Checks one JSON body against limits on depth, string length, key length, entry count and array size, and rejects it with 400 before your app parses it. All limits default to -1, meaning off."
+   }
   }
  ]
 }

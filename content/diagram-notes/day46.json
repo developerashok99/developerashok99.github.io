@@ -33,6 +33,16 @@
     "O": "One record matched: you still get an array with one object inside. Use payload[0] to reach it, not payload.Name directly.",
     "H": "100 records matched: an array of 100 objects. Use map to transform each one."
    }
+  },
+  {
+   "hash": "b1d1dbc06330",
+   "overview": "What the Salesforce connector does for you behind one Query with Basic Authentication: one login that gives a session, then queries that reuse it. The first two messages happen once; the last two happen for every query.",
+   "messages": [
+    "The connector logs in with the integration user's username and password, with the security token added to the password. Salesforce asks for the token because the call comes from outside the org's trusted networks.",
+    "If the login is accepted, Salesforce answers with a session id and the address of the org's server. The connector keeps both, so later calls don't need to log in again. Test Connection proves only this much.",
+    "Your SOQL query goes to that address with the session attached. Every name in it must be an API name, and the integration user must be allowed to see each field, or Salesforce answers 'No such column'.",
+    "Salesforce returns the matching records as a list: empty when nothing matches, one item for one match. Each record also carries its Id and type, even if you didn't ask for them."
+   ]
   }
  ]
 }

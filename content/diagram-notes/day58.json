@@ -93,6 +93,19 @@
     "C3": "Adding header=false to the output line drops that first line, leaving only data rows. Use it when the receiving system expects rows with no column names.",
     "C4": "To rename columns, map each item to new keys, for example employeeid: item.empid. The new key names become the CSV header."
    }
+  },
+  {
+   "hash": "d7c1e5c8b516",
+   "overview": "How one log line decides whether it appears. The Logger's level says how important the message is; the threshold for its category, set in log4j2.xml or Runtime Manager, decides whether it is written.",
+   "boxes": {
+    "L": "A Logger component runs because the flow reached it. It writes its message every time, tagged with the level chosen in the flow, here INFO. It does not know whether an error happened.",
+    "C": "Every line has a category: the Logger's own category field, or by default Mule's LoggerMessageProcessor. Connectors use their Java package names, such as org.mule.extension.http.",
+    "T": "The line's level is compared with the threshold set for its category, or for the nearest parent package. At an INFO threshold, INFO, WARN and ERROR pass; DEBUG and TRACE don't.",
+    "Drop": "Lines below the threshold are thrown away at almost no cost. That's why DEBUG Loggers can stay in the code and only appear when someone lowers that category's threshold.",
+    "A": "Lines that pass go to the appenders listed in log4j2.xml. With AsyncLogger this happens on a background thread, so the flow doesn't wait for the disk.",
+    "F": "The default appender writes the app's own file in the runtime's logs folder, named after the app and rolled over at 10 MB. This is the file you tail and grep on Linux.",
+    "CH": "On CloudHub, the platform collects the same lines for Runtime Manager's log viewer, which keeps a limited window. Long-term storage needs an appender to your own log system."
+   }
   }
  ]
 }

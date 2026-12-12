@@ -82,6 +82,19 @@
     "OD": "On Deleted Object fires when someone removes a file from the bucket.",
     "Flow2": "This flow gets information about the deleted object, such as its key, so you can log it or clean up related records."
    }
+  },
+  {
+   "hash": "eb7111201575",
+   "overview": "What happens on every call the S3 connector makes. The request is signed with the app's credentials and checked against IAM policies before S3 looks at the bucket and key at all.",
+   "boxes": {
+    "App": "Your flow calls Put Object, Get Object or List Objects. The connector configuration supplies the credentials and the region that every call will use.",
+    "Sign": "The connector signs the request with the secret key; the secret itself is never sent. A wrong or deleted key fails here, before any permission is checked.",
+    "IAM": "AWS checks the policies attached to the user or role, and the bucket's own policy, for this exact action, bucket and key. Least privilege means allowing only what the app needs.",
+    "Deny": "If no policy allows the action, the answer is AccessDenied. Without ListBucket permission, even a missing key comes back as AccessDenied instead of NoSuchKey.",
+    "Bucket": "An allowed request reaches the bucket, which lives in one region and has a name that is unique worldwide. The connector's region must match it.",
+    "Obj": "Inside the bucket there are only keys. The slashes in inbound/emp.json look like folders but are part of one name, and writing the same key again replaces the object.",
+    "Bytes": "What is stored is bytes plus metadata such as the content type. If no content type was stored, Mule may receive octet-stream and you need read() to parse it."
+   }
   }
  ]
 }

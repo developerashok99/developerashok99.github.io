@@ -21,6 +21,19 @@
     "S": "Reached when the price is above 140, for example 150. The script returns sell.",
     "H": "The final else: the price is between 100 and 140, for example 120. Without an else, DataWeave would complain, because every if needs an else."
    }
+  },
+  {
+   "hash": "d387a94e3765",
+   "overview": "What happens to a missing field as it moves through a script. DataWeave turns it into null and carries on; only operators fail on it, and default is how you stop that.",
+   "boxes": {
+    "Miss": "The input simply doesn't contain a field you expected, such as a middle name or a discount. Nothing has gone wrong yet, and in real data this is common.",
+    "Null": "Selecting the missing field gives null instead of an error. Selectors are null-safe, so the script keeps running and the null travels on to the next step.",
+    "Sel": "Selecting deeper from a null also gives null, so payload.customer.address.city is safe even when customer is missing. The problem is only postponed, not solved.",
+    "Fn": "Most core functions, such as upper, map, filter and flatten, have a Null version that returns null. So a missing array usually gives null further on rather than a failure.",
+    "Op": "Operators are strict. Joining with ++, adding with + or comparing with < fails when one side is null. This is where the class met the Unable to call ++ error.",
+    "Out": "If the null reaches the writer, it appears in the output as null, unless the output line uses skipNullOn. That can be correct, or it can hide a mapping mistake.",
+    "Fix": "Put default where a null meets an operator, in brackets: (payload.middle default \"\"). It replaces only null, so empty strings, empty arrays and false are kept as they are."
+   }
   }
  ]
 }

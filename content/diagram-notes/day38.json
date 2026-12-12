@@ -44,6 +44,31 @@
     "Tok": "No stored token, or it expired, so call the token endpoint with the client ID and secret. This is the slow, extra network call you want to avoid.",
     "Save": "Store the new token in Object Store with an expiry matching its lifetime, ideally a little shorter. The next requests reuse it until then."
    }
+  },
+  {
+   "hash": "69a96307e68d",
+   "overview": "How the HTTP Caching policy decides between a stored response and running the flow. The first question is whether the client asked it not to look, which is why the class test with Postman never hit the cache.",
+   "boxes": {
+    "In": "A GET or HEAD request arrives; other methods are never cached by default. The policy computes the caching key, by default the path without the query string.",
+    "NC": "With Follow HTTP Caching directives on, a Cache-Control: no-cache request skips the lookup. Postman sends this header by default, so in class every call went to the flow.",
+    "Flow": "The request runs through your flow as usual and your loggers print. This happens for the first call for a key, after an entry expires, or when the client sent no-cache.",
+    "Hit": "The policy looks for a stored, unexpired entry under this key. If the key misses an input that changes the answer, different callers can end up sharing one entry.",
+    "Cached": "The stored response goes back at once with an Age header showing how old it is. The flow does not run, so no loggers print: that is how you prove the cache works.",
+    "Store": "The flow's response is kept for the time to live if the response condition allows it. By default that includes 404 and 501; many teams cache only 200."
+   }
+  },
+  {
+   "hash": "37db61c9c82f",
+   "overview": "How a consumer gets a token from Auth0 and how the JWT Validation policy checks it without calling Auth0 on each request. Only the public keys are fetched, and only once per cache period.",
+   "messages": [
+    "The consumer uses the client credentials grant: it posts its client ID, secret and the audience of the API it wants to call to Auth0's token endpoint.",
+    "Auth0 returns an access token signed with its private key using RS256, with expires_in. The consumer should keep it until shortly before expiry, not ask for a new one per call.",
+    "The policy downloads Auth0's public keys from the JWKS URL and keeps them for 60 minutes by default. Each key's kid lets the policy pick the right one when keys rotate.",
+    "The consumer calls your API with the token, in the Authorization Bearer header or in the custom header the policy names. A missing token gets 400 at once.",
+    "The policy verifies the signature with the public key, then checks the claims such as exp and aud. A bad signature, an expired token or a wrong audience gets 401.",
+    "Only a token that passed every check lets the request through to your flow. Auth0 was not contacted for this request at all, which is the main gain over introspection.",
+    "Your flow answers as usual and the consumer gets 200. It can reuse the same token for further calls until the token expires."
+   ]
   }
  ]
 }

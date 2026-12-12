@@ -65,6 +65,19 @@
     "Server1": "The one or two servers that run Mule, here in a Mumbai data centre. Getting access needs a ticket and an approval, and that wait is normal.",
     "OtherServers": "The rest of the 100 or so servers belong to other teams, like the database or sales teams. You can't reach them, which limits damage if anyone's account is misused."
    }
+  },
+  {
+   "hash": "a5388d6702c1",
+   "overview": "The life of a standalone Mule runtime: what it reads once when it starts, what it deploys in which order, and how it keeps reacting to files you copy in afterwards. It explains why some changes need a restart and others don't.",
+   "boxes": {
+    "Start": "You start the runtime once with bin/mule start (or console to watch it). It is a long-running Java process; on a server it should be started by the operating system at boot.",
+    "Conf": "wrapper.conf becomes the JVM's start-up arguments, including -Dmule.env and the secure key. It is read only now, so editing it later needs a restart to take effect.",
+    "Dom": "Everything in domains/ is deployed before any app, so shared configurations such as a common HTTP listener are ready when the apps that use them start.",
+    "Apps": "Every app already in apps/ is deployed now, including ones that failed before. That is why the class saw a failed app retried on its own after each restart.",
+    "Watch": "After start-up the runtime keeps checking apps/ every few seconds. New JARs, replaced JARs and deleted anchor files are noticed without restarting anything.",
+    "Drop": "Copying a JAR into apps/ is the whole deployment. The runtime unpacks it into a folder with the app's name and removes the original JAR file.",
+    "Anchor": "<app-name>-anchor.txt appears only when deployment succeeded, so it is the quickest proof. A folder without it means a failure; deleting it undeploys the app cleanly."
+   }
   }
  ]
 }

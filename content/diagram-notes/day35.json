@@ -42,6 +42,19 @@
     "Still": "The class ended with the app still deploying. A hang like this usually means the app cannot finish connecting, not that the code is broken.",
     "Fix": "Day 36 found three causes: the keys must be client_id and client_secret, the instance ID had stray digits, and the app name clashed with an Exchange asset. Renaming meant changing both the project and its artifactId."
    }
+  },
+  {
+   "hash": "4b0faa82f72a",
+   "overview": "What a Mule app does on CloudHub between starting and enforcing its first policy. The app always calls API Manager, never the other way round, and the API is blocked until the policies are in place.",
+   "boxes": {
+    "Start": "The jar is running in its replica. It holds the Autodiscovery element, but it has not spoken to API Manager yet, so no policy is active at this point.",
+    "Creds": "The runtime proves it belongs to your organization with anypoint.platform.client_id and client_secret from the Properties tab. Misspelt keys or another org's values stop the pairing here.",
+    "Ask": "It names its API with the instance ID from Autodiscovery. One wrong digit, or another environment's ID, and API Manager has nothing to hand back, so the API stays Unregistered.",
+    "Pull": "API Manager sends the policies applied to that instance, with their settings. Later changes arrive the same way while the app runs, which is why adding a policy needs no redeploy.",
+    "Gate": "Until this moment Gatekeeper answered callers with 503 instead of letting them in unprotected. Once the policies are applied without errors, the listener opens for real traffic.",
+    "Active": "API Manager now lists the API as Active instead of Unregistered. That is your proof that the app and API Manager have paired and policies can be managed from the console.",
+    "Req": "Every request now passes the policy layer inside the same runtime before reaching your flow. A request rejected here never appears in your flow's loggers."
+   }
   }
  ]
 }

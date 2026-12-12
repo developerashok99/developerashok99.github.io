@@ -127,6 +127,20 @@
     "Restart": "The service was started again while the flow was paused in the debugger. On Linux that is sudo systemctl start mysql.",
     "Retry": "The reconnection strategy was still retrying, so once MySQL came back the connection succeeded and emp_id 1001 was inserted. No restart of the Mule app was needed."
    }
+  },
+  {
+   "hash": "c3291b96f6a4",
+   "overview": "The planned answer for each outcome of the POST's database insert. A temporary failure is retried by the reconnection strategy; permanent ones become a clear status for the caller. The 409 and 503 here are the recommended codes; the class used 400 and 500.",
+   "boxes": {
+    "Req": "A valid POST has passed the APIkit Router and reached the implementation flow, carrying the new employee in its body.",
+    "Ins": "The Insert sends the SQL and the values separately through input parameters, so a value can never change the query. The database now decides the outcome.",
+    "OK": "The row was written. The flow builds the final response and the caller gets 201 Created. This is also where a retried request ends once the database came back in time.",
+    "Dup": "The employee ID already exists, so the primary key refuses the row and the connector raises DB:QUERY_EXECUTION with MySQL's duplicate-entry message. Retrying would never help.",
+    "C409": "The handler answers 409 Conflict with a message you wrote, such as 'Employee 1000 already exists', and logs the database's own text instead of sending it to the caller.",
+    "Retry": "The database can't be reached, so the Standard reconnection strategy tries again a few times, by default 2 attempts 2 seconds apart. A short restart is survived without the caller noticing.",
+    "Conn": "Every attempt failed, so the connector raises DB:CONNECTIVITY ('Could not obtain connection from data source'). The problem is real and it is ours, not the caller's.",
+    "S503": "The handler answers 503 Service Unavailable (or 500 if your team prefers) telling the caller to try later, with the transaction ID so support can find the logs."
+   }
   }
  ]
 }

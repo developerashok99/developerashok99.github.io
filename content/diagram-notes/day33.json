@@ -71,6 +71,21 @@
     "Expire": "The access given may expire after a while, such as a week or 10 days, or the user may remove the app's access in their account settings.",
     "Repeat": "Only then does the user see the login and consent screens again. In between, the app reuses or refreshes its token quietly."
    }
+  },
+  {
+   "hash": "7fc8b57915fb",
+   "overview": "The authorization code grant with Zomato as the client and Facebook as authorization and resource server. The first five messages go through Ramesh's browser, the front channel; the last four are server-to-server calls the browser never sees.",
+   "messages": [
+    "Ramesh clicks the button on Zomato's page. Zomato wants permission to read a few profile details, not his Facebook password.",
+    "Zomato redirects the browser to Facebook's authorization endpoint with its client ID, redirect URI, scope and a random state value it remembers, so it can recognise the answer later.",
+    "Ramesh logs in on Facebook's own page and sees the consent screen listing what Zomato asked for. His password goes only to Facebook.",
+    "Facebook redirects the browser back to Zomato's registered redirect URI with a short-lived, single-use code and the same state. The code can be seen in the browser, so on its own it must be useless.",
+    "The browser delivers the code to Zomato's backend. Zomato checks that the state matches the one it sent; if not, it drops the response as a possible forgery.",
+    "Over a direct HTTPS call, Zomato's backend sends the code with its client ID and secret to the token endpoint. A thief with only the code can't do this step.",
+    "Facebook returns the access token, its type (Bearer), its lifetime in seconds and often a refresh token. None of this passes through the browser.",
+    "Zomato calls Facebook's API with Authorization: Bearer and the token. The API checks the token is valid and has the right scope before answering.",
+    "Facebook returns only what the scope allows, such as name and email. Zomato can read the profile but can't change Ramesh's details, because nobody granted that."
+   ]
   }
  ]
 }

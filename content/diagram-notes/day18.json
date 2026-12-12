@@ -67,6 +67,17 @@
     "CorrID": "Each request carries a unique correlation ID, sent in a header such as x-correlation-id or created by Mule if missing. Mule adds it to every log line for that request, so searching for it is exact.",
     "Trace": "Search for the one ID and you get every log line from that request, from arrival to error, without lines from the hundreds of other requests running at the same time."
    }
+  },
+  {
+   "hash": "0bf1d8c512a6",
+   "overview": "A quick way to decide what to change when a CloudHub app misbehaves. Each kind of symptom points at a different setting, and choosing the wrong one costs vCores without fixing anything.",
+   "boxes": {
+    "S": "Start from the symptom you can see in the logs or monitoring, not from a guess. Big messages failing, busy hours failing, outages during restarts and failures right after deployment have different causes.",
+    "U": "Vertical scaling: a bigger vCore size gives each copy more heap. Use it when large payloads cause out-of-memory errors, after checking the flow isn't loading everything into memory at once.",
+    "O": "Horizontal scaling: more workers or replicas share the requests in turn. Use it when the app is slow or times out only at busy times while memory looks healthy.",
+    "H": "High availability: with one copy, every restart or crash is an outage. Two or more copies, spread across data centres, keep answering while one is replaced.",
+    "C": "If the first request after deploying fails, size and count are not the problem. Compare headers, property values and runtime versions with your local run; the class's Binary payload error belongs here."
+   }
   }
  ]
 }

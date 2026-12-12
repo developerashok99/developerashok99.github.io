@@ -60,6 +60,18 @@
     "St2": "Step 2 with ONLY_FAILURES catches customers that failed in Step 1 and inserts them into a separate table, so the team can fix and resend them.",
     "OC": "On Complete runs once at the end with the summary: how many customers loaded, succeeded and failed. A good place to log it or send a report."
    }
+  },
+  {
+   "hash": "09b4d919ca5a",
+   "overview": "The path of each record through a batch job. Records are queued on disk first, then each one moves through the steps on its own, with its own success or failure status. On Complete sees only the totals.",
+   "boxes": {
+    "In": "A list reaches the Batch Job, for example customers read from a CSV and turned into Java. The flow that started the job does not wait for the results.",
+    "Load": "The Load and Dispatch phase splits the list into records and writes them to a persistent queue. This is what lets the job resume after a restart.",
+    "S1": "Threads take blocks of records, 100 by default, and run each record through the first step, here a database insert. A record that throws an error is marked failed.",
+    "S2": "Records that succeeded go on to the next step. With the default Accept Policy, NO_FAILURES, failed records skip it automatically.",
+    "SF": "A step with Accept Policy ONLY_FAILURES receives only the failed records. This is where you write them to an error table so someone can fix the data.",
+    "OC": "When every record is done, On Complete gets a summary: loaded, processed, successful and failed counts. It never sees individual records or their variables."
+   }
   }
  ]
 }

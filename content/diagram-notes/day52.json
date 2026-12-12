@@ -49,6 +49,18 @@
     "SF": "Salesforce Create inserts only the new employees. Sending an old one again would fail or create a duplicate, which is why the filter matters.",
     "St": "Store saves the highest ID just sent, for example 104, as the new watermark. Tomorrow's run starts from there and picks up 105 onwards. Use a persistent store, or a restart resets it to 99."
    }
+  },
+  {
+   "hash": "3e5fc5198031",
+   "overview": "How to choose between a transient and a persistent object store. Ask what it costs if the value disappears on a restart: if it is just one extra call, keep it in memory; if it means wrong or duplicate data, keep it persistent.",
+   "boxes": {
+    "V": "Something an app must remember between requests or runs, such as an access token or the last employee ID a scheduled sync processed.",
+    "Q": "The deciding question. Imagine the app restarts right now and the value is gone. Would the next request just do a bit more work, or would the data go wrong?",
+    "T": "Right for values you can get back cheaply, like a token: losing it costs one call to the token server. In exchange every read is a fast memory lookup.",
+    "P": "Right for values nobody can give back, like a watermark: losing it makes the next run start from the default and resend everything, creating duplicates.",
+    "TM": "A transient store lives in the app's memory, one copy per worker or node. It is cleared on every restart or redeploy, and never written to disk.",
+    "PD": "On your own server a persistent store is files on disk. On CloudHub it is Object Store v2, a shared cloud service with a 10 MB value limit and a rolling 30-day TTL."
+   }
   }
  ]
 }

@@ -33,6 +33,18 @@
     "Run": "Now every suite runs together: the main-flow, implementation and error tests, 18 in total, all green. If one fails, open it in the MUnit view to see which assert broke.",
     "Rep": "Generate the coverage report to see 100%. It shows coverage per XML file and per flow. Real projects usually ask for about 80%, so don't panic if you can't reach 100%."
    }
+  },
+  {
+   "hash": "ed72e501a4a6",
+   "overview": "Three ways an error test can check its result when the flow's handler uses On Error Propagate. Only two of them work, which explains why the class's assertion-only DB:CONNECTIVITY test kept failing.",
+   "boxes": {
+    "M": "Mock when on the APIkit Router returns an error instead of a payload, so the flow behaves as if a real request had been rejected. No real bad request is needed.",
+    "H": "The common error handler's matching branch runs: it logs and builds the error response, then re-raises the error, so it leaves the flow called by the test.",
+    "Q": "Which check works depends on the error leaving the Flow Reference. The test can expect the error, ignore it, or catch it before validating.",
+    "A": "With expectedErrorType set, the test expects to end in that error. The propagated error matches, so the test passes. This is how the ten copied tests went green.",
+    "B": "With assertions only, the propagated error ends the test early and MUnit skips the Validation section, so the asserts never run and the test is reported as an error.",
+    "C": "A Try with On Error Continue around the Flow Reference, inside Execution, catches the error. Execution ends normally and the asserts on status or logging can run."
+   }
   }
  ]
 }

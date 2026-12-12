@@ -57,6 +57,17 @@
     "C": "Each approved request shows under Contracts in API Manager, such as consumer-1 Approved. Revoke the contract and that client ID stops working at the gateway.",
     "MyApps": "The consumer can see its secret later under Exchange, My applications. Callers then send client_id and client_secret headers, or whatever header names the policy is set to."
    }
+  },
+  {
+   "hash": "4a01254dcb0b",
+   "overview": "Where Basic Authentication and Client ID Enforcement do their work: in the policy layer of the runtime, before the flow. A failed check is answered there, so your flow and its loggers never see it.",
+   "messages": [
+    "The consumer sends its request with credentials in a header: a Basic username and password, or a client ID and secret. Over HTTPS, nobody on the way can read them.",
+    "The policy layer checks them. Basic Authentication compares with the one pair stored in the policy; Client ID Enforcement looks for an approved contract for that client ID.",
+    "If the check fails, the policy layer answers 401 itself, with a WWW-Authenticate header. The flow never runs, which is why the app's logs stay empty during failed calls.",
+    "Only a request that passes the check is handed to your flow, just as if no policy existed. Your flow needs no code at all for either policy.",
+    "The flow builds its normal response, and the caller gets 200. From the caller's side, a protected API looks the same as before, as long as the credentials are right."
+   ]
   }
  ]
 }

@@ -51,6 +51,20 @@
     "IO": "For blocking calls, threads spend time waiting, so you can run more of them than cores. Use cores divided by (1 minus the blocking factor), where the factor is the share of time spent waiting.",
     "Ex": "4 cores, and each 400 ms call waits 100 ms: the factor is 0.25. 4 / 0.75 is about 5.3, so about 5 threads. In an interview, say you use this formula, not a random 100 or 200."
    }
+  },
+  {
+   "hash": "a014db910e41",
+   "overview": "A quick way to choose how to process a list of records, based on what each record needs. Each answer trades something: detail, order or memory, for speed.",
+   "boxes": {
+    "S": "A request or file brings a list of records, such as employees to insert. The right tool depends on what has to happen to each one.",
+    "Q1": "First ask whether you only need to change the data itself, such as renaming fields or doing arithmetic, with no call to another system per record.",
+    "M": "For pure data changes, one Transform with map returns the new list in a single step. No loop scope is needed, and you get a usable output.",
+    "Q2": "If a call is needed, ask whether the connector can take many records in one call, like Bulk insert or Salesforce Create with up to 200.",
+    "B": "Cut the list into chunks with For Each's Batch Size and send each chunk in one call. Far fewer round trips, but one error covers the whole chunk.",
+    "Q3": "If each record needs its own call, ask whether the records must be handled in their original order, or whether only the total time matters.",
+    "F": "For Each handles one record at a time, in order, on one thread. Slowest, but predictable, and variables collect per-record results easily.",
+    "P": "Parallel For Each runs several records at once and returns all results in the original order. Set max concurrency to what the database or API can handle."
+   }
   }
  ]
 }
