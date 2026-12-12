@@ -97,6 +97,11 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - Its diagrams get explanations in `content/diagram-notes/<lesson>.json` like the detailed notes; `scripts/diagram-notes.mjs` and the unit test read both files.
 - How to write one: `~/Downloads/job-pilot/briefs/deep-dive-style.md` (shape, accuracy rules, links, diagram explanations, the On Linux rule). Mistakes the writers found in the class notes: `~/Downloads/job-pilot/briefs/2026-12-13-deep-dive-all-days.md`. Facts are checked against docs.mulesoft.com; no error text is invented. Tests: "deep dive notes" in `tests/e2e/site.spec.ts`.
 
+### Notes width (app 1.27)
+
+- On the Videos and podcast pages the notes text fills the whole notes column, with the playlist shown or hidden (the 72-character reading measure of the notes pages doesn't apply there). A container query on `.video-notes` makes the text a little larger with more line spacing from 900 px and 1300 px column widths. The level tabs (Simple · Detailed · Super-detailed · Deep dive) are always one row.
+- Notes pages default to **Wide**: `data-width` is "wide" unless prefs `width` is "narrow" (Comfortable; set by the notes "Wide" button or Preferences). In Wide the lesson notes pages drop the 1460px page cap and the 48rem/72ch measure, and the text grows on wide cards (container query on `.article`). The old stored value "normal" counts as wide. Test: "on a big screen with the menu collapsed, a notes page uses the whole width". Tests: "under a video the notes text uses the whole notes column…" and the Deep dive video test in `site.spec.ts`.
+
 ### Notes on phones
 
 - At ≤800px the notes use about 90% of the screen width. The rules at the end of `global.css` set a smaller page margin, card padding and list/quote indents (it was about 75%). Tested by the e2e test "the notes text uses most of a phone's width…".
@@ -186,7 +191,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 26 / versionName "1.26"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 27 / versionName "1.27"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -197,7 +202,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.26** (1.5–1.11 were skipped).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.27** (1.5–1.11 were skipped).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk

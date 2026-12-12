@@ -81,7 +81,7 @@ const crumb = nav ? CRUMB[nav] : title;
           var dark = p.theme ? p.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
           var r = doc.documentElement;
           r.dataset.theme = dark ? "dark" : "light";
-          r.dataset.width = p.width === "wide" ? "wide" : "normal";
+          r.dataset.width = p.width === "narrow" ? "normal" : "wide"; // notes use the full width unless you chose Comfortable
           r.dataset.nav = p.nav === "collapsed" ? "collapsed" : "open";
           r.dataset.playlist = p.videoPlaylist === "hidden" ? "hidden" : "shown";
           if (p.scale) r.style.setProperty("--read-scale", String(p.scale));

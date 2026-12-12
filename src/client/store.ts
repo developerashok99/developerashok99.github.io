@@ -241,7 +241,8 @@ export function clearAll(keepPrefs = true) {
 
 export interface Prefs {
   theme?: "light" | "dark";
-  width?: "normal" | "wide";
+  /** "narrow" = Comfortable (short lines). Unset, "wide" and the old default "normal" all mean full width. */
+  width?: "normal" | "wide" | "narrow";
   scale?: number;
   lessonNav?: "shown" | "hidden";
   /** Videos tab: play the next video when one ends (default on) */

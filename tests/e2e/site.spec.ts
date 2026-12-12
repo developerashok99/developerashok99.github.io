@@ -70,6 +70,36 @@ test.describe("deep dive notes", () => {
     await expect(page.locator("[data-notes-body] h2").first()).toContainText("The problem in one minute", { timeout: 20_000 });
   });
 
+  test("under a video the notes text uses the whole notes column, with the playlist shown or hidden", async ({ page }) => {
+    test.skip(page.viewportSize()!.width <= 800, "wide screens (phones are covered by the phone width test)");
+    await page.goto("videos/day14/");
+    await page.getByRole("tab", { name: "Deep dive" }).click();
+    const ratio = () => page.evaluate(() => {
+      const body = document.querySelector("[data-notes-body]")!;
+      const p = body.querySelector(":scope > p")!;
+      return p.getBoundingClientRect().width / body.getBoundingClientRect().width;
+    });
+    await expect.poll(ratio, { timeout: 20_000 }).toBeGreaterThan(0.97);
+    await page.getByRole("button", { name: /Hide playlist/ }).click();
+    await expect.poll(ratio).toBeGreaterThan(0.97);
+  });
+
+  test("on a big screen with the menu collapsed, a notes page uses the whole width", async ({ page }) => {
+    test.skip(page.viewportSize()!.width !== 1440, "checked once, on a 1900px screen");
+    await page.setViewportSize({ width: 1900, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("mls.prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("mls.prefs") || "{}"), nav: "collapsed" })));
+    await page.goto("lessons/day14/deep-dive/");
+    const m = await page.evaluate(() => {
+      const main = document.querySelector("main")!.getBoundingClientRect();
+      const card = document.querySelector(".card.article")!.getBoundingClientRect();
+      const p = document.querySelector("article.prose > p")!.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(document.querySelector(".card.article")!).paddingLeft);
+      return { gapLeft: card.left - main.left, fill: p.width / (card.width - 2 * pad) };
+    });
+    expect(m.gapLeft, "no empty strip between the menu and the notes").toBeLessThan(60);
+    expect(m.fill, "the text fills the card").toBeGreaterThan(0.97);
+  });
+
   test("the Deep dive page has no accessibility violations", async ({ page }) => {
     test.skip(page.viewportSize()!.width !== 1440, "checked once, at desktop width");
     await page.goto("lessons/day14/deep-dive/");
@@ -358,10 +388,15 @@ test.describe("notes", () => {
 
   test("text size and width preferences persist", async ({ page }) => {
     await page.goto("lessons/day04/simple/");
+    // the notes use the full width by default; the Wide button switches to short lines and back
+    await expect(page.locator("html")).toHaveAttribute("data-width", "wide");
     await page.getByRole("button", { name: /^A\+/ }).click();
     await page.getByRole("button", { name: /Wide/ }).click();
     await page.reload();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--read-scale").trim())).toBe("1.1");
+    await expect(page.locator("html")).toHaveAttribute("data-width", "normal");
+    await page.getByRole("button", { name: /Wide/ }).click();
+    await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-width", "wide");
   });
 
@@ -494,14 +529,14 @@ test.describe("revision studio and preferences", () => {
     await page.getByRole("button", { name: "Dark", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.getByRole("button", { name: "120%" }).click();
-    await page.getByRole("button", { name: "Wide", exact: true }).click();
+    await page.getByRole("button", { name: "Comfortable", exact: true }).click();
     const auto = page.getByRole("switch", { name: "Play the next video automatically" });
     await expect(auto).toHaveAttribute("aria-checked", "true");
     await auto.click();
     await expect(auto).toHaveAttribute("aria-checked", "false");
     await page.goto("lessons/day04/simple/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.locator("html")).toHaveAttribute("data-width", "wide");
+    await expect(page.locator("html")).toHaveAttribute("data-width", "normal");
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--read-scale").trim())).toBe("1.2");
     await page.goto("videos/day04/");
     await expect(page.locator("[data-video-autoplay]")).not.toBeChecked();

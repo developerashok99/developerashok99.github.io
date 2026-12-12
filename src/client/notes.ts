@@ -101,7 +101,7 @@ export function setupNotes() {
   widthBtn?.addEventListener("click", () => {
     const wide = root.dataset.width !== "wide";
     root.dataset.width = wide ? "wide" : "normal";
-    setPrefs({ width: wide ? "wide" : "normal" });
+    setPrefs({ width: wide ? "wide" : "narrow" });
     renderWidth();
   });
   renderWidth();

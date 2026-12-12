@@ -15,7 +15,7 @@ export function setupPreferences() {
     const p = prefs();
     press("[data-pref-theme]", (b) => (b.dataset.prefTheme || undefined) === p.theme);
     press("[data-pref-scale]", (b) => Number(b.dataset.prefScale) === (p.scale ?? 1));
-    press("[data-pref-width]", (b) => b.dataset.prefWidth === (p.width === "wide" ? "wide" : "normal"));
+    press("[data-pref-width]", (b) => b.dataset.prefWidth === (p.width === "narrow" ? "normal" : "wide"));
     page.querySelector("[data-pref-autoplay]")?.setAttribute("aria-checked", String(p.videoAutoplay !== false));
     page.querySelector("[data-pref-podautoplay]")?.setAttribute("aria-checked", String(p.podcastAutoplay !== false));
     page.querySelector("[data-pref-ytcontrols]")?.setAttribute("aria-checked", String(p.playerControls === "youtube"));
@@ -43,9 +43,9 @@ export function setupPreferences() {
     }, { signal }));
   page.querySelectorAll<HTMLElement>("[data-pref-width]").forEach((b) =>
     b.addEventListener("click", () => {
-      const width = b.dataset.prefWidth === "wide" ? "wide" : "normal";
-      root.dataset.width = width;
-      setPrefs({ width });
+      const wide = b.dataset.prefWidth === "wide";
+      root.dataset.width = wide ? "wide" : "normal";
+      setPrefs({ width: wide ? "wide" : "narrow" });
       render();
     }, { signal }));
   page.querySelectorAll<HTMLElement>("[data-pref-new]").forEach((b) =>

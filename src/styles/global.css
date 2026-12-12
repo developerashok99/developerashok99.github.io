@@ -917,6 +917,29 @@ figure.code pre { margin: 0; padding: 0.9rem 1rem; overflow-x: auto; font: 0.86e
 .video-notes__jump select { max-width: 32rem; }
 .video-notes__body { max-width: none; }
 .video-notes__body:focus { outline: 0; }
+/* Under a video the text uses the whole notes column (playlist shown or hidden), not the 72-character reading
+   measure of the notes pages: you read beside the video, and a narrow strip left most of the card empty.
+   So long lines stay easy to follow, the text grows a little and gets more line spacing as the column widens. */
+.video-notes { container-type: inline-size; }
+/* Notes pages in Wide (the default): the page drops its 1460px cap, so with the menu collapsed or a big screen the
+   card runs from the menu to the edge instead of sitting centred between empty strips; the text fills the card
+   (no 48rem / 72ch measure) and, like the notes under a video, grows a little with more line spacing on wide cards. */
+:root[data-width="wide"] .lesson-page:is([data-view="simple"], [data-view="detailed"], [data-view="super"], [data-view="deep"]) { max-width: none; }
+:root[data-width="wide"] .lesson-page .article { container-type: inline-size; }
+@container (min-width: 900px) {
+  :root[data-width="wide"] .article .prose { font-size: calc(1.125rem * var(--read-scale)); line-height: 1.85; }
+}
+@container (min-width: 1300px) {
+  :root[data-width="wide"] .article .prose { font-size: calc(1.2rem * var(--read-scale)); line-height: 1.9; }
+}
+.video-notes .video-notes__body.prose > :is(p, ul, ol, blockquote) { max-width: none; } /* beats the 72ch rule (:root:not(...) .prose > p) */
+@container (min-width: 900px) {
+  .video-notes__body.prose { font-size: calc(1.125rem * var(--read-scale)); line-height: 1.85; }
+  .video-notes__body.prose li + li { margin-top: 0.35em; }
+}
+@container (min-width: 1300px) {
+  .video-notes__body.prose { font-size: calc(1.2rem * var(--read-scale)); line-height: 1.9; }
+}
 @media (max-width: 800px) { .video-notes { padding: 1rem; } }
 .video-frame { box-shadow: var(--shadow); }
 .video-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem 1rem; margin: 0.9rem 0 0.5rem; }
