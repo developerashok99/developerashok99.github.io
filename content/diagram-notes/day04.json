@@ -196,6 +196,19 @@
     "Exp2": "This Experience API only shows shipment status exactly as the tracking system gives it. There is nothing to combine or change.",
     "Sys2": "The tracking System API already returns what the screen needs. A Process API in between would just pass data through and waste resources, so an architect may choose to skip it."
    }
+  },
+  {
+   "hash": "103f11e4bdc8",
+   "overview": "The questions most teams ask when a new consumer needs data, in API-led order: make sure every back end has its System API, add a Process API only for real logic, and give each consumer its own Experience API.",
+   "boxes": {
+    "Need": "A consumer, such as a mobile app or a partner, needs something new. Before building anything, look in Exchange for APIs that already provide part of it.",
+    "Sys": "Is there already one System API for every back end involved? This layer is the one worth having almost always, because it hides each system's login and quirks in one place.",
+    "BuildS": "Build the missing System API once, for the system and not for this consumer, so the next project can reuse it instead of connecting to the back end again.",
+    "Logic": "Does the need combine several systems or apply business rules? This is the question that decides whether a Process API earns its cost.",
+    "Proc": "Put the combining and the rules in a Process API, or reuse one that exists, so that web and mobile do not each keep their own copy of the logic.",
+    "Skip": "With one back end and no rules, the Experience API can call the System API itself. A Process API here would only forward calls, adding a hop and a deployment to pay for.",
+    "Exp": "The Experience API shapes the answer for this one consumer: the fields, the format and the security it needs. A second consumer gets its own Experience API and reuses the layers below."
+   }
   }
  ]
 }

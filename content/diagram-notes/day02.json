@@ -96,6 +96,19 @@
     "S5": "After go-live you watch logs and monitoring so you notice errors and slowness before users complain.",
     "BT": "The service company's business analysts and a technical architect run those workshops. They turn what Airtel says into something buildable and decide early which systems and APIs will be needed."
    }
+  },
+  {
+   "hash": "057ef9751bfc",
+   "overview": "Every Mule flow has one source, and that source decides who is waiting for the result. The three common answers lead to three different ways of building and watching a flow.",
+   "boxes": {
+    "Q": "The first design question for any flow. The answer picks the source component at the top, and with it where errors go and how the flow is tested.",
+    "L": "An HTTP Listener starts the flow when a request arrives. This is what makes the flow an API: something outside calls it on demand.",
+    "S": "A Scheduler starts the flow on a timer or a cron expression. Watch its time zone: on CloudHub it runs in UTC unless you set one.",
+    "M": "A queue listener or a file source starts the flow when a message lands or a file appears. The sender has already handed the work over and gone.",
+    "LR": "The caller is held open until the flow answers, so the flow must be quick, and any error becomes an HTTP status code the caller sees.",
+    "SR": "No one sees the result of a scheduled run. If it fails, only your logs and alerts will tell anyone, so an error handler with an alert is part of the job.",
+    "MR": "Because the sender is not waiting, the two systems no longer need to be up at the same time. A slow or broken target causes a delay, not a lost request."
+   }
   }
  ]
 }

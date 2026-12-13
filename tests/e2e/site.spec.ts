@@ -43,7 +43,7 @@ const PAGES = [
 ];
 
 test.describe("deep dive notes", () => {
-  test("Day 14 has a Deep dive tab with its own page; lessons without one show no tab", async ({ page }) => {
+  test("Day 14 has a Deep dive tab with its own page, and so do Day 1 and the interview parts", async ({ page }) => {
     await page.goto("lessons/day14/");
     const tabs = page.getByRole("navigation", { name: "Lesson resources" });
     await tabs.getByRole("link", { name: "Deep dive" }).click();
@@ -55,9 +55,13 @@ test.describe("deep dive notes", () => {
     await expect(toSuper.first()).toBeVisible();
     // its diagram has our explanations like the detailed notes' diagrams
     await expect(page.locator(".mermaid-block[data-explain]")).toHaveCount(1);
-    // Days 1–13 have no Deep dive yet
-    await page.goto("lessons/day13/");
-    await expect(page.getByRole("navigation", { name: "Lesson resources" }).getByText("Deep dive")).toHaveCount(0);
+    // every lesson has one now (Days 1–13 and the interview parts since app 1.29)
+    for (const id of ["day01", "interview-part2"]) {
+      await page.goto(`lessons/${id}/`);
+      await page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Deep dive" }).click();
+      await expect(page).toHaveURL(new RegExp(`lessons/${id}/deep-dive/$`));
+      await expect(page.locator("article.prose h2").first()).toBeVisible();
+    }
   });
 
   test("the notes under the Day 14 video offer the Deep dive too", async ({ page }) => {

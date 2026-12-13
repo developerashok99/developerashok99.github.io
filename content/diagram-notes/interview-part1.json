@@ -1,157 +1,170 @@
 {
- "lesson": "interview-part1",
- "diagrams": [
-  {
-   "hash": "66f97a7d0d2a",
-   "overview": "The road from your résumé to a technical interview. There are two gates, and failing either one means no interview, so both deserve preparation.",
-   "boxes": {
-    "R": "Your résumé and Naukri profile are the first things a recruiter sees, usually for only a minute or two. They must show the right keywords quickly, or you are passed over.",
-    "S": "The recruiter decides from a quick scan whether your profile matches the job. In a busy market almost any MuleSoft résumé gets calls; in a tough one, yours has to stand out.",
-    "C": "A short phone call about your experience, current package and expected salary. The recruiter is also judging how clearly and confidently you speak, so answer in full sentences.",
-    "I": "If you sound unsure about your own experience or numbers, the recruiter may not forward you. Practising written answers to the common questions makes this gate easy.",
-    "T": "Only after both gates do you meet a technical interviewer. Everything else in this lesson prepares you for this stage.",
-    "X": "You land here if the résumé doesn't get shortlisted or the call goes badly. Sometimes it isn't you at all: jobs get put on hold or were never real."
-   }
-  },
-  {
-   "hash": "cb98ad0442d3",
-   "overview": "The order of sections in the model MuleSoft résumé, top to bottom. The most eye-catching facts come first because a recruiter may stop reading early.",
-   "boxes": {
-    "H": "Your name, contact details and certification badges. Putting MuleSoft certifications at the very top makes a certified candidate stand out within seconds.",
-    "O": "One line about the work you want. Saying enterprise integration instead of only MuleSoft keeps you open to similar roles with tools like Boomi.",
-    "P": "The longest and most important part. Each point is a keyword a recruiter searches for and also a hint to the interviewer about what to ask, so list only areas you can really talk about.",
-    "TS": "A table of tools and skills grouped by category, for a recruiter who has no time to read sentences. RAML goes under ESB skills because it is a modeling language.",
-    "A": "Few résumés have this, so it gets noticed. Use numbers, like 40 percent less processing time, and keep only the ones you can explain in detail if asked.",
-    "E": "Your companies, dates and education. The dates here must match the project durations below, or an interviewer will notice the gap.",
-    "PR": "At least two MuleSoft projects, each with client, duration, domain, role, environments, team size, a short description and your responsibilities. Interviewers pick questions from here.",
-    "D": "A short closing statement that the details are true. It is a formality, but leaving it off can look incomplete to some recruiters."
-   }
-  },
-  {
-   "hash": "198e69b2435a",
-   "overview": "Two sides of every keyword. Recruiters search for words, and interviewers then ask about the words you wrote, so the list must be both searchable and honest.",
-   "boxes": {
-    "K": "Recruiters type words from the job description into Naukri or LinkedIn. If your profile doesn't contain those words, it doesn't appear, however good you are.",
-    "K1": "Use both names, Mule ESB developer and MuleSoft developer, because job posts use either one. Missing one form means missing some searches.",
-    "K2": "Name each Anypoint Platform component separately. Most résumés never list them, so a job description asking for API Manager or Runtime Manager will match yours.",
-    "K3": "Write REST, RESTful API and web services in different places instead of repeating one phrase. Different recruiters search with different forms of the same idea.",
-    "K4": "API-led, RAML, DataWeave and MUnit are core MuleSoft skills that most job posts mention. Each one also tells the interviewer a topic you are ready for.",
-    "L": "Whatever you put on the résumé becomes the menu the interviewer orders from. A long list of tools you barely know creates questions you can't answer.",
-    "Q": "Interviewers mostly ask within the areas you named. That gives you some control: list topics you are strong in and the questions tend to stay there.",
-    "Rule": "Keep a skill only if you can answer at least half of the questions about it. If something you didn't list comes up, say honestly that you haven't used it but are willing to learn."
-   }
-  },
-  {
-   "hash": "0fa9793928a1",
-   "overview": "How one project entry on the résumé is built: a header row of facts, then a short description, the connectors, and your responsibilities.",
-   "boxes": {
-    "C": "The client's name, for example ABC Bank. Using a placeholder name is common when the real client is confidential.",
-    "Du": "Start and end dates of the project. They must line up with the dates in your experience section, or the interviewer will ask why they don't match.",
-    "Do": "The business area, such as banking and financial services or retail. Some companies hire for domain knowledge, so this helps you match their posts.",
-    "Ro": "Your title on that project, such as MuleSoft Developer. For a non-MuleSoft project, like Mainframes, give the real role.",
-    "En": "The environments the project used: Dev, SIT, UAT, Prod and, for banks, DR for disaster recovery. Be ready to explain DR, because banks care a lot about it.",
-    "Ts": "How many people were on the team, for example 10 or 3. It gives context for how much of the work you did yourself.",
-    "Desc": "Three to six lines on what the system does at a high level, like a paperless digital lending platform for partners. Keep it short; you'll explain more in the interview.",
-    "Header": "These six facts together form the project header. A recruiter can read them in seconds and understand the project before reading anything else.",
-    "Conn": "Optionally, name the source and target systems and connectors, such as Salesforce and Database. It shows the real integrations you handled.",
-    "Resp": "Five or six points on what you did: development, error handling, security, testing with QA, code reviews. Reword them for each project so they don't look copied."
-   }
-  },
-  {
-   "hash": "c9df6d57f9b9",
-   "overview": "How to apply by email when you find a recruiter's address. The cover letter goes in the email body, in four short paragraphs, under a clear subject line.",
-   "boxes": {
-    "Mail": "Recruiters often share their email in LinkedIn posts or Naukri listings. Writing to them directly can get your résumé read sooner than a portal application.",
-    "CL": "Write the cover letter straight in the email body, not as another attachment. Change the recruiter's name for every email so it doesn't look mass-produced.",
-    "P1": "Start by saying you are interested in the role and give your total and MuleSoft experience. The recruiter learns in one line whether you fit the level.",
-    "P2": "Then the technical side: your domains like banking and retail, the Anypoint tools you use, and Mule 4.x. Keep it to the skills the job asks for.",
-    "P3": "A line on working with teams and stakeholders and helping others. Leave out any mentoring claim you can't back up in an interview.",
-    "P4": "Say your résumé is attached and close politely with your name and contact. Check the attachment is really there before you press send.",
-    "Sub": "A subject like Application for MuleSoft Developer followed by your name tells the recruiter what the email is before opening it, and makes it easy to find later."
-   }
-  },
-  {
-   "hash": "ec3a65ef43a2",
-   "overview": "How most technical interviews open. The first three questions are predictable, and your answers decide which topics the interviewer moves to next.",
-   "boxes": {
-    "G": "Greet using the interviewer's time of day, not yours, and chat for a minute or two. It relaxes both of you before the questions start.",
-    "Q1": "Give a set order: total experience, relevant experience, certification, projects, versions, connectors and components, API-led and tools. Calling your work end-to-end implementations sounds clearer than projects.",
-    "Q2": "Explain one real project: what it does, the systems involved, how many APIs, the security used and the test coverage. Use your own numbers and be ready for follow-ups.",
-    "Q3": "Walk through your daily work from a Jira story to production. Five or six steps said confidently is enough; you don't need every detail.",
-    "Steer": "After these answers, the interviewer usually asks about the things you mentioned. Name the areas you are strongest in, like connectors or security, and the questions tend to follow."
-   }
-  },
-  {
-   "hash": "463ecd20dea1",
-   "overview": "A developer's full workflow for one story, from Jira to support after go-live. This is the answer to the roles and responsibilities question; note the two loops where work goes back.",
-   "boxes": {
-    "J": "Work starts when a Jira story is assigned to you, for example add a new resource to the loyalty API. Enhancements to existing APIs follow the same path.",
-    "Doc": "Read the functional and technical documents first. Anything unclear, you ask the lead, architects or business analysts before building, because fixing a misunderstanding later costs much more.",
-    "RAML": "Design the contract in Design Center: the resources, methods and data types. You do this before any code so everyone agrees on what the API will look like.",
-    "FB": "The business side reviews the spec. If they ask for changes, you go back and update the RAML; only when they confirm do you move on.",
-    "Imp": "Import the spec into Anypoint Studio from Design Center or Exchange. APIkit generates a flow per resource and method, and you fill in the logic.",
-    "MU": "Test locally, for example with Postman, and write MUnit tests. The usual target is around 80 percent coverage so the build pipeline accepts it.",
-    "Rev": "A teammate reviews your code first, then an architect. They check standards like error handling, logging and security before anything is deployed.",
-    "Dev": "Deploy to the Dev environment and test there. This catches problems that only appear outside your laptop, like wrong properties or network access.",
-    "SIT": "In SIT, the QA team tests and raises bugs. You fix them and they test again, looping until they are satisfied and sign off.",
-    "UAT": "Business users test in UAT to confirm it does what they need. Their sign-off is the business approval to go further.",
-    "Perf": "Performance testing checks the API under realistic load. It shows whether the worker size is enough or needs scaling before going live.",
-    "Prod": "The release goes to production, where real customers use it. Deployment is usually through the CI/CD pipeline, not by hand.",
-    "HC": "For 15 to 30 days after go-live, the development team watches closely and fixes problems fast. Only then does normal support take over.",
-    "KT": "You hand over knowledge to QA, new team members and production support, and write it up in Confluence, so others can run and fix the API without you."
-   }
-  },
-  {
-   "hash": "59b6d466688d",
-   "overview": "How the terms relate: every web service is an API, and a web service comes in two main styles, REST and SOAP. Start answers with the full forms of the abbreviations.",
-   "boxes": {
-    "API": "An API is code that lets two or more systems talk and exchange data, like a mobile app asking a bank's system for your balance.",
-    "WS": "A web service is an API that works over the internet or a network, using protocols like HTTP. So every web service is an API, but not every API is a web service.",
-    "REST": "REST, Representational State Transfer, is an architectural style over HTTP. It can send JSON, XML, HTML or text, uses RAML as its contract in MuleSoft, and supports caching, so it is lighter and more popular.",
-    "SOAP": "SOAP, Simple Object Access Protocol, is a strict protocol that uses only XML and a WSDL contract. It is heavier, but chosen where strong built-in security and standard communication matter."
-   }
-  },
-  {
-   "hash": "7d3886a3db67",
-   "overview": "A quick way to choose between the two kinds of parameters. Ask whether you are narrowing down a list or pointing at one exact thing.",
-   "boxes": {
-    "Need": "Decide by what the caller wants. A list that should be filtered, sorted or split into pages means a query parameter; one specific record means a URI parameter.",
-    "QP": "Query parameters come after the question mark at the end of the URL. /accounts?status=active returns all active accounts, and you can add more filters with &.",
-    "UP": "URI parameters sit inside the path in curly braces in RAML. /customers/{customerId} with 100 returns exactly customer 100, like fetching one employee's or one customer's loan details."
-   }
-  },
-  {
-   "hash": "3ad17007760f",
-   "overview": "The five HTTP methods you'll use most and what each one is meant for. Interviewers like the pairs POST vs PUT and PUT vs PATCH.",
-   "boxes": {
-    "G": "GET reads data without changing anything, like fetching customer details. A successful GET returns 200 OK.",
-    "P": "POST creates something new each time, like a new customer. Success usually returns 201 Created; sending it twice creates two records.",
-    "U": "PUT replaces the whole resource with what you send, or creates it if it doesn't exist yet. Fields you leave out are expected to be replaced too.",
-    "Pa": "PATCH changes only the fields you send, like just the phone number. Use it when replacing the whole record would be wasteful or risky.",
-    "D": "DELETE removes the resource, like deleting customer 100. Following these meanings is not forced, but it is best practice so API consumers aren't confused."
-   }
-  },
-  {
-   "hash": "c4ca916dab79",
-   "overview": "Status codes grouped by their first digit. Knowing the family tells you straight away whose side the problem is on: 4xx is the caller, 5xx is the server.",
-   "boxes": {
-    "Codes": "Every HTTP response carries a status code and a reason phrase, like 200 OK. If you don't set one in Mule, the default error handler fills them in.",
-    "F1": "1xx codes are informational messages during a request. You rarely see or set them in day-to-day API work.",
-    "F2": "2xx means success. 200 OK for a normal answer, 201 Created after a POST makes something, 204 No Content when it worked but there is nothing to return.",
-    "F3": "3xx tells the caller the resource has moved from an old address to a new one. In typical MuleSoft API projects you don't use them.",
-    "F4": "4xx means the caller did something wrong: bad format (400), wrong credentials (401), not allowed (403), missing resource (404), wrong method (405), duplicate (409), wrong content type (415), too many requests (429).",
-    "F5": "5xx means the server side failed: a database down (500), a feature not supported (501), no answer from upstream (502), app not running (503), upstream too slow (504)."
-   }
-  },
-  {
-   "hash": "a64c4d347e16",
-   "overview": "A request going through a gateway to the real app server and back. It explains the two gateway errors: 502 when the app gives no valid answer, 504 when it answers too slowly.",
-   "messages": [
-    "The consumer sends its request to the gateway, not straight to the app. The gateway is the single front door where checks happen.",
-    "If the request passes the gateway's checks, such as policies, it is forwarded to the upstream app server that actually does the work.",
-    "The app server sends its answer back to the gateway. If no valid answer comes, the gateway returns 502; if it takes longer than the gateway's timeout, say 300 ms, it returns 504.",
-    "The gateway passes the app's response back to the consumer, who never talks to the app server directly."
-   ]
-  }
- ]
+  "lesson": "interview-part1",
+  "diagrams": [
+    {
+      "hash": "66f97a7d0d2a",
+      "overview": "The road from your résumé to a technical interview. There are two gates, and failing either one means no interview, so both deserve preparation.",
+      "boxes": {
+        "R": "Your résumé and Naukri profile are the first things a recruiter sees, usually for only a minute or two. They must show the right keywords quickly, or you are passed over.",
+        "S": "The recruiter decides from a quick scan whether your profile matches the job. In a busy market almost any MuleSoft résumé gets calls; in a tough one, yours has to stand out.",
+        "C": "A short phone call about your experience, current package and expected salary. The recruiter is also judging how clearly and confidently you speak, so answer in full sentences.",
+        "I": "If you sound unsure about your own experience or numbers, the recruiter may not forward you. Practising written answers to the common questions makes this gate easy.",
+        "T": "Only after both gates do you meet a technical interviewer. Everything else in this lesson prepares you for this stage.",
+        "X": "You land here if the résumé doesn't get shortlisted or the call goes badly. Sometimes it isn't you at all: jobs get put on hold or were never real."
+      }
+    },
+    {
+      "hash": "cb98ad0442d3",
+      "overview": "The order of sections in the model MuleSoft résumé, top to bottom. The most eye-catching facts come first because a recruiter may stop reading early.",
+      "boxes": {
+        "H": "Your name, contact details and certification badges. Putting MuleSoft certifications at the very top makes a certified candidate stand out within seconds.",
+        "O": "One line about the work you want. Saying enterprise integration instead of only MuleSoft keeps you open to similar roles with tools like Boomi.",
+        "P": "The longest and most important part. Each point is a keyword a recruiter searches for and also a hint to the interviewer about what to ask, so list only areas you can really talk about.",
+        "TS": "A table of tools and skills grouped by category, for a recruiter who has no time to read sentences. RAML goes under ESB skills because it is a modeling language.",
+        "A": "Few résumés have this, so it gets noticed. Use numbers, like 40 percent less processing time, and keep only the ones you can explain in detail if asked.",
+        "E": "Your companies, dates and education. The dates here must match the project durations below, or an interviewer will notice the gap.",
+        "PR": "At least two MuleSoft projects, each with client, duration, domain, role, environments, team size, a short description and your responsibilities. Interviewers pick questions from here.",
+        "D": "A short closing statement that the details are true. It is a formality, but leaving it off can look incomplete to some recruiters."
+      }
+    },
+    {
+      "hash": "198e69b2435a",
+      "overview": "Two sides of every keyword. Recruiters search for words, and interviewers then ask about the words you wrote, so the list must be both searchable and honest.",
+      "boxes": {
+        "K": "Recruiters type words from the job description into Naukri or LinkedIn. If your profile doesn't contain those words, it doesn't appear, however good you are.",
+        "K1": "Use both names, Mule ESB developer and MuleSoft developer, because job posts use either one. Missing one form means missing some searches.",
+        "K2": "Name each Anypoint Platform component separately. Most résumés never list them, so a job description asking for API Manager or Runtime Manager will match yours.",
+        "K3": "Write REST, RESTful API and web services in different places instead of repeating one phrase. Different recruiters search with different forms of the same idea.",
+        "K4": "API-led, RAML, DataWeave and MUnit are core MuleSoft skills that most job posts mention. Each one also tells the interviewer a topic you are ready for.",
+        "L": "Whatever you put on the résumé becomes the menu the interviewer orders from. A long list of tools you barely know creates questions you can't answer.",
+        "Q": "Interviewers mostly ask within the areas you named. That gives you some control: list topics you are strong in and the questions tend to stay there.",
+        "Rule": "Keep a skill only if you can answer at least half of the questions about it. If something you didn't list comes up, say honestly that you haven't used it but are willing to learn."
+      }
+    },
+    {
+      "hash": "0fa9793928a1",
+      "overview": "How one project entry on the résumé is built: a header row of facts, then a short description, the connectors, and your responsibilities.",
+      "boxes": {
+        "C": "The client's name, for example ABC Bank. Using a placeholder name is common when the real client is confidential.",
+        "Du": "Start and end dates of the project. They must line up with the dates in your experience section, or the interviewer will ask why they don't match.",
+        "Do": "The business area, such as banking and financial services or retail. Some companies hire for domain knowledge, so this helps you match their posts.",
+        "Ro": "Your title on that project, such as MuleSoft Developer. For a non-MuleSoft project, like Mainframes, give the real role.",
+        "En": "The environments the project used: Dev, SIT, UAT, Prod and, for banks, DR for disaster recovery. Be ready to explain DR, because banks care a lot about it.",
+        "Ts": "How many people were on the team, for example 10 or 3. It gives context for how much of the work you did yourself.",
+        "Desc": "Three to six lines on what the system does at a high level, like a paperless digital lending platform for partners. Keep it short; you'll explain more in the interview.",
+        "Header": "These six facts together form the project header. A recruiter can read them in seconds and understand the project before reading anything else.",
+        "Conn": "Optionally, name the source and target systems and connectors, such as Salesforce and Database. It shows the real integrations you handled.",
+        "Resp": "Five or six points on what you did: development, error handling, security, testing with QA, code reviews. Reword them for each project so they don't look copied."
+      }
+    },
+    {
+      "hash": "c9df6d57f9b9",
+      "overview": "How to apply by email when you find a recruiter's address. The cover letter goes in the email body, in four short paragraphs, under a clear subject line.",
+      "boxes": {
+        "Mail": "Recruiters often share their email in LinkedIn posts or Naukri listings. Writing to them directly can get your résumé read sooner than a portal application.",
+        "CL": "Write the cover letter straight in the email body, not as another attachment. Change the recruiter's name for every email so it doesn't look mass-produced.",
+        "P1": "Start by saying you are interested in the role and give your total and MuleSoft experience. The recruiter learns in one line whether you fit the level.",
+        "P2": "Then the technical side: your domains like banking and retail, the Anypoint tools you use, and Mule 4.x. Keep it to the skills the job asks for.",
+        "P3": "A line on working with teams and stakeholders and helping others. Leave out any mentoring claim you can't back up in an interview.",
+        "P4": "Say your résumé is attached and close politely with your name and contact. Check the attachment is really there before you press send.",
+        "Sub": "A subject like Application for MuleSoft Developer followed by your name tells the recruiter what the email is before opening it, and makes it easy to find later."
+      }
+    },
+    {
+      "hash": "ec3a65ef43a2",
+      "overview": "How most technical interviews open. The first three questions are predictable, and your answers decide which topics the interviewer moves to next.",
+      "boxes": {
+        "G": "Greet using the interviewer's time of day, not yours, and chat for a minute or two. It relaxes both of you before the questions start.",
+        "Q1": "Give a set order: total experience, relevant experience, certification, projects, versions, connectors and components, API-led and tools. Calling your work end-to-end implementations sounds clearer than projects.",
+        "Q2": "Explain one real project: what it does, the systems involved, how many APIs, the security used and the test coverage. Use your own numbers and be ready for follow-ups.",
+        "Q3": "Walk through your daily work from a Jira story to production. Five or six steps said confidently is enough; you don't need every detail.",
+        "Steer": "After these answers, the interviewer usually asks about the things you mentioned. Name the areas you are strongest in, like connectors or security, and the questions tend to follow."
+      }
+    },
+    {
+      "hash": "463ecd20dea1",
+      "overview": "A developer's full workflow for one story, from Jira to support after go-live. This is the answer to the roles and responsibilities question; note the two loops where work goes back.",
+      "boxes": {
+        "J": "Work starts when a Jira story is assigned to you, for example add a new resource to the loyalty API. Enhancements to existing APIs follow the same path.",
+        "Doc": "Read the functional and technical documents first. Anything unclear, you ask the lead, architects or business analysts before building, because fixing a misunderstanding later costs much more.",
+        "RAML": "Design the contract in Design Center: the resources, methods and data types. You do this before any code so everyone agrees on what the API will look like.",
+        "FB": "The business side reviews the spec. If they ask for changes, you go back and update the RAML; only when they confirm do you move on.",
+        "Imp": "Import the spec into Anypoint Studio from Design Center or Exchange. APIkit generates a flow per resource and method, and you fill in the logic.",
+        "MU": "Test locally, for example with Postman, and write MUnit tests. The usual target is around 80 percent coverage so the build pipeline accepts it.",
+        "Rev": "A teammate reviews your code first, then an architect. They check standards like error handling, logging and security before anything is deployed.",
+        "Dev": "Deploy to the Dev environment and test there. This catches problems that only appear outside your laptop, like wrong properties or network access.",
+        "SIT": "In SIT, the QA team tests and raises bugs. You fix them and they test again, looping until they are satisfied and sign off.",
+        "UAT": "Business users test in UAT to confirm it does what they need. Their sign-off is the business approval to go further.",
+        "Perf": "Performance testing checks the API under realistic load. It shows whether the worker size is enough or needs scaling before going live.",
+        "Prod": "The release goes to production, where real customers use it. Deployment is usually through the CI/CD pipeline, not by hand.",
+        "HC": "For 15 to 30 days after go-live, the development team watches closely and fixes problems fast. Only then does normal support take over.",
+        "KT": "You hand over knowledge to QA, new team members and production support, and write it up in Confluence, so others can run and fix the API without you."
+      }
+    },
+    {
+      "hash": "59b6d466688d",
+      "overview": "How the terms relate: every web service is an API, and a web service comes in two main styles, REST and SOAP. Start answers with the full forms of the abbreviations.",
+      "boxes": {
+        "API": "An API is code that lets two or more systems talk and exchange data, like a mobile app asking a bank's system for your balance.",
+        "WS": "A web service is an API that works over the internet or a network, using protocols like HTTP. So every web service is an API, but not every API is a web service.",
+        "REST": "REST, Representational State Transfer, is an architectural style over HTTP. It can send JSON, XML, HTML or text, uses RAML as its contract in MuleSoft, and supports caching, so it is lighter and more popular.",
+        "SOAP": "SOAP, Simple Object Access Protocol, is a strict protocol that uses only XML and a WSDL contract. It is heavier, but chosen where strong built-in security and standard communication matter."
+      }
+    },
+    {
+      "hash": "7d3886a3db67",
+      "overview": "A quick way to choose between the two kinds of parameters. Ask whether you are narrowing down a list or pointing at one exact thing.",
+      "boxes": {
+        "Need": "Decide by what the caller wants. A list that should be filtered, sorted or split into pages means a query parameter; one specific record means a URI parameter.",
+        "QP": "Query parameters come after the question mark at the end of the URL. /accounts?status=active returns all active accounts, and you can add more filters with &.",
+        "UP": "URI parameters sit inside the path in curly braces in RAML. /customers/{customerId} with 100 returns exactly customer 100, like fetching one employee's or one customer's loan details."
+      }
+    },
+    {
+      "hash": "3ad17007760f",
+      "overview": "The five HTTP methods you'll use most and what each one is meant for. Interviewers like the pairs POST vs PUT and PUT vs PATCH.",
+      "boxes": {
+        "G": "GET reads data without changing anything, like fetching customer details. A successful GET returns 200 OK.",
+        "P": "POST creates something new each time, like a new customer. Success usually returns 201 Created; sending it twice creates two records.",
+        "U": "PUT replaces the whole resource with what you send, or creates it if it doesn't exist yet. Fields you leave out are expected to be replaced too.",
+        "Pa": "PATCH changes only the fields you send, like just the phone number. Use it when replacing the whole record would be wasteful or risky.",
+        "D": "DELETE removes the resource, like deleting customer 100. Following these meanings is not forced, but it is best practice so API consumers aren't confused."
+      }
+    },
+    {
+      "hash": "c4ca916dab79",
+      "overview": "Status codes grouped by their first digit. Knowing the family tells you straight away whose side the problem is on: 4xx is the caller, 5xx is the server.",
+      "boxes": {
+        "Codes": "Every HTTP response carries a status code and a reason phrase, like 200 OK. If you don't set one in Mule, the default error handler fills them in.",
+        "F1": "1xx codes are informational messages during a request. You rarely see or set them in day-to-day API work.",
+        "F2": "2xx means success. 200 OK for a normal answer, 201 Created after a POST makes something, 204 No Content when it worked but there is nothing to return.",
+        "F3": "3xx tells the caller the resource has moved from an old address to a new one. In typical MuleSoft API projects you don't use them.",
+        "F4": "4xx means the caller did something wrong: bad format (400), wrong credentials (401), not allowed (403), missing resource (404), wrong method (405), duplicate (409), wrong content type (415), too many requests (429).",
+        "F5": "5xx means the server side failed: a database down (500), a feature not supported (501), a bad or failed answer from upstream (502), app not running (503), upstream too slow (504)."
+      }
+    },
+    {
+      "hash": "7596b43e26ae",
+      "overview": "A request going through a gateway to the real app server and back. It explains the two gateway errors: 502 when the app gives no valid answer, 504 when it answers too slowly.",
+      "messages": [
+        "The consumer sends its request to the gateway, not straight to the app. The gateway is the single front door where checks happen.",
+        "If the request passes the gateway's checks, such as policies, it is forwarded to the upstream app server that actually does the work.",
+        "The app server sends its answer back to the gateway. If no valid answer comes, the gateway returns 502; if it takes longer than the gateway's timeout, say 300 ms, it returns 504.",
+        "The gateway passes the app's response back to the consumer, who never talks to the app server directly."
+      ]
+    },
+    {
+      "hash": "4eb4252ae0f8",
+      "overview": "Which part of a Mule API answers a request, and which status codes each part can give. Knowing who sent a code tells you where to look when a consumer reports it.",
+      "boxes": {
+        "C": "A consumer's request reaches your API. Before any of your logic runs, two checks stand in its way: the gateway's policies and the APIkit Router's contract check.",
+        "G": "The embedded gateway runs the policies applied in API Manager, such as Client ID Enforcement, rate limits and IP lists. It decides whether this caller may come in at all.",
+        "GE": "A request refused here never reaches your flow, so your Logger prints nothing. 401 means bad credentials, 403 not allowed, 429 too many requests, 503 policies not yet applied (Gatekeeper).",
+        "R": "The APIkit Router compares the request with the RAML: is the path declared, is the method allowed, do the body, headers and query parameters match their types and media types?",
+        "RE": "Codes that mean the request doesn't fit the contract: 400 bad data, 404 unknown path, 405 wrong method, 406 unsupported Accept type, 415 unsupported Content-Type, 501 method declared but no flow.",
+        "F": "Only now does your implementation flow run: database calls, calls to other APIs, DataWeave. Every code from here on is a decision your flow makes.",
+        "FS": "Your flow picks the code by setting vars.httpStatus, which the scaffolded Listener reads: 201 for a create, 409 for a duplicate, 404 for a missing record, 500 when something inside breaks."
+      }
+    }
+  ]
 }

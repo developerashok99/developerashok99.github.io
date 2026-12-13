@@ -41,7 +41,7 @@
     "Start": "The caller sent ?empid=123, so right now it sits in attributes.queryParams.empid. It won't stay there for long.",
     "Save": "Set Variable copies it into vars.employeeID before anything can wipe it. Do this before any connector call, not after.",
     "DBCall": "The Database Select replaces payload with its result and clears attributes. Without the variable, 123 would be lost here.",
-    "Later": "Further down, vars.employeeID still holds 123 because variables are not touched by connectors. A variable lasts until the flow ends or you remove it."
+    "Later": "Further down, vars.employeeID still holds 123 because variables are not touched by connectors. A variable lasts until the event finishes or you remove it, and flows called through Flow Reference share it."
    }
   },
   {
@@ -119,6 +119,27 @@
     "SP": "Set Payload sets the reply text, such as Hello World. The last payload in the flow is what the caller receives.",
     "Lg": "The Logger prints a line to the console, so you can see the flow ran. Wait for the console to show the app as DEPLOYED before testing."
    }
+  },
+  {
+   "hash": "c94bd1374c0b",
+   "overview": "How the Day 7 fix keeps a query parameter alive through a Database Select. The Select replaces payload and attributes, but a variable set before it survives to the end of the flow.",
+   "boxes": {
+    "L": "The Listener turns the HTTP request into a Mule event: the body becomes the payload, and the query parameters, headers and path become attributes. Variables start empty.",
+    "SV": "Set Variable copies attributes.queryParams.empid into vars.employeeID while the attributes still exist. It must come before the Select; after it, there is nothing left to copy.",
+    "DB": "The Select brings in new data, so it replaces the message: the payload becomes the rows and the attributes become null. Variables are not touched.",
+    "TM": "The Transform can still use the ID through vars.employeeID, because variables live as long as the event, whatever connectors do to the payload and attributes.",
+    "Out": "At the end the Listener sends the final payload as the response body. The event, and every variable in it, ends with this request; nothing carries over to the next one."
+   }
+  },
+  {
+   "hash": "bd112d61cf4b",
+   "overview": "Where variables go when a flow calls something else. A Flow Reference shares the whole event, variables included; an HTTP Request sends only what HTTP carries, so variables stay behind.",
+   "messages": [
+    "A Flow Reference runs the child flow with the very same event. The child sees every variable, the payload and the attributes the main flow had; nothing is copied or sent.",
+    "When the child flow finishes, control returns with the same event. Any variable the child set or changed is now visible in the main flow, which is handy and also a naming trap.",
+    "An HTTP Request is a real network call. Only the method, URL with parameters, headers and body go to the other app, which starts with empty vars, so values you need there must be put in the request.",
+    "The other app's response replaces payload and attributes in the main flow: the body becomes the payload and the status code and headers become attributes. The main flow's variables are unchanged."
+   ]
   }
  ]
 }

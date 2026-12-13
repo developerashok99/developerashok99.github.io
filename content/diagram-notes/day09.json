@@ -69,6 +69,20 @@
     "Design": "The normal layout for building flows: Package Explorer, canvas and palette in view. You spend most of your day here.",
     "Debug": "When you start a debug run and a breakpoint is hit, Studio moves the Mule Debugger to the front so you can see the payload and variables at each step. Switch back with the toggle at the top right."
    }
+  },
+  {
+   "hash": "e61a3c212b55",
+   "overview": "What a Studio workspace really contains. Studio's own memory and your project folders sit side by side, and Package Explorer shows the memory's list of projects, not the folder itself.",
+   "boxes": {
+    "WS": "The folder you chose when Studio started, such as D:\\WS APS in class. Switching workspace means pointing Studio at a different folder like this one.",
+    "Meta": "A hidden .metadata folder where Studio keeps its own state. If it gets damaged, open a new workspace and import the projects; your project files are not inside it.",
+    "Proj": "One ordinary folder per project, holding the real code. These are plain files that Git, Maven or a file manager can use without Studio.",
+    "List": "Studio's record of which projects it knows about. Deleting without the disk option removes the project from this list only, which is why its folder is left behind.",
+    "Runs": "Your Run and Debug Configurations, including environment variables such as mule.env. A new workspace starts without any, so settings from Day 14 must be made again there.",
+    "Layout": "Where panels sit, which views are open, and your preferences. Reset Perspective changes only this part, never your projects.",
+    "PE": "Package Explorer draws its tree from Studio's list. A folder copied into the workspace stays invisible here until you import it.",
+    "Files": "The project's own content: src, pom.xml, mule-artifact.json. Exporting a JAR or pushing to Git works on these files."
+   }
   }
  ]
 }

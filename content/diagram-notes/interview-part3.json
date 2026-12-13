@@ -93,7 +93,7 @@
    "overview": "The four deployment models, told apart by who runs the control plane (design and management tools) and who runs the runtime plane (where apps execute).",
    "boxes": {
     "CH1": "In CloudHub, MuleSoft runs the control plane: Design Center, Exchange and Runtime Manager in Anypoint Platform.",
-    "CH2": "MuleSoft also runs the servers your apps run on. You have little maintenance, but less control over where data lives, and a limit of about 10 small apps per vCore.",
+    "CH2": "MuleSoft also runs the servers your apps run on. You have little maintenance, but less control over where data lives. Each app runs on its own worker; one vCore covers at most ten of the smallest 0.1-vCore workers.",
     "HY1": "In hybrid, you still manage everything from MuleSoft's Anypoint Platform, including Runtime Manager.",
     "HY2": "But the Mule runtimes run on the client's own servers, registered in Runtime Manager. Data stays inside the client's network.",
     "OP1": "Fully on-premise, the client runs the management side too, so MuleSoft hosts nothing.",
@@ -110,7 +110,7 @@
     "LB": "The load balancer passes requests to the servers in turn (round robin). This URL, mapped to a domain, is what you share with consumers.",
     "N1": "A Mule runtime on server 10.1.2.5. In a cluster with 10.1.2.6, the two share information and stay in sync.",
     "N2": "Server 10.1.2.6 in the same cluster. If 10.1.2.5 fails, this node takes over its work; a plain server group would have no failover. A cluster has no load balancer of its own, so on-premise you put one in front.",
-    "N3": "Server 10.1.2.7, clustered with 10.1.2.8. A cluster can have up to 8 servers, all on the same runtime version.",
+    "N3": "Server 10.1.2.7, clustered with 10.1.2.8. MuleSoft recommends at most 8 servers in a cluster, all on the same runtime version. Schedulers run only on the cluster's primary node, so a poll isn't repeated on every server.",
     "N4": "Server 10.1.2.8. You deploy to the cluster once and every node gets the app, which is the one-step deployment both clusters and server groups give you."
    }
   },
@@ -157,6 +157,33 @@
     "In two-way TLS only, the server asks for the client's certificate in this same first reply, before any key is agreed.",
     "The client sends its public certificate and signs part of the handshake with its private key, which proves it really owns that certificate. The server checks the certificate in its own truststore; an unknown client is rejected here.",
     "The client creates a session key and protects it with the server's public key. Only the server, holding the matching private key, can unlock it. Both sides then share a secure channel and the actual request is sent."
+   ]
+  },
+  {
+   "hash": "6ab45cf633ae",
+   "overview": "Which file does which job in TLS. The top path is ordinary one-way HTTPS; the bottom path is added only for mutual TLS. Both paths must succeed before any data is encrypted between the two sides.",
+   "boxes": {
+    "SK": "The server's keystore holds its private key and its certificate. On a Mule HTTP Listener this is the key store in the TLS context. The certificate is sent to every client; the private key never leaves the file.",
+    "CT": "The client's truststore holds the certificates, usually of the signing authorities, that the client is willing to trust. On a Mule HTTP Request config it is the trust store; without one, Java's default list of public authorities is used.",
+    "V1": "The client accepts the server only if the certificate chains to something in its truststore, is in date, names the host it called, and the server proves it holds the private key. Any failure stops the connection here.",
+    "CK": "Only in mutual TLS does the client need its own keystore, with its own private key and certificate. In Mule you add it to the requester's TLS context so the client can answer the server's certificate request.",
+    "ST": "Only in mutual TLS does the server need a truststore, holding the certificates of the clients or the authority that signed them. This is how a bank or partner refuses every caller it hasn't approved.",
+    "V2": "The server accepts the client only if its certificate is trusted and the client proves it owns the matching private key by signing the handshake. An unknown client is refused before any request reaches the flow.",
+    "K": "With identity settled, both sides use symmetric session keys they agreed on during the handshake. Everything after this point, including the HTTP request and response, is encrypted with those fast keys."
+   }
+  },
+  {
+   "hash": "fbc9fba753fb",
+   "overview": "A TLS 1.3 handshake between a Mule HTTP Request (client) and an HTTP Listener (server). The dashed steps happen only in mutual TLS. All of it finishes before a single byte of the HTTP request is sent.",
+   "messages": [
+    "The client opens the connection and lists the TLS versions and ciphers it supports. It also sends a key share, its half of the material both sides will use to compute the same secret.",
+    "The server picks a version and cipher and sends its own key share. From the two shares each side now computes the same secret, so the session key is never sent over the network.",
+    "In mutual TLS only, the server asks the client for a certificate in this same first reply. In one-way TLS this step is skipped and the client stays anonymous at the TLS level.",
+    "The server sends its certificate and signs the handshake with its private key. The client checks the certificate against its truststore, the dates and the host name, then checks the signature with the certificate's public key.",
+    "The server's Finished message proves the handshake wasn't tampered with on the way. From here the server's messages are protected by the agreed keys.",
+    "In mutual TLS only, the client sends its certificate and signs the handshake with its own private key. The server checks it against its truststore and refuses the connection if it isn't trusted.",
+    "The client's Finished message confirms its side of the handshake. Both sides now hold the same symmetric keys and a verified view of who they are talking to.",
+    "Only now does the actual HTTP request travel, encrypted with the fast symmetric keys. This is why a TLS failure never reaches your Mule flow: there was no request yet."
    ]
   }
  ]

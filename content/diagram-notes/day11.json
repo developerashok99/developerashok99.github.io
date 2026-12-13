@@ -75,6 +75,19 @@
     "B": "The HTTP Request replaces payload and attributes with the weather response, as always. Your saved variable is unaffected.",
     "C": "Later steps read the city from vars.originalPayload.city instead of payload.city. Without the Set Variable step, that value would be lost for good."
    }
+  },
+  {
+   "hash": "40dd7cf04325",
+   "overview": "What happens to one Mule event as it passes an HTTP Request. The call splits into two results, a new payload and new attributes, and both replace what was there before. Only variables carry the consumer's original data across the call.",
+   "boxes": {
+    "L": "Your Listener turns the consumer's HTTP request into a Mule event. The city sits in the payload and the request's headers and query parameters sit in attributes.",
+    "V": "Before calling out, copy what you'll need later into a variable, here the whole request payload. Variables are the one part of the event the HTTP Request never touches.",
+    "R": "The HTTP Request builds a call from the configuration and the current event, sends it to OpenWeatherMap and waits. When the answer arrives, it replaces the message.",
+    "M": "The payload is now OpenWeatherMap's JSON body. The consumer's {\"city\": ...} is gone from the payload, which is why it had to be saved first.",
+    "A": "Attributes now describe the response: status code, reason phrase and the provider's headers. The consumer's query parameters and headers are no longer here.",
+    "T": "The Transform combines the two sources: the weather fields from the payload and the city from vars.request. It shapes them into the response your API promised.",
+    "Out": "When the flow ends, the Listener sends the current payload as the HTTP response body. Without the Transform, the consumer would receive the provider's raw JSON."
+   }
   }
  ]
 }

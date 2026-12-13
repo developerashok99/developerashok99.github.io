@@ -49,6 +49,19 @@
     "CMule": "Once deployed to CloudHub, say in the US region, localhost means that cloud server, where no database is running. The same setting now points at nothing.",
     "RDB": "The real employee database lives in a Mumbai data center at 10.1.25.50, port 8090, database mule10. The DB team gives you these details, and firewall or network access usually has to be opened as well."
    }
+  },
+  {
+   "hash": "230c6963b576",
+   "overview": "One request's round trip through the Day 5 app. It enters and leaves through the same HTTP Listener; every step in between only changes the payload that the Listener will finally send back.",
+   "boxes": {
+    "PM": "Postman plays the part of the real front-end. It sends an HTTP request with the employee ID; it doesn't need to know anything about Studio or MySQL, only the URL.",
+    "L": "The Listener accepts the request because host, port and path all match. Host 0.0.0.0 means it listens on every network interface; a wrong path gets a 404 from Mule itself.",
+    "Ev": "The Listener turns the request into a Mule event. The JSON body becomes the payload, which is why the query can read the ID as payload.empid.",
+    "Q": "The Select sends the SQL with the :emp_id placeholder still in it and passes the value separately. The value is bound as data, so it can't change the query: that is what stops SQL injection.",
+    "Rows": "The database answers with a list of rows, one map per row, in Java form. Even a primary-key lookup gives a list, and no match gives an empty list with 200, not an error.",
+    "T": "Transform Message with output application/json turns the Java list into JSON text. Without this step the Listener can't send the payload and the caller gets a 500.",
+    "Back": "With no components left, the event returns to the Listener, which writes the final payload as the response body with 200 OK. If any step had failed, an error response would go out instead."
+   }
   }
  ]
 }

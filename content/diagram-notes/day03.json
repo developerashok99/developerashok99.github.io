@@ -84,6 +84,20 @@
     "P2": "Production uses real customer data, which must never be touched by testing.",
     "ProdDB": "The live database. Keeping it separate means no test anywhere can corrupt real customer records."
    }
+  },
+  {
+   "hash": "972c7638f05e",
+   "overview": "How an ordinary HTTP cache saves work for a GET request: the first call reaches the API, later ones within the time limit are answered from a stored copy, and after that the cache asks the API only whether anything changed.",
+   "messages": [
+    "The app asks for employees who resigned on a past date. Because it is a GET with everything in the URL, a cache can recognise the same request next time.",
+    "The cache has no stored answer for this URL yet, so it passes the request on to the API, which runs the database query as usual.",
+    "The API answers and adds two headers: Cache-Control says the answer may be reused for a day, and the ETag labels this version of the data as v1.",
+    "The cache hands the answer to the app and keeps a copy under the method and URL, ready for the next identical request.",
+    "An hour later the same request comes in, from this app or, for a shared cache, from another one.",
+    "The copy is still within its one-day limit, so the cache answers by itself. The API and the database do no work at all for this request.",
+    "After the day has passed, the copy is stale. Instead of fetching everything again, the cache asks the API whether version v1 is still current.",
+    "Nothing changed, so the API replies 304 with no body. The cache keeps using its copy for another day, and almost no data crosses the network."
+   ]
   }
  ]
 }

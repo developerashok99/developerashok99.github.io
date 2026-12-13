@@ -6,7 +6,7 @@ A personal MuleSoft (Mule 4) study platform: a website plus an Android app built
 - **Live site:** https://developerashok99.github.io/ (site root; base "/" in `astro.config.mjs`)
 - **Moved in Nov 2026** from repo `mule-learning-web` (site under `/mule-learning-web/`). Old addresses land on the 404 page, and an inline script in `Base.astro` redirects them to the same page at the root. `public/mule-learning-web/sw.js` retires the old offline worker. Old profiles may still have `lastHref` starting `/mule-learning-web/`; `account.ts` strips it. The local folder is still named `mule-learning-web`.
 - **Notes source:** https://github.com/developerashok99/green-c-mule-notes, pulled in read-only at build time by `npm run sync` into `.notes/` (gitignored). Never copy the notes into this repo.
-  - **The notes repo is private** (since app 1.28). CI reads it with a read-only deploy key: secret `NOTES_DEPLOY_KEY` here, `ssh-key:` on the notes checkout in both workflows. Locally `npm run sync` uses the sibling folder `../green-c-mule-notes`.
+  - **The notes repo is private** (since 2026-12-13, app 1.28). CI reads it with a read-only deploy key: secret `NOTES_DEPLOY_KEY` here, `ssh-key:` on the notes checkout in both workflows. Locally `npm run sync` uses the sibling folder `../green-c-mule-notes`.
   - In Dec 2026 its class-note mistakes were corrected in place (simple, detailed, super-detailed, quizzes and cards), with `*(Correction: …)*` where the class record matters; brief `~/Downloads/job-pilot/briefs/2026-12-13-fix-class-notes.md`. Credentials shown in class (AWS key Day 57, Salesforce Day 46, Anypoint/Auth0/Azure client IDs and secrets Days 35–47) are hidden in the notes and slides; keep any new ones hidden.
 - Other docs here: `README.md` (adding media), `MOBILE.md` (Android app), `DESIGN.md` (tokens, colours, accessibility).
 
@@ -91,10 +91,10 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - `parseDiagram` must agree with the ids Mermaid draws. Edge labels (`|x|`, `-- x -->`, `-.x.->`, `== x ==>`) are not boxes. Ids like `BT` and `RL` are valid boxes.
 - Tests: `tests/unit/diagram-notes.test.ts` (wrong ids fail; stale is allowed so a notes change never blocks a deploy) and the "diagram explanations" tests in `tests/e2e/interactive.spec.ts` (Day 14).
 
-### Deep dive notes (Day 14 in app 1.24; Days 15–58 in app 1.25)
+### Deep dive notes (Day 14 in app 1.24; Days 15–58 in app 1.25; Days 1–13 and Interview Parts 1–3 in app 1.29)
 
-- A fourth notes level, "Deep dive" (`NoteLevel` "deep", URL `lessons/<id>/deep-dive/`), written by us in `content/deep-dive/<lesson>.md` (not in the notes repo). It explains the topic: why each step works, what you see when it works, a failure list with fixes, how real projects do it, interview depth, exercises. Lessons that differ on Linux end with a short `## On Linux` section (only those; the class was taught on Windows). All 44 lessons Day 14–58 have one; Days 1–13 and the interview parts don't yet. It links to the super-detailed notes for the class's exact screens instead of repeating them.
-- Only lessons that have the file show it: the lesson tab is left out (not greyed) elsewhere (`hideIfMissing` in `LessonShell.astro`), and so are the Overview row and the tab under the video. Revision is still built from the class notes only (`ClassLevel` in `revise.astro`).
+- A fourth notes level, "Deep dive" (`NoteLevel` "deep", URL `lessons/<id>/deep-dive/`), written by us in `content/deep-dive/<lesson>.md` (not in the notes repo). It explains the topic: why each step works, what you see when it works, a failure list with fixes, how real projects do it, interview depth, exercises. Lessons that differ on Linux end with a short `## On Linux` section (only those; the class was taught on Windows). All 60 lessons have one (Days 1–58 except the missing Day 56, plus Interview Parts 1–3). It links to the super-detailed notes for the class's exact screens instead of repeating them.
+- Only lessons that have the file show it (today that's every lesson): the tab is left out (not greyed) where there's none (`hideIfMissing` in `LessonShell.astro`), and so are the Overview row and the tab under the video. Revision is still built from the class notes only (`ClassLevel` in `revise.astro`).
 - Links inside are written as if the file sat beside the notes folders (`../super-detailed-notes/day19.md#…`), so `rewriteLink` (kind "deep") turns them into lesson links.
 - Its diagrams get explanations in `content/diagram-notes/<lesson>.json` like the detailed notes; `scripts/diagram-notes.mjs` and the unit test read both files.
 - How to write one: `~/Downloads/job-pilot/briefs/deep-dive-style.md` (shape, accuracy rules, links, diagram explanations, the On Linux rule). Mistakes the writers found in the class notes: `~/Downloads/job-pilot/briefs/2026-12-13-deep-dive-all-days.md`. Facts are checked against docs.mulesoft.com; no error text is invented. Tests: "deep dive notes" in `tests/e2e/site.spec.ts`.
@@ -198,7 +198,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 28 / versionName "1.28"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 29 / versionName "1.29"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -209,7 +209,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.28** (1.5–1.11 were skipped).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.29** (1.5–1.11 and 1.28 were skipped; 1.28 went to the website only).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk

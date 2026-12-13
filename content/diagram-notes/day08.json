@@ -89,6 +89,19 @@
     "Now you go the other way: right-click the Database module in the palette and choose Remove Module, as if you no longer need it.",
     "The dependency block vanishes from pom.xml just as automatically. So the palette and the pom.xml dependency list are always the same list, seen two ways."
    ]
+  },
+  {
+   "hash": "73977a57e006",
+   "overview": "The path from the files you edit to the app that runs. Studio is only an editor here: the same steps happen on a build server, driven entirely by pom.xml.",
+   "boxes": {
+    "Src": "Your flows in src/main/mule and everything in src/main/resources. Only what sits under src/main goes into the app; files under src/test are left out of the package.",
+    "Pom": "Maven starts by reading pom.xml: who the app is, which plugins build it and which connectors it needs. Anything not written here does not exist for the build.",
+    "Repo": "Each dependency is fetched by its groupId, artifactId and version from the repositories listed in the pom. Private Exchange assets also need credentials in settings.xml.",
+    "Cache": "Downloads are kept in the local Maven repository so every project on the machine can reuse them. That is why only the first build is slow.",
+    "Plugin": "The Mule Maven plugin handles the mule-application packaging. It puts your XML, resources and every needed connector JAR together into one file.",
+    "Jar": "The result lands in target/, named from artifactId and version and ending in -mule-application.jar. This is the file you deploy anywhere.",
+    "Runtime": "CloudHub, Runtime Fabric or your own server unpacks the JAR and starts the app. The runtime must be at least the minMuleVersion the app declares."
+   }
   }
  ]
 }

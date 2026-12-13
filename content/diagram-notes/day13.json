@@ -7,13 +7,13 @@
    "boxes": {
     "A": "Your mobile signal disappears for a moment, the way a network link can blip for a few milliseconds between your Mule app and the API it calls. It isn't a real outage.",
     "B": "What decides the branch is how you react to a short drop: let the system try again by itself, or stop everything and start over by hand.",
-    "C": "Your phone quietly reconnects and you barely notice. Reconnection Strategy gives an HTTP Request the same habit: retry a few times before calling it a failure.",
+    "C": "Your phone quietly reconnects and you barely notice. Retrying a few times before calling it a failure gives your app the same habit. On an HTTP Request that retry comes from Until Successful; MuleSoft says the Request doesn't use the reconnection strategy for retries.",
     "D": "Restarting the phone for a split-second drop is wasted effort. Likewise, failing the whole request and making the user retry, when one more attempt would have worked, is a poor experience."
    }
   },
   {
    "hash": "b55c9ee63433",
-   "overview": "The same connection problem twice: first with no retries, then with Standard reconnection (2000 ms, 3 tries). Watch the second run recover without the caller ever seeing an error.",
+   "overview": "The same connection problem twice: first with no retries, then with Standard reconnection (2000 ms, 3 tries). Watch the second run recover without the caller ever seeing an error. This is how the class pictured it; on an HTTP Request, MuleSoft says the reconnection strategy isn't used to retry calls, so Until Successful does this job there.",
    "messages": [
     "Without any reconnection setting, your flow sends the request once, as it always has.",
     "The network blips and the connection fails. This could be a problem that would be gone half a second later.",
@@ -29,10 +29,10 @@
    ]
   },
   {
-   "hash": "cbf7e967dbe9",
+   "hash": "927435942cde",
    "overview": "How to pick between Standard and Forever. It depends on whether someone is waiting for this exact response.",
    "boxes": {
-    "Q": "Ask whether a live caller is waiting on the other end. An HTTP Request inside a request/response API has someone waiting; an event-driven source does not.",
+    "Q": "Ask whether a live caller is waiting on the other end. A connector call in the middle of a request/response API has someone waiting; an event-driven source does not.",
     "Standard": "Choose Standard when a caller is waiting: retry a fixed number of times, commonly 3 times at 2000 ms, then give up and return an error. Retrying forever would leave the caller hanging.",
     "Forever": "Forever fits source-level triggers like Salesforce On New Object. Nobody is blocked, so it's fine to keep retrying until the connection comes back."
    }
@@ -43,7 +43,7 @@
    "boxes": {
     "Users": "At peak, an app like Swiggy has around one lakh (100,000) people sending requests at the same moment. Each request runs its own retries and timeouts independently.",
     "LB": "The load balancer is the single entry point that shares incoming requests across servers, so no one server is buried. If a server goes down, it stops sending traffic there.",
-    "S1": "Each server can handle only so much, say 5000 requests a minute. Requests beyond what the servers can take get rejected, not queued forever.",
+    "S1": "Each server can handle only so much, say 5000 requests a minute. When Mule has no room left it applies back-pressure, and the HTTP Listener may answer 503 instead of taking more.",
     "S2": "A second identical server doubles capacity, and it also gives reliability: if Server 1 crashes, the application keeps running on the others.",
     "S3": "Real systems run 30 to 40 such servers at peak. Running everything on one server would mean one failure stops the whole application."
    }
@@ -69,6 +69,20 @@
     "Exp": "The Experience API is the only layer exposed to the internet, so it's the one that typically needs HTTPS and a certificate.",
     "Proc": "The call from Experience to Process stays inside your company's private network, so it's commonly plain HTTP. In regulated fields like banking, internal traffic may still have to be encrypted.",
     "Sys": "The System API is the deepest layer and is reached only from inside. Same rule: usually HTTP, unless your organisation's security policy says otherwise."
+   }
+  },
+  {
+   "hash": "a6a40b674cff",
+   "overview": "The three gates every HTTP Request passes: can it reach the host, does an answer come in time, and does the response validator accept the status code. Each gate has its own setting and its own error, which is why one fix never covers all three.",
+   "boxes": {
+    "Send": "Your flow reaches the HTTP Request and Mule starts the call using the configuration's protocol, host and port. Nothing has been judged yet.",
+    "Reach": "First gate: can a connection to the host be opened at all? A typo in the host, a DNS failure, a closed port or a network outage stops the call here.",
+    "Conn": "The call fails with a connectivity error. Retrying a little can help with a brief blip; on the HTTP Request that retry comes from Until Successful, not the reconnection strategy.",
+    "Time": "Second gate: the request was sent, and now the response timeout is counting. It comes from the operation, else the configuration, else the app default of 10 seconds.",
+    "TO": "No answer arrived in time, so the call fails with HTTP:TIMEOUT. The validator never runs, and the provider may still finish the work after you gave up.",
+    "Val": "Third gate: a response arrived and its status code is judged. By default anything from 400 up is an error; a success or failure validator changes that list.",
+    "Err": "The status was rejected, so the call fails with an error named after it, such as HTTP:NOT_FOUND for 404 or HTTP:SERVICE_UNAVAILABLE for 503. Error handlers can catch each one.",
+    "Next": "The response passed all three gates and becomes the payload. If you accepted an error status as success, the next step must be ready for an error body."
    }
   }
  ]

@@ -2,8 +2,8 @@
  "lesson": "day01",
  "diagrams": [
   {
-   "hash": "9471bb03ed69",
-   "overview": "Four systems a big company like Flipkart runs every day, joined only by dotted 'can't talk to' lines. Each one is good at its own job, but none of them understands the others, and that gap is the problem MuleSoft exists to close.",
+   "hash": "287078c14ad8",
+   "overview": "Four systems a big company like Flipkart runs every day, joined by dotted 'different contract' lines. Each one has an API and can be called, but each expects its own protocol, data format, field meanings, security and timing. Bridging those differences is the problem MuleSoft exists to solve.",
    "boxes": {
     "A": "Salesforce is the CRM: it knows the customer, their name and their addresses. It keeps that data in its own format and its own API, so SAP cannot simply read it.",
     "B": "SAP keeps the stock: how many Samsung phones are in which warehouse. It was built by a different company in a different way, so it has no idea how Salesforce or Razorpay speak.",
@@ -85,6 +85,20 @@
     "G2": "A second Logger shows the flow got past the database call. If you see the first log line but not this one, you know the problem is in the select.",
     "T": "The database result comes back as Java objects, which a client can't read. Transform Message uses DataWeave to turn it into JSON.",
     "R": "Postman receives 200 OK with the employee rows as JSON. The whole app took minutes to build, mostly by dragging components, which was the point of the demo."
+   }
+  },
+  {
+   "hash": "f6609d190ba5",
+   "overview": "The class's phone order as one Mule flow sees it: the calls in the order they must happen, with the one early exit. Choosing this order, and what happens at the 'no', is orchestration.",
+   "boxes": {
+    "In": "The mobile app sends one request to the Mule API. The app knows nothing about SAP, Salesforce or the payment gateway; it only knows this one contract.",
+    "Stock": "Mule reshapes the order into SAP's format, calls SAP with SAP's own login, and reads the answer. This comes first because everything after it depends on the phone being available.",
+    "Dec": "A Choice router checks SAP's answer. This one decision is what stops the customer from being charged for a phone that cannot be shipped.",
+    "No": "Out of stock: the flow replies at once with a clear message and calls nothing else. No payment is taken, so there is nothing to refund later.",
+    "Cust": "Salesforce returns the customer and addresses. Its FirstName and LastName are joined into one fullName here, because billing and delivery expect a single field: that is enrichment.",
+    "Pay": "The payment is charged only now, after stock and customer are confirmed. If it is declined, the flow must reply with an error instead of carrying on.",
+    "Ship": "The billing and delivery systems are told about the order, each in its own format. The delivery system's answer gives the date the customer will see.",
+    "Out": "The flow gathers the pieces into one simple reply for the app. All the systems and formats in between stay hidden from the caller."
    }
   }
  ]

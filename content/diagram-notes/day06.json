@@ -49,7 +49,7 @@
    "overview": "The two kinds of parameters side by side. Query params narrow down a list; URI params pick out exactly one item.",
    "boxes": {
     "Q1": "Start with a company of 50 employees. Without any filter, GET /employees would return all 50.",
-    "Q2": "The part after ? holds query params: salary=10000 filters and sortBySal=DESC sorts. They are optional, and you can add or drop them freely.",
+    "Q2": "The part after ? holds query params: salary=10000 filters and sortBySal=DESC sorts. They are usually optional by design; in a RAML spec, an optional one must be marked required: false, because declared query params are required by default.",
     "Q3": "The result is only those earning more than 10000, highest first. Same resource, smaller and ordered list.",
     "U1": "The API design puts a placeholder in the path: {empid}. Whatever value sits in that spot becomes the URI param.",
     "U2": "Calling GET /api/employees/100 puts 100 into the {empid} slot. Mule reads it as attributes.uriParams.empid.",
@@ -107,6 +107,20 @@
     "Q": "You end up here for any text, even if it looks like a number, such as an ID like XYZ1000 or a phone number with a leading zero. Quote it so it stays exactly as written.",
     "NQ": "You end up here when the value is a real number you will add, compare or sort, like a salary of 100000. No quotes.",
     "BareOnly": "You end up here for true, false and null. Write them lowercase with no quotes; quoting them turns them into ordinary strings."
+   }
+  },
+  {
+   "hash": "cc28a086977f",
+   "overview": "The order in which a server checks a request decides which status code the caller gets. Security checks come first, validation next, and only an accepted request can end in success or a server error.",
+   "boxes": {
+    "Req": "A request reaches the API, usually through a gateway. Nothing has been checked yet; the server now works through its checks in a fixed order.",
+    "Who": "First: who is calling? The server looks for credentials such as a password or token and checks that they are valid before looking at anything else in the request.",
+    "E401": "No credentials, or wrong or expired ones. 401 really means unauthenticated; it must carry a WWW-Authenticate header saying how to log in, and the caller can retry after logging in.",
+    "Allowed": "The caller is known. Now: may this caller use this resource with this method? This is permission, a separate question from identity.",
+    "E403": "Known caller, but not permitted. Logging in again won't help; someone must grant access. When even admitting the resource exists would leak information, a 404 may be returned instead.",
+    "Valid": "Only now does the server check the request itself: the path and method, the body's format, required fields, types and business rules.",
+    "E4xx": "The caller must fix the request: 400 for a malformed body or missing field, 405 for a method the resource doesn't accept, 415 for an unsupported body format, 422 for valid data that breaks a rule.",
+    "Work": "The request is accepted and the API does the work. Success gives a 2xx such as 200, 201 or 204; a failure on the server's side, like a database outage, gives a 5xx."
    }
   }
  ]

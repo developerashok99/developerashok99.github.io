@@ -1,191 +1,216 @@
 {
- "lesson": "interview-part2",
- "diagrams": [
-  {
-   "hash": "7ffcc22298d8",
-   "overview": "The RAML reuse pieces and how the root file pulls each one in. Watch the keyword on each arrow: is for traits, type for resource types, uses for libraries.",
-   "boxes": {
-    "Root": "The main RAML file of your API, with the title, baseUri and resources. It stays short and readable when the repeated parts live in the pieces around it.",
-    "T": "A trait holds properties that repeat across methods, like a common header or paging query parameters. Declare it under traits, then add is: on each GET or POST that needs it, much like calling a function.",
-    "RT": "A resource type is a template for a whole resource, such as a collection with the same GET and POST everywhere. You apply it to a resource with type:, so /customers and /accounts look alike.",
-    "L": "A library bundles data types, security schemes, traits and resource types in one file. You load it with uses: in the header and refer to items with dot notation, like lib.customer.",
-    "DT": "Data types describe the shape of headers and bodies. You import them under types: and point to one with type:, so the same customer definition is reused across resources.",
-    "F": "A fragment is a reusable piece published to Exchange with its own version, so any team's API spec can add it as a dependency. It is not an API on its own, only a part of one."
-   }
-  },
-  {
-   "hash": "d92f405e344e",
-   "overview": "What data types are for and the keywords that make validation strict. The key gotcha is that extra properties are allowed unless you say otherwise.",
-   "boxes": {
-    "DT": "A data type tells everyone what a header, request body, response or error body must look like. APIkit then checks real requests against it and rejects ones that don't fit.",
-    "B": "The ready-made types. In real projects you mostly use string, number, integer and boolean; date types are rare because JSON sends dates as strings anyway.",
-    "C": "Your own types built from the built-in ones, like an employee object with salary, designation and name. You define it once and reuse it wherever an employee appears.",
-    "K": "Keywords that tighten the rules beyond just the field types. Without them, a request can carry unexpected fields or the wrong number of items and still pass.",
-    "K1": "additionalProperties is true by default, so extra fields slip through. Set it to false and a request with an unexpected status: active field is rejected.",
-    "K2": "additionalItems set to false stops an array from carrying more items than the ones you described, so callers can't sneak in extra entries.",
-    "K3": "minProperties and maxProperties limit how many fields an object may have. With min 3 and max 5, an object with 2 or 6 fields is rejected.",
-    "K4": "minItems and maxItems do the same for arrays, for example at least 1 and at most 100 orders in one request. Use both to set a range."
-   }
-  },
-  {
-   "hash": "37a532dce7c2",
-   "overview": "One POST that accepts more than one body format and even two JSON shapes. RAML and APIkit do the checking; your flow only decides which path to take.",
-   "boxes": {
-    "Req": "A client calls POST /users to create a user. Some callers send JSON and some send XML, and the API must accept both.",
-    "Body": "In RAML you list each media type under body. The Content-Type header of the request decides which entry applies; if you list nothing, any data is accepted.",
-    "J": "For JSON you can allow two shapes with a pipe: jsonOne | jsonTwo. A request matching either one passes validation.",
-    "X": "For XML you give its own type, xmlType. Callers that send XML are checked against that definition instead of the JSON ones.",
-    "AK": "The APIkit router checks every incoming request against the spec before your logic runs. A body that matches none of the allowed types is rejected with a 400.",
-    "Ch": "Since one flow now receives JSON or XML, a Choice router inside it checks the format and sends each to its own transformation path."
-   }
-  },
-  {
-   "hash": "c6a695b03372",
-   "overview": "Ways to share an API spec so others can try it. Internal people use the share option; outside people either use a mock with Postman or a public Exchange portal.",
-   "boxes": {
-    "Spec": "Your API specification, designed in Design Center. Before any code exists, others may want to see and test the contract.",
-    "Sh": "For people inside your organization, use the Share option in Design Center or Exchange and give them access. They see the spec with their own Anypoint login.",
-    "M": "For outsiders, turn on the mocking service so the spec returns its example responses, and send them a Postman collection to call it. They can test without your real implementation.",
-    "Ex": "The other route for outsiders: publish the spec as an asset to Exchange first.",
-    "Pub": "In Exchange, use Share and choose Public, then save. Only the assets you make public appear; make 5 of 10 public and the portal shows just those 5.",
-    "Por": "The public developer portal lists the shared assets, and anyone with the link can read and test them. A spec with no resources, like the class demo, has nothing to test."
-   }
-  },
-  {
-   "hash": "4e20d1d6e3d8",
-   "overview": "How a spec in Design Center becomes a managed, running API. The Autodiscovery ID is the link that ties the deployed app to its asset in API Manager.",
-   "boxes": {
-    "DC": "You design the API spec in RAML in Design Center. This is the contract both API Manager and Studio will work from.",
-    "EX": "Publishing puts the spec in Exchange as a versioned asset. From here it can be imported into Studio or managed in API Manager.",
-    "AM": "Choose Manage API from Exchange, pick the embedded gateway (the default), and create the asset. It shows Unregistered and you get an Autodiscovery ID, because no running app is linked yet.",
-    "ST": "In Studio, add the API Autodiscovery global element with that ID and point it at the flow containing the APIkit router. Pointing at a random flow leaves the policies unapplied.",
-    "RT": "Once the app is deployed and starts, it registers with API Manager and the asset turns Active. Policies you add in API Manager are now enforced in front of the app."
-   }
-  },
-  {
-   "hash": "94ad7f75a8c1",
-   "overview": "Gateway versus proxy. A gateway is one entry point for many APIs; a proxy guards a single API. A gateway routes to APIs, not to servers.",
-   "boxes": {
-    "C": "Mobile apps, websites or partner systems that call your APIs. They only know the gateway's address, not where each API runs.",
-    "GW": "One front door for many APIs. It handles traffic, security checks and monitoring centrally, so a Client ID violation is rejected here and never reaches the app's logs.",
-    "A1": "After the gateway lets a request in, the API's own APIkit router checks which resource and method were asked for. Like a guard at the gate and then a receptionist deciding which room.",
-    "A2": "A second API behind the same gateway. With 100 APIs you still have one gateway, which is the main difference from proxies.",
-    "A3": "A third API sharing the gateway. Each still runs on its own workers; spreading load across those servers is a load balancer's job, not the gateway's.",
-    "C2": "A consumer calling one particular API, often from outside the company network.",
-    "PX": "A proxy sits in front of one single API. It can translate requests, enforce policies and route traffic, so 100 APIs would need 100 proxies.",
-    "EXP": "The experience API sits in the DMZ, the zone exposed to the outside. Putting the proxy at the main gate in front of it keeps internal systems further away."
-   }
-  },
-  {
-   "hash": "71bdeb3e9746",
-   "overview": "The API Manager policies used in the class project and what each one controls. Know the error code each policy returns, since interviewers often ask.",
-   "boxes": {
-    "P": "Policies are added in API Manager on the API's asset, with no code change in the app. These are the ones worth naming on your résumé, because questions will stay within them.",
-    "BA": "Every consumer uses the same username and password. It is easy to set up but less secure: you can't tell consumers apart or cut off just one.",
-    "CI": "Each consumer app gets its own client ID and secret, registered in API Manager. A request with a missing or wrong pair gets 401, and you can revoke one consumer without touching the others.",
-    "HC": "Stores a response and returns it for identical requests, so the backend isn't called again. Good for data that rarely changes, like a list of branches; it is a policy but not really a security one.",
-    "JW": "Checks a JSON Web Token issued through OAuth 2.0 before letting the request in. It verifies the token locally, without calling the authorization server for every request.",
-    "SLA": "Rate limits set per consumer through SLA tiers, for example 500 requests a day for one partner and 1000 for another.",
-    "SC": "Instead of rejecting requests above the limit, Spike Control queues them and retries in the next window. It rejects only if they still can't be processed after the retries.",
-    "RL": "Rate limiting caps how many requests the API accepts in a time window, for example 100 per minute. Past the limit the caller gets 429 Too Many Requests, which protects the backend from being flooded."
-   }
-  },
-  {
-   "hash": "e00e3a98f306",
-   "overview": "The basic OAuth 2.0 flow: get a token, call the API with it, and the API checks the token before giving data. How the first step works depends on the grant type.",
-   "messages": [
-    "The client app asks the authorization server for a token. What it sends depends on the grant type, for example its client ID and secret for client credentials.",
-    "If the request is valid, the authorization server issues an access token. The token carries a scope that limits what the client may do, such as read-only access to a profile.",
-    "The client calls the API and puts the access token in a header, usually Authorization: Bearer followed by the token. No username or password travels with the request.",
-    "The API, through its OAuth policy, asks the authorization server whether this token is genuine and still valid.",
-    "The authorization server answers valid or invalid. Doing this for every request means one extra call each time, which is why JWT validation is used on busy APIs.",
-    "With a valid token the API returns only data within the token's scope. Without one it returns 401 Unauthorized."
-   ]
-  },
-  {
-   "hash": "42200c6ab434",
-   "overview": "Choosing an OAuth 2.0 grant type. The question to ask is whether a user is involved and whose data is being reached.",
-   "boxes": {
-    "Q": "Decide by two things: is there a person behind the request or just two servers, and does the data belong to that person and live on which app's server.",
-    "CC": "Server to server with no user: the client trades its own ID and secret for a token. Zomato fetching Domino's pizza list is shared data, not any one customer's.",
-    "AC": "A user lets one app use their data held by another app, like signing up with Google. The user logs in at Google, the app receives a code, and swaps that code for a token.",
-    "RO": "The user's own data on the client app's own server, like your Zomato order history. The app sends its credentials and the user's, which is why this grant is considered less secure."
-   }
-  },
-  {
-   "hash": "59a7d5a15c7d",
-   "overview": "A hotel check-in shows the difference between authentication and authorization. First the hotel confirms who you are, then it decides what you may use.",
-   "boxes": {
-    "Book": "At the desk you show your booking ID and an ID proof, and the names must match. This is authentication: proving you are who you say you are, and it always comes first.",
-    "Key": "You get a key that opens room 401 only, plus access to the gym, pool and restaurant. That set of permissions is like an OAuth scope.",
-    "Use": "You can use what the key allows and nothing more, so another guest's room stays closed. This is authorization: deciding what an identified person may do."
-   }
-  },
-  {
-   "hash": "de3b88a397ae",
-   "overview": "How the JWT Validation policy checks a token without calling the authorization server each time. Two checks must pass: the signature and the claims.",
-   "boxes": {
-    "R": "The request carries a JWT, usually in the Authorization header, sometimes as a parameter. The token has three parts: header.payload.signature.",
-    "P": "The JWT Validation policy in API Manager runs before your app sees the request. It is common on experience APIs that face outside callers.",
-    "K": "The public key set (JWKS) comes from the authorization server once and is cached, for an hour or a day. That is why validating 1 lakh tokens doesn't mean 1 lakh calls to the server.",
-    "S": "The policy checks the signature with the cached key. A token that was changed or signed by someone else fails here.",
-    "D": "The request is stopped at the gateway and never reaches the app. You end up here if the signature is wrong or the claims don't meet the rules.",
-    "Cl": "Claims are the facts inside the token's payload, like issuer, audience and expiry time. The policy checks them against what you configured, so an expired token fails even with a good signature.",
-    "OK": "Both checks passed, so the request goes on to the API. No call to the authorization server was needed."
-   }
-  },
-  {
-   "hash": "ca98eca996c3",
-   "overview": "The three levels where you can handle errors, from the smallest scope to the whole project. A good interview answer names all three and says when you use each.",
-   "boxes": {
-    "EH": "A model answer starts by saying you used global error handling, plus On Error Propagate, On Error Continue and Raise Error, then explains the levels below.",
-    "C": "Wrap one or a few risky components in a Try scope, for example a single HTTP call. Only an error inside the Try is handled there, and the rest of the flow carries on.",
-    "F": "The error handler at the bottom of a flow catches errors from any component in that flow. Use it when one flow needs special handling the others don't.",
-    "G": "A global error handler serves every flow in the project that doesn't have its own handler, so you write common handling once.",
-    "G1": "Put it in a separate file like error-handler.xml, with one On Error Propagate or Continue per error type. Handlers are checked in order, so ANY goes last or it would catch everything.",
-    "G2": "Create a Configuration global element and set its default error handler to your global handler. Without this step Mule keeps using its built-in default and ignores yours.",
-    "Org": "Some organizations publish one common error handler to Exchange, and every project adds it as a dependency, so all APIs return errors in the same format."
-   }
-  },
-  {
-   "hash": "a8cbaf19c7c4",
-   "overview": "What On Error Continue and On Error Propagate really do. Both stop processing at the error; the difference is whether the next level gets a success or an error.",
-   "boxes": {
-    "S1": "An HTTP Requester fails inside a single flow, for example the target server is down. Processing stops at this component either way.",
-    "SP": "On Error Propagate runs its handler steps and then passes the error up. Nothing after the failed component in the flow runs.",
-    "SE": "With no parent flow, the next level is the caller. The HTTP Listener sends its error response, so the caller sees an error status like 500.",
-    "SC": "On Error Continue also stops the flow and runs its handler steps. A common mistake is thinking it carries on with the next component; it does not.",
-    "SS": "The difference is the result: the Listener sends its success response, usually 200, with whatever payload the handler set.",
-    "CH": "Now the failing HTTP call sits in a child flow that the parent called with a Flow Reference.",
-    "CC": "The child handles the error with On Error Continue, so it ends quietly and hands a success back to its parent.",
-    "PN": "Because the parent received a success, it moves on to its next component as if nothing failed. This is how you let a parent flow continue past an error.",
-    "CP": "If the child uses On Error Propagate instead, it runs its handler and hands the error up to the parent.",
-    "PE": "The error is now raised in the parent at the Flow Reference. The parent's own error handler deals with it, or if there is none, the Listener sends its error response."
-   }
-  },
-  {
-   "hash": "e3c701f7266a",
-   "overview": "Keeping Scatter-Gather alive when one route fails. Without Try plus On Error Continue in every route, one failure turns the whole result into a composite routing error.",
-   "boxes": {
-    "SG": "Scatter-Gather sends a copy of the same Mule event to every route at the same time, for example three backend calls that don't depend on each other.",
-    "R1": "Route 1 takes about 100 ms and one of its components fails. Because its components sit inside a Try with On Error Continue, the route ends with a success and the error response as its payload.",
-    "R2": "Route 2 finishes in 50 ms. It also has Try with On Error Continue, so it is protected the same way if it ever fails.",
-    "R3": "Route 3 is the slowest at 250 ms. Without a Try in every route, any failure would make the whole Scatter-Gather raise MULE:COMPOSITE_ROUTING.",
-    "GA": "Scatter-Gather waits for all routes, so the total time is about the slowest one, 250 ms. It then collects all the results together.",
-    "NC": "The output is an object keyed by route number, each holding that route's Mule event. Read route 1's result with payload.'0'.payload to see its error response."
-   }
-  },
-  {
-   "hash": "cfb677ae360e",
-   "overview": "What a DataWeave round in an interview usually looks like. Most of the time you write a script live; the rest is a few theory questions.",
-   "boxes": {
-    "I": "Almost every MuleSoft interview has a DataWeave part, because it is the skill you use daily. Prepare for it more than any single theory topic.",
-    "SS": "The most common format: you share your screen, they give an input and the expected output, and you write the script in the Playground or Studio while they watch.",
-    "TH": "Expect three to five theory questions, such as the difference between map and mapObject, or what reduce does.",
-    "R": "When asked to rate yourself, say 7 out of 10 and add that you have the knowledge and can do the work. It sounds confident without claiming to be an expert.",
-    "CX": "Keep two or three real complex transformations ready to describe: what the input was, what was hard, and how you solved it.",
-    "FN": "Know the core functions well and practise each one: map, mapObject, filter, reduce, distinctBy, splitBy, flatten, lookup, read and write."
-   }
-  }
- ]
+  "lesson": "interview-part2",
+  "diagrams": [
+    {
+      "hash": "7ffcc22298d8",
+      "overview": "The RAML reuse pieces and how the root file pulls each one in. Watch the keyword on each arrow: is for traits, type for resource types, uses for libraries.",
+      "boxes": {
+        "Root": "The main RAML file of your API, with the title, baseUri and resources. It stays short and readable when the repeated parts live in the pieces around it.",
+        "T": "A trait holds properties that repeat across methods, like a common header or paging query parameters. Declare it under traits, then add is: on each GET or POST that needs it, much like calling a function.",
+        "RT": "A resource type is a template for a whole resource, such as a collection with the same GET and POST everywhere. You apply it to a resource with type:, so /customers and /accounts look alike.",
+        "L": "A library bundles data types, security schemes, traits and resource types in one file. You load it with uses: in the header and refer to items with dot notation, like lib.customer.",
+        "DT": "Data types describe the shape of headers and bodies. You import them under types: and point to one with type:, so the same customer definition is reused across resources.",
+        "F": "A fragment is a reusable piece published to Exchange with its own version, so any team's API spec can add it as a dependency. It is not an API on its own, only a part of one."
+      }
+    },
+    {
+      "hash": "0641e2cf4f48",
+      "overview": "What data types are for and the keywords that make validation strict. The key gotcha is that extra properties are allowed unless you say otherwise.",
+      "boxes": {
+        "DT": "A data type tells everyone what a header, request body, response or error body must look like. APIkit then checks real requests against it and rejects ones that don't fit.",
+        "B": "The ready-made types, including datetime-only (a date and time with no time zone), nil for null and any. In real projects you mostly use string, number, integer and boolean; date types are rare because JSON sends dates as strings anyway.",
+        "C": "Your own types built from the built-in ones, like an employee object with salary, designation and name. You define it once and reuse it wherever an employee appears.",
+        "K": "Keywords that tighten the rules beyond just the field types. Without them, a request can carry unexpected fields or the wrong number of items and still pass.",
+        "K1": "additionalProperties is true by default, so extra fields slip through. Set it to false and a request with an unexpected status: active field is rejected.",
+        "K2": "The class named additionalItems for arrays, but that keyword comes from JSON Schema and RAML 1.0 doesn't have it. In RAML, limit an array with maxItems, forbid repeats with uniqueItems, and describe each entry with items.",
+        "K3": "minProperties and maxProperties limit how many fields an object may have. With min 3 and max 5, an object with 2 or 6 fields is rejected.",
+        "K4": "minItems and maxItems do the same for arrays, for example at least 1 and at most 100 orders in one request. Use both to set a range."
+      }
+    },
+    {
+      "hash": "37a532dce7c2",
+      "overview": "One POST that accepts more than one body format and even two JSON shapes. RAML and APIkit do the checking; your flow only decides which path to take.",
+      "boxes": {
+        "Req": "A client calls POST /users to create a user. Some callers send JSON and some send XML, and the API must accept both.",
+        "Body": "In RAML you list each media type under body. The Content-Type header of the request decides which entry applies; if you list nothing, any data is accepted.",
+        "J": "For JSON you can allow two shapes with a pipe: jsonOne | jsonTwo. A request matching either one passes validation.",
+        "X": "For XML you give its own type, xmlType. Callers that send XML are checked against that definition instead of the JSON ones.",
+        "AK": "The APIkit router checks every incoming request against the spec before your logic runs. A body that matches none of the allowed types is rejected with a 400.",
+        "Ch": "Since one flow now receives JSON or XML, a Choice router inside it checks the format and sends each to its own transformation path."
+      }
+    },
+    {
+      "hash": "c6a695b03372",
+      "overview": "Ways to share an API spec so others can try it. Internal people use the share option; outside people either use a mock with Postman or a public Exchange portal.",
+      "boxes": {
+        "Spec": "Your API specification, designed in Design Center. Before any code exists, others may want to see and test the contract.",
+        "Sh": "For people inside your organization, use the Share option in Design Center or Exchange and give them access. They see the spec with their own Anypoint login.",
+        "M": "For outsiders, turn on the mocking service so the spec returns its example responses, and send them a Postman collection to call it. They can test without your real implementation.",
+        "Ex": "The other route for outsiders: publish the spec as an asset to Exchange first.",
+        "Pub": "In Exchange, use Share and choose Public, then save. Only the assets you make public appear; make 5 of 10 public and the portal shows just those 5.",
+        "Por": "The public developer portal lists the shared assets, and anyone with the link can read and test them. A spec with no resources, like the class demo, has nothing to test."
+      }
+    },
+    {
+      "hash": "4e20d1d6e3d8",
+      "overview": "How a spec in Design Center becomes a managed, running API. The Autodiscovery ID is the link that ties the deployed app to its asset in API Manager.",
+      "boxes": {
+        "DC": "You design the API spec in RAML in Design Center. This is the contract both API Manager and Studio will work from.",
+        "EX": "Publishing puts the spec in Exchange as a versioned asset. From here it can be imported into Studio or managed in API Manager.",
+        "AM": "Choose Manage API from Exchange, pick the embedded gateway (the default), and create the asset. It shows Unregistered and you get an Autodiscovery ID, because no running app is linked yet.",
+        "ST": "In Studio, add the API Autodiscovery global element with that ID and point it at the flow containing the APIkit router. Pointing at a random flow leaves the policies unapplied.",
+        "RT": "Once the app is deployed and starts, it registers with API Manager and the asset turns Active. Policies you add in API Manager are now enforced in front of the app."
+      }
+    },
+    {
+      "hash": "94ad7f75a8c1",
+      "overview": "Gateway versus proxy. A gateway is one entry point for many APIs; a proxy guards a single API. A gateway routes to APIs, not to servers.",
+      "boxes": {
+        "C": "Mobile apps, websites or partner systems that call your APIs. They only know the gateway's address, not where each API runs.",
+        "GW": "One front door for many APIs. It handles traffic, security checks and monitoring centrally, so a Client ID violation is rejected here and never reaches the app's logs.",
+        "A1": "After the gateway lets a request in, the API's own APIkit router checks which resource and method were asked for. Like a guard at the gate and then a receptionist deciding which room.",
+        "A2": "A second API behind the same gateway. With 100 APIs you still have one gateway, which is the main difference from proxies.",
+        "A3": "A third API sharing the gateway. Each still runs on its own workers; spreading load across those servers is a load balancer's job, not the gateway's.",
+        "C2": "A consumer calling one particular API, often from outside the company network.",
+        "PX": "A proxy sits in front of one single API. It can translate requests, enforce policies and route traffic, so 100 APIs would need 100 proxies.",
+        "EXP": "The experience API sits in the DMZ, the zone exposed to the outside. Putting the proxy at the main gate in front of it keeps internal systems further away."
+      }
+    },
+    {
+      "hash": "71bdeb3e9746",
+      "overview": "The API Manager policies used in the class project and what each one controls. Know the error code each policy returns, since interviewers often ask.",
+      "boxes": {
+        "P": "Policies are added in API Manager on the API's asset, with no code change in the app. These are the ones worth naming on your résumé, because questions will stay within them.",
+        "BA": "Every consumer uses the same username and password. It is easy to set up but less secure: you can't tell consumers apart or cut off just one.",
+        "CI": "Each consumer app gets its own client ID and secret, registered in API Manager. A request with a missing or wrong pair gets 401, and you can revoke one consumer without touching the others.",
+        "HC": "Stores a response and returns it for identical requests, so the backend isn't called again. Good for data that rarely changes, like a list of branches; it is a policy but not really a security one.",
+        "JW": "Checks a JSON Web Token issued through OAuth 2.0 before letting the request in. It verifies the token locally, without calling the authorization server for every request.",
+        "SLA": "Rate limits set per consumer through SLA tiers, for example 500 requests a day for one partner and 1000 for another.",
+        "SC": "Instead of rejecting requests above the limit, Spike Control queues them and retries in the next window. It rejects only if they still can't be processed after the retries.",
+        "RL": "Rate limiting caps how many requests the API accepts in a time window, for example 100 per minute. Past the limit the caller gets 429 Too Many Requests, which protects the backend from being flooded."
+      }
+    },
+    {
+      "hash": "e00e3a98f306",
+      "overview": "The basic OAuth 2.0 flow: get a token, call the API with it, and the API checks the token before giving data. How the first step works depends on the grant type.",
+      "messages": [
+        "The client app asks the authorization server for a token. What it sends depends on the grant type, for example its client ID and secret for client credentials.",
+        "If the request is valid, the authorization server issues an access token. The token carries a scope that limits what the client may do, such as read-only access to a profile.",
+        "The client calls the API and puts the access token in a header, usually Authorization: Bearer followed by the token. No username or password travels with the request.",
+        "The API, through its OAuth policy, asks the authorization server whether this token is genuine and still valid.",
+        "The authorization server answers valid or invalid. Doing this for every request means one extra call each time, which is why JWT validation is used on busy APIs.",
+        "With a valid token the API returns only data within the token's scope. Without one it returns 401 Unauthorized."
+      ]
+    },
+    {
+      "hash": "c338dcc52bb6",
+      "overview": "Choosing an OAuth 2.0 grant type. The question to ask is whether a user is involved and whose data is being reached.",
+      "boxes": {
+        "Q": "Decide by two things: is there a person behind the request or just two servers, and does the data belong to that person and live on which app's server.",
+        "CC": "Server to server with no user: the client trades its own ID and secret for a token. Zomato fetching Domino's pizza list is shared data, not any one customer's.",
+        "AC": "A user lets one app use their data held by another app, like signing up with Google. The user logs in at Google, the app receives a code, and swaps that code for a token.",
+        "RO": "The user's own data on the client app's own server, like your Zomato order history. The app sends its credentials and the user's password, so the app sees the password. That is why the current OAuth security advice, RFC 9700, says this grant must not be used; authorization code with PKCE replaces it."
+      }
+    },
+    {
+      "hash": "59a7d5a15c7d",
+      "overview": "A hotel check-in shows the difference between authentication and authorization. First the hotel confirms who you are, then it decides what you may use.",
+      "boxes": {
+        "Book": "At the desk you show your booking ID and an ID proof, and the names must match. This is authentication: proving you are who you say you are, and it always comes first.",
+        "Key": "You get a key that opens room 401 only, plus access to the gym, pool and restaurant. That set of permissions is like an OAuth scope.",
+        "Use": "You can use what the key allows and nothing more, so another guest's room stays closed. This is authorization: deciding what an identified person may do."
+      }
+    },
+    {
+      "hash": "de3b88a397ae",
+      "overview": "How the JWT Validation policy checks a token without calling the authorization server each time. Two checks must pass: the signature and the claims.",
+      "boxes": {
+        "R": "The request carries a JWT, usually in the Authorization header, sometimes as a parameter. The token has three parts: header.payload.signature.",
+        "P": "The JWT Validation policy in API Manager runs before your app sees the request. It is common on experience APIs that face outside callers.",
+        "K": "The public key set (JWKS) comes from the authorization server once and is cached, for an hour or a day. That is why validating 1 lakh tokens doesn't mean 1 lakh calls to the server.",
+        "S": "The policy checks the signature with the cached key. A token that was changed or signed by someone else fails here.",
+        "D": "The request is stopped at the gateway and never reaches the app. You end up here if the signature is wrong or the claims don't meet the rules.",
+        "Cl": "Claims are the facts inside the token's payload, like issuer, audience and expiry time. The policy checks them against what you configured, so an expired token fails even with a good signature.",
+        "OK": "Both checks passed, so the request goes on to the API. No call to the authorization server was needed."
+      }
+    },
+    {
+      "hash": "ca98eca996c3",
+      "overview": "The three levels where you can handle errors, from the smallest scope to the whole project. A good interview answer names all three and says when you use each.",
+      "boxes": {
+        "EH": "A model answer starts by saying you used global error handling, plus On Error Propagate, On Error Continue and Raise Error, then explains the levels below.",
+        "C": "Wrap one or a few risky components in a Try scope, for example a single HTTP call. Only an error inside the Try is handled there, and the rest of the flow carries on.",
+        "F": "The error handler at the bottom of a flow catches errors from any component in that flow. Use it when one flow needs special handling the others don't.",
+        "G": "A global error handler serves every flow in the project that doesn't have its own handler, so you write common handling once.",
+        "G1": "Put it in a separate file like error-handler.xml, with one On Error Propagate or Continue per error type. Handlers are checked in order, so ANY goes last or it would catch everything.",
+        "G2": "Create a Configuration global element and set its default error handler to your global handler. Without this step Mule keeps using its built-in default and ignores yours.",
+        "Org": "Some organizations publish one common error handler to Exchange, and every project adds it as a dependency, so all APIs return errors in the same format."
+      }
+    },
+    {
+      "hash": "a8cbaf19c7c4",
+      "overview": "What On Error Continue and On Error Propagate really do. Both stop processing at the error; the difference is whether the next level gets a success or an error.",
+      "boxes": {
+        "S1": "An HTTP Requester fails inside a single flow, for example the target server is down. Processing stops at this component either way.",
+        "SP": "On Error Propagate runs its handler steps and then passes the error up. Nothing after the failed component in the flow runs.",
+        "SE": "With no parent flow, the next level is the caller. The HTTP Listener sends its error response, so the caller sees an error status like 500.",
+        "SC": "On Error Continue also stops the flow and runs its handler steps. A common mistake is thinking it carries on with the next component; it does not.",
+        "SS": "The difference is the result: the Listener sends its success response, usually 200, with whatever payload the handler set.",
+        "CH": "Now the failing HTTP call sits in a child flow that the parent called with a Flow Reference.",
+        "CC": "The child handles the error with On Error Continue, so it ends quietly and hands a success back to its parent.",
+        "PN": "Because the parent received a success, it moves on to its next component as if nothing failed. This is how you let a parent flow continue past an error.",
+        "CP": "If the child uses On Error Propagate instead, it runs its handler and hands the error up to the parent.",
+        "PE": "The error is now raised in the parent at the Flow Reference. The parent's own error handler deals with it, or if there is none, the Listener sends its error response."
+      }
+    },
+    {
+      "hash": "e3c701f7266a",
+      "overview": "Keeping Scatter-Gather alive when one route fails. Without Try plus On Error Continue in every route, one failure turns the whole result into a composite routing error.",
+      "boxes": {
+        "SG": "Scatter-Gather sends a copy of the same Mule event to every route at the same time, for example three backend calls that don't depend on each other.",
+        "R1": "Route 1 takes about 100 ms and one of its components fails. Because its components sit inside a Try with On Error Continue, the route ends with a success and the error response as its payload.",
+        "R2": "Route 2 finishes in 50 ms. It also has Try with On Error Continue, so it is protected the same way if it ever fails.",
+        "R3": "Route 3 is the slowest at 250 ms. Without a Try in every route, any failure would make the whole Scatter-Gather raise MULE:COMPOSITE_ROUTING.",
+        "GA": "Scatter-Gather waits for all routes, so the total time is about the slowest one, 250 ms. It then collects all the results together.",
+        "NC": "The output is an object keyed by route number, each holding that route's Mule event. Read route 1's result with payload.'0'.payload to see its error response."
+      }
+    },
+    {
+      "hash": "cfb677ae360e",
+      "overview": "What a DataWeave round in an interview usually looks like. Most of the time you write a script live; the rest is a few theory questions.",
+      "boxes": {
+        "I": "Almost every MuleSoft interview has a DataWeave part, because it is the skill you use daily. Prepare for it more than any single theory topic.",
+        "SS": "The most common format: you share your screen, they give an input and the expected output, and you write the script in the Playground or Studio while they watch.",
+        "TH": "Expect three to five theory questions, such as the difference between map and mapObject, or what reduce does.",
+        "R": "When asked to rate yourself, say 7 out of 10 and add that you have the knowledge and can do the work. It sounds confident without claiming to be an expert.",
+        "CX": "Keep two or three real complex transformations ready to describe: what the input was, what was hard, and how you solved it.",
+        "FN": "Know the core functions well and practise each one: map, mapObject, filter, reduce, distinctBy, splitBy, flatten, lookup, read and write."
+      }
+    },
+    {
+      "hash": "060b36218f7a",
+      "overview": "How JWT Validation checks a token without calling the authorization server on every request. The keys are fetched once and cached; each request is then verified locally by the gateway.",
+      "messages": [
+        "The client application asks the authorization server for an access token, for example with the client credentials grant. The authorization server authenticates the client before issuing anything.",
+        "The authorization server returns a JWT signed with its private key. The token carries claims such as the issuer, the audience, the scopes and an expiry time.",
+        "The gateway downloads the authorization server's public keys from its JWKS URL and caches them. This happens once per cache period, not once per request, which is what saves the calls.",
+        "The client calls your API with the JWT, usually in the Authorization header as Bearer followed by the token. A request with no token at all is rejected with 400.",
+        "The gateway verifies the signature with the cached public key, then checks claims such as expiry, issuer and audience. A bad signature or an expired token gets 401.",
+        "Only a request whose token passed every check reaches your Mule app. The app never sees rejected requests, so they don't appear in its logs."
+      ]
+    },
+    {
+      "hash": "aa92fd8332a4",
+      "overview": "What a parent flow experiences when the child flow it called through a Flow Reference fails. The child's handler type decides whether the parent sees success or an error.",
+      "boxes": {
+        "Err": "A component in the child flow fails, for example an HTTP Request that can't connect. The child stops at that component; the rest of the child's components never run.",
+        "H": "Mule looks for a matching handler in the child flow's error handler, checking them in order by error type. Which kind of handler matches decides what the parent is told.",
+        "Ok": "On Error Continue runs its own components and then reports success. To the parent, the Flow Reference completed normally, as if nothing had failed in the child.",
+        "Next": "The parent carries on with its next component, using whatever payload the handler left. Set a sensible payload in the handler, or the next step may receive something it doesn't expect.",
+        "Bad": "On Error Propagate runs its components and then re-raises the error. To the parent, the Flow Reference itself failed with the same error type, so the parent stops there too.",
+        "PH": "The parent now looks for a matching handler of its own. If it has one, that handler decides what happens next, by the same rules, one level up.",
+        "Resp": "If no handler in the parent deals with it, the error reaches the HTTP Listener, which sends its Error Response section: status 500 unless vars.httpStatus or the Listener says otherwise."
+      }
+    }
+  ]
 }

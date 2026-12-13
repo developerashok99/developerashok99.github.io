@@ -107,6 +107,19 @@
     "External": "Outside companies call this API, like NBFCs sending loan requests to a bank. You don't control their code, and some callers may be careless or hostile.",
     "Strict3": "Here teams switch on strict validation, additionalProperties false and length limits, because one bad caller could harm the system or its data."
    }
+  },
+  {
+   "hash": "947e68e2d449",
+   "overview": "What the APIkit Router checks before any of your code runs. Each check compares the request with what the RAML declares; a failed check becomes an APIkit error and a 4xx response, and the request never reaches your flow.",
+   "boxes": {
+    "Req": "The HTTP Listener has received the request and handed it to the APIkit Router. So far nothing has been checked except that the base path matched.",
+    "Route": "APIkit looks for a resource in the RAML that matches the path, then for the HTTP method on it. No resource gives 404; a known resource without that method gives 405.",
+    "Uri": "Values captured from the path, such as empId, are checked against their declared type and facets like pattern. A value that doesn't fit is rejected with 400.",
+    "Query": "Declared query parameters are checked for presence, type, enum and length. Undeclared ones pass through unchanged unless query parameter strict validation is switched on.",
+    "Head": "Declared headers are checked the same way, such as the class's 20-character transaction-id. Unknown headers are allowed unless headers strict validation is on.",
+    "Body": "The body is validated against its RAML type: required fields, types and lengths. Extra fields are allowed while additionalProperties is true, which is the default.",
+    "Flow": "Only a request that passed every check reaches the flow for this method and resource. Your code can then trust the declared parts, but still handles business rules itself."
+   }
   }
  ]
 }
