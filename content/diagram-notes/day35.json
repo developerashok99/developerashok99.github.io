@@ -40,7 +40,7 @@
     "Wait": "The app stayed in the deploying state and wrote no logs at all. With no error message, there was nothing obvious to fix.",
     "T1": "Other accounts, environments, re-typed properties and a new API entry were tried. Changing many things at once made it harder to see which one mattered.",
     "Still": "The class ended with the app still deploying. A hang like this usually means the app cannot finish connecting, not that the code is broken.",
-    "Fix": "Day 36 found three causes: the keys must be client_id and client_secret, the instance ID had stray digits, and the app name clashed with an Exchange asset. Renaming meant changing both the project and its artifactId."
+    "Fix": "Day 36 fixed three mistakes: the keys must be client_id and client_secret, the instance ID had stray digits, and the app name clashed with an Exchange asset. The name clash is what kept it hanging, because CloudHub 2.0 won't deploy an app named like an Exchange asset. Renaming meant changing both the project and its artifactId."
    }
   },
   {

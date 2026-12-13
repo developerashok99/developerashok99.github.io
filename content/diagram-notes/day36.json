@@ -3,12 +3,12 @@
  "diagrams": [
   {
    "hash": "ec0375214f4a",
-   "overview": "Why Day 35's deployment hung, as three separate mistakes. Any one of them can stop the app from connecting, so all three had to be fixed.",
+   "overview": "Why Day 35's deployment hung, as three separate mistakes. All three were fixed, but the name clash is the one that kept the deployment stuck.",
    "boxes": {
     "Hang": "On CloudHub 2.0 the app neither failed nor started; it just stayed deploying. A hang usually points to something the app cannot connect to or resolve, not a code error.",
-    "K": "The properties were typed as anypoint.platform.clientid. The runtime only looks for client_id and client_secret with underscores, so it never found the organisation's credentials.",
+    "K": "The properties were typed as anypoint.platform.clientid. The runtime only looks for client_id and client_secret with underscores, so it never found the organisation's credentials. A real mistake, but not the cause of the hang.",
     "ID": "The API ID in the Autodiscovery element had extra digits, so it pointed to an API that does not exist. Copy it straight from API Manager instead of typing it.",
-    "Name": "The app's name matched an asset already in Exchange. Renaming fixed it, but only when both the project name and the artifactId in pom.xml changed.",
+    "Name": "The app's name matched an asset already in Exchange. CloudHub 2.0 won't deploy an app with the same name as an Exchange asset, so this is what kept it hanging. Renaming fixed it, but only when both the project name and the artifactId in pom.xml changed.",
     "OK": "With all three fixed, the app deploys, connects to API Manager and the API turns Active. Now policies can be tested."
    }
   },

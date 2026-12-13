@@ -42,7 +42,7 @@
     "A": "emp_id is the primary key, so every row must have one and no two rows can share it. Inserting 1000 twice is rejected, which you will see later as a duplicate-entry error.",
     "B": "A text column up to 255 characters, and it may be left empty. Send a longer name and MySQL refuses it with Error Code 1406, Data too long for column emp_name.",
     "C": "Up to 20 characters and NOT NULL, so every insert must give a status such as active or inactive. The app later builds this value from a true/false field in the request.",
-    "D": "double holds numbers with decimals, so 80000 or 80000.50 both fit. It can be empty if the salary isn't known yet.",
+    "D": "double holds numbers with decimals, so 80000 or 80000.50 both fit, and it can be empty if the salary isn't known yet. For money, DECIMAL(12,2) is the safer type: double is binary floating point and can't store most decimal amounts exactly.",
     "E": "Job title text up to 50 characters, optional. Software engineer fits easily, but a very long title would hit the limit.",
     "Insert": "A hand-written test row: values go in the same order as the columns. Doing this in MySQL Workbench first proves the table works before Mule is involved.",
     "Select": "Reads every row back so you can see the insert really saved. If this shows ravi with id 120, the table is ready for the Mule app."
@@ -121,7 +121,7 @@
     "Router": "APIkit checks the body against the RAML and sends it to the post:/employees flow. A wrongly shaped body would be rejected here, before the database is touched.",
     "Success": "The insert runs and a new row with emp_id 1000 appears in EMPLOYEES_INFO. The flow returns 201 Created with a success message, the right code when something new is made.",
     "Dup": "Sending the same body again tries to insert emp_id 1000 a second time. The primary key does not allow that, so this time the database refuses.",
-    "DupErr": "MySQL replies Duplicate entry 1000, and Mule raises DB:QUERY_EXECUTION. The handler for query errors maps it to 400, because the problem is in the client's data, not the server.",
+    "DupErr": "MySQL replies Duplicate entry 1000, and Mule raises DB:QUERY_EXECUTION. The class's handler for query errors maps it to 400. 409 Conflict is the more accurate code: the request is well formed but clashes with a row that already exists.",
     "Stop": "To simulate an outage, the MySQL80 Windows service was stopped. On Linux you would do the same with sudo systemctl stop mysql.",
     "ConnErr": "Mule cannot open a connection, raises DB:CONNECTIVITY, and that handler returns 500. This is a server-side failure, so the client should try again later.",
     "Restart": "The service was started again while the flow was paused in the debugger. On Linux that is sudo systemctl start mysql.",

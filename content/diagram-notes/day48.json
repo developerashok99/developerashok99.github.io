@@ -23,7 +23,7 @@
    }
   },
   {
-   "hash": "92a868bda44a",
+   "hash": "c75e00eb71e2",
    "overview": "A loop that multiplies each item by 20, over a list that mixes numbers with the letters 'a' and 'b', run with and without a Try. Without it, one bad item ends the whole loop; with it, bad items are logged and the rest carry on.",
    "boxes": {
     "a1": "The first item, 1, times 20 gives 20. All good so far.",
@@ -33,17 +33,16 @@
     "b1": "With a Try and On Error Continue around the work, the first item still gives 20 as usual.",
     "b2": "The second item gives 40. The Try costs nothing when there's no error.",
     "b3": "'a' fails again, but now On Error Continue catches it inside this pass. You log it (or save it to an error list) and the loop is not stopped.",
-    "b4": "The loop moves on to the next number and multiplies it as usual. (The class's input list was [1, 2, \"a\", 4, \"b\"], so this item is really 4 → 80; the 3 → 60 here came from another list.) One bad record doesn't block the good ones.",
-    "b5": "'b' is another string and fails the same way. It's caught and logged just like 'a'.",
-    "b6": "The run ends with 'b' caught and logged. With the class's input [1, 2, \"a\", 4, \"b\"] the good results are exactly 20, 40 and 80; the \"5 → 100\" here belongs to a different list. Every good item was processed and every bad one recorded."
+    "b4": "The loop moves on to the next item, 4, and multiplies it as usual: 4 → 80. One bad record doesn't block the good ones.",
+    "b5": "'b' is another string and fails the same way. It's caught and logged just like 'a'. That was the last item, so the loop ends: the good results are exactly 20, 40 and 80, and both bad items were recorded."
    }
   },
   {
-   "hash": "55aed8352f63",
+   "hash": "5c66bba7a78c",
    "overview": "How to get results out of a For Each, which has no response of its own. Where you create the variable makes all the difference.",
    "boxes": {
     "Bad": "If you set the variable inside the loop, each pass sets it again, so you replace the value instead of adding to it.",
-    "Last": "At the end the variable only holds the last pass's value. Every earlier result is gone. (With the class's input the last good value is 80, not the 100 written here, and the last error is 'b'.)",
+    "Last": "At the end the variable only holds the last pass's value. Every earlier result is gone. With the class's input [1, 2, \"a\", 4, \"b\"], that is 80 for successes and 'b' for errors.",
     "Good": "Create successResponse = [] and errorResponse = [] before the For Each. They start empty and live outside the loop, so changes made inside are kept.",
     "Acc": "Inside the loop, set the same variable names, adding to them: vars.successResponse ++ payload for good items, and in On Error Continue, vars.errorResponse ++ payload for bad ones. Each pass grows the lists.",
     "Res": "After the loop, build the response from the two variables. The caller gets 200 with every successful result and every failed item, not just the last one."

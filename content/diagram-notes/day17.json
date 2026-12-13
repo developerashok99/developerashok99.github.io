@@ -21,7 +21,7 @@
    }
   },
   {
-   "hash": "1dd4d91d8ec4",
+   "hash": "ff7f6e83982e",
    "overview": "The path of an app from your laptop to CloudHub, step by step.",
    "boxes": {
     "Dev": "Build and test the app in Anypoint Studio on your machine, calling it from Postman on localhost:8081 until it works.",
@@ -36,7 +36,7 @@
    "overview": "Why some banks can't use CloudHub. The question is not whether cloud is allowed, but whether a CloudHub region exists in their country.",
    "boxes": {
     "Bank": "An Indian bank must follow RBI rules that its customer data stays inside India.",
-    "Check": "What decides the branch is simply whether MuleSoft offers a CloudHub region located in India. At the time of the class, it didn't.",
+    "Check": "What decides the branch is simply whether MuleSoft offers a CloudHub region located in India. At the time of the class, it didn't; MuleSoft has since added an India Cloud with CloudHub 2.0 inside India.",
     "Blocked": "With no Indian region, the data would leave the country, so CloudHub is ruled out. The bank goes on-premises or hybrid instead. Cloud itself isn't banned; the needed location just isn't available.",
     "USBank": "A US bank faces similar data-residency expectations for its customers' data.",
     "Check2": "Here the answer is yes: CloudHub has regions inside the US.",

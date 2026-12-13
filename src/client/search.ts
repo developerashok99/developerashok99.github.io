@@ -3,6 +3,7 @@
  * (`pagefind --site dist`) and loaded from <base>pagefind/ only when a search box is used.
  */
 import { base, pageSignal } from "./page";
+import { NOTE_LEVELS } from "../lib/routes";
 import { groupHits, isRelevant } from "../lib/searchrank";
 import { clearSearches, recentSearches, saveSearch } from "./store";
 
@@ -39,7 +40,8 @@ function loadPagefind(): Promise<Pagefind | null> {
   return pf;
 }
 
-export const NOTE_TYPES = ["Simple notes", "Detailed notes", "Super-detailed notes"];
+// every notes level, Deep dive included (the labels are the pages' search "type" filter)
+export const NOTE_TYPES = NOTE_LEVELS.map((l) => l.label);
 
 /** small line icons per result type (same drawings as components/Icon.astro) */
 const svg = (d: string) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;

@@ -34,7 +34,7 @@
   },
   {
    "hash": "0286a07887bc",
-   "overview": "The Resource Owner Password grant, for data that belongs to one user. Notice the password passes through the client, which is why this grant is less secure.",
+   "overview": "The Resource Owner Password grant, for data that belongs to one user. Notice the password passes through the client, which is why this grant is less secure and RFC 9700 now says it must not be used.",
    "messages": [
     "Ramesh logs in to Zomato's own front end with his Zomato username and password. Because the client is Zomato's own app, he trusts it with the password.",
     "The front end sends its client credentials plus Ramesh's username and password to the token endpoint. The user's password travels through the client, which is the weak point.",
@@ -49,7 +49,7 @@
    "boxes": {
     "AC": "Use Authorization Code when a user's data sits in another company's app, like signing up with Google. The user logs in at Google, so your app never sees their password.",
     "CC": "Use Client Credentials when the data is shared and nobody owns it personally, like Domino's pizza list. It is pure app-to-app, and it is the grant you will use most in MuleSoft projects.",
-    "ROP": "Use Resource Owner Password when the data belongs to one user inside your own system, like Ramesh's orders. Because the user's password goes through the client, keep it for trusted first-party apps."
+    "ROP": "The class's choice when the data belongs to one user inside your own system, like Ramesh's orders. Because the user's password goes through the client, RFC 9700 says it must not be used; use Authorization Code with PKCE instead. Know it for older systems and interviews."
    }
   },
   {
@@ -63,12 +63,12 @@
    }
   },
   {
-   "hash": "ea1b3461cb20",
+   "hash": "92ae412d1db3",
    "overview": "How a resource server can trust a JWT without calling anyone. The private key signs; the matching public key, shared earlier, verifies.",
    "messages": [
     "The authorization server signs each JWT with its private key, which never leaves that server. Only the holder of the private key can make a valid signature.",
     "The matching public key is given to the resource server ahead of time. Public keys can be shared freely because they can check signatures but cannot create them.",
-    "Each request then carries the signed JWT. The resource server does not need to ask the authorization server about it.",
+    "The authorization server issues the signed JWT to the client, and the client sends it with each request. The resource server does not need to ask the authorization server about it.",
     "The resource server checks the signature using the public key. Like comparing a letter's signature with a sample you already hold, it proves who signed it.",
     "The signature matches, so the token really came from the authorization server and was not changed. The request is allowed to continue.",
     "The signature does not match, so the token was forged or edited, for example someone raised their own permissions in the payload. The request is rejected."

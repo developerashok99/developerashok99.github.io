@@ -30,9 +30,9 @@
    "boxes": {
     "R2": "Route 2 multiplies 1 by the string \"a\", which DataWeave can't do, so the route throws an error. In real life this could be one shopping site being down.",
     "Others": "The failure doesn't stop the other routes. They still run to the end; Scatter-Gather waits for all of them before deciding what happened.",
-    "CR": "Because one route failed, Scatter-Gather raises MULE:COMPOSITE_ROUTING, and the caller gets 500 with the message Exception(s) were found for route(s): Route 2. All the good results are lost.",
+    "CR": "Because one route failed, Scatter-Gather raises MULE:COMPOSITE_ROUTING, and the caller gets 500 with the message Exception(s) were found for route(s): Route 2. The caller gets none of the good results, although the composite error still carries them for a handler to read.",
     "Fix": "Wrap each route's work in a Try with On Error Continue, and set a payload like an errorMessage saying the route failed. The error is caught inside the route, so Scatter-Gather sees no failure.",
-    "OK": "Now the call returns 200, with the good results plus a clear note for the route that failed. A Try around the whole Scatter-Gather would also return 200, but you'd lose every route's result."
+    "OK": "Now the call returns 200, with the good results plus a clear note for the route that failed. A Try around the whole Scatter-Gather would also return 200, but the payload would no longer be the gathered result; you'd have to read the good results from error.errorMessage.payload.results in the handler."
    }
   },
   {

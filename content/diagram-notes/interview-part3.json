@@ -8,7 +8,7 @@
     "V": "Interviewers ask this to see if you know the difference between a flow variable and a DataWeave variable. Naming all six ways shows you've worked with both.",
     "M": "These become vars on the Mule event and are visible to later components in the flow and in flows called by Flow Reference. Set Variable is the obvious way; a target variable on a Database or Salesforce operation stores the result without replacing the payload.",
     "G": "A var written in the script header can be used anywhere in that script's body. It disappears when the Transform Message finishes, so other components can't see it.",
-    "L": "A local variable is declared inside the body with using (newer DataWeave also uses do blocks). It exists only inside that small piece of the expression, which keeps names from clashing."
+    "L": "A local variable is declared inside the body in a do block (the older using keyword still works but is no longer recommended). It exists only inside that small piece of the expression, which keeps names from clashing."
    }
   },
   {
@@ -109,7 +109,7 @@
     "C": "The consumer calls one address, the load balancer URL. It never needs to know how many servers sit behind it.",
     "LB": "The load balancer passes requests to the servers in turn (round robin). This URL, mapped to a domain, is what you share with consumers.",
     "N1": "A Mule runtime on server 10.1.2.5. In a cluster with 10.1.2.6, the two share information and stay in sync.",
-    "N2": "Server 10.1.2.6 in the same cluster. If 10.1.2.5 fails mid-work, this node picks up where it stopped; a plain server group would have no failover.",
+    "N2": "Server 10.1.2.6 in the same cluster. If 10.1.2.5 fails, this node takes over its work; a plain server group would have no failover. A cluster has no load balancer of its own, so on-premise you put one in front.",
     "N3": "Server 10.1.2.7, clustered with 10.1.2.8. A cluster can have up to 8 servers, all on the same runtime version.",
     "N4": "Server 10.1.2.8. You deploy to the cluster once and every node gets the app, which is the one-step deployment both clusters and server groups give you."
    }
@@ -123,7 +123,7 @@
     "Ext": "Outside consumers who should reach your apps through your own domain name with your own certificates.",
     "DLB": "A dedicated load balancer lives inside the VPC and forwards to workers on ports 8091 and 8092. It supports custom certificates, proxy rules, optional two-way TLS and avoids the shared balancer's limits.",
     "Ext2": "Ordinary consumers calling the default CloudHub address of an app.",
-    "SLB": "The shared load balancer is the default for every environment, shared by everyone in the region, using ports 8081 and 8082. Its rate limit is lower and when exceeded it returns 503, not 429.",
+    "SLB": "The shared load balancer is the default for every environment, shared by everyone in the region, using ports 8081 and 8082. Its rate limit is lower; the class said it returns 503 when exceeded, but current MuleSoft docs say 429.",
     "CHW": "The CloudHub workers that run your apps. The shared load balancer reaches them without any VPC set up."
    }
   },
@@ -149,15 +149,14 @@
    }
   },
   {
-   "hash": "a04076e33664",
-   "overview": "The TLS handshake as taught in class, with the optional two-way part in the box. Everything happens before your actual request data is sent.",
+   "hash": "34a42f1aa0eb",
+   "overview": "The TLS handshake, with the optional two-way steps in the boxes. Everything happens before your actual request data is sent.",
    "messages": [
     "The client starts a connection to an https address and says hello, listing what encryption it supports.",
     "The server answers and sends its public certificate. The client checks it against its truststore; if the certificate isn't trusted or has expired, the connection stops here.",
-    "The client creates a session key and protects it with the server's public key. Only the server, holding the matching private key, can unlock it.",
-    "In two-way TLS only, the server now asks the client to prove its identity with a certificate too.",
-    "The client sends its public certificate, and the server checks it in its own truststore. An unknown client is rejected here.",
-    "In the class picture, the server then answers using the client's public certificate, which only the real client can use with its private key. After this, both sides share a secure channel and the actual request is sent."
+    "In two-way TLS only, the server asks for the client's certificate in this same first reply, before any key is agreed.",
+    "The client sends its public certificate and signs part of the handshake with its private key, which proves it really owns that certificate. The server checks the certificate in its own truststore; an unknown client is rejected here.",
+    "The client creates a session key and protects it with the server's public key. Only the server, holding the matching private key, can unlock it. Both sides then share a secure channel and the actual request is sent."
    ]
   }
  ]

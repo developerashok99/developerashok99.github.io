@@ -2,7 +2,7 @@
  "lesson": "day19",
  "diagrams": [
   {
-   "hash": "97241a658021",
+   "hash": "ff1d6b0fdee8",
    "overview": "The folders inside a standalone Mule runtime you install yourself. The starred ones are the ones you'll use on an on-premises job.",
    "boxes": {
     "Root": "The folder you get after unzipping the Mule runtime download, such as mule-standalone-4.4.0. On Linux you might put it under /opt or your home folder; everything below sits inside it.",
@@ -19,7 +19,7 @@
    "hash": "e861a74ec193",
    "overview": "Deploying on-premises is just copying a file. The anchor file that appears afterwards is how you know it worked.",
    "messages": [
-    "You copy your app's jar into the apps folder, for example with cp weather-app.jar into mule-standalone-4.4.0/apps on Linux. The runtime must already be started, or nothing happens.",
+    "You copy your app's jar into the apps folder, for example with cp weather-app.jar into mule-standalone-4.4.0/apps on Linux. If the runtime isn't running yet, nothing happens until it starts; then it deploys the jar.",
     "The running runtime keeps watching the apps folder. It spots the new jar, unpacks it and starts the app; the logs folder shows the progress.",
     "Only if the app started successfully does weather-app-anchor.txt appear. No anchor file means the deploy failed, so check the logs. Deleting the anchor file later is how you undeploy the app cleanly."
    ]
@@ -29,7 +29,7 @@
    "overview": "How to give the runtime a property such as the environment name. Writing the line is only half the job; the restart is the other half.",
    "boxes": {
     "Prop": "You want every app on this server to load prod.yaml, so the runtime needs mule.env=prod. On CloudHub you'd type it in Runtime Manager; here it goes in a file.",
-    "Syntax": "Add the line to conf/wrapper.conf. The number after additional must be unique: in class two lines both used 18 and the runtime got confused. Pick the next unused number, or jump to something clearly free like 50.",
+    "Syntax": "Add the line to conf/wrapper.conf. The number after additional must be unique: in class two lines both used 18 and the runtime got confused. Pick the next unused number. If you jump to something clearly free like 50, MuleSoft's docs say wrapper.ignore_sequence_gaps must be TRUE, so check the file.",
     "Restart": "The runtime reads wrapper.conf only when it starts. Saving the file or redeploying an app changes nothing. Stop and start the runtime (./mule restart on Linux), then check the property took effect."
    }
   },

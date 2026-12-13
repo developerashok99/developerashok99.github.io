@@ -64,7 +64,7 @@
     "Q": "Ask where the file is stored: on the same machine as the Mule runtime, or on a separate FTP or SFTP server.",
     "F": "The File connector reads the local disk where Mule runs, so it needs only a path, no login. On Linux that's a path like /home/user/files, not C:\\files.",
     "FT": "The FTP connector reaches another server over the network, so it needs host, port (21 by default), username and password. Plain FTP sends these without encryption.",
-    "SF": "SFTP is FTP over SSH, encrypted, on port 22 by default. Besides a password it supports other authentication methods such as a private key, and a known hosts file to check you're talking to the right server."
+    "SF": "SFTP is not FTP: it is a separate protocol, file transfer over SSH, encrypted, on port 22 by default. Besides a password it supports other authentication methods such as a private key, and a known hosts file to check you're talking to the right server."
    }
   },
   {

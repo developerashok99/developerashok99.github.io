@@ -88,10 +88,34 @@ function setupNotes(page: HTMLElement) {
     n.click();
   }, { signal });
   jump.addEventListener("change", () => {
-    const target = jump.value && body.querySelector(`#${CSS.escape(jump.value)}`);
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = jump.value && body.querySelector<HTMLElement>(`#${CSS.escape(jump.value)}`);
     jump.value = "";
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    // diagrams above the section finish drawing after the jump and push it down: follow it for a moment
+    const follow = new ResizeObserver(() => target.scrollIntoView({ block: "start" }));
+    follow.observe(body);
+    const stop = () => follow.disconnect();
+    setTimeout(stop, 2000);
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    signal.addEventListener("abort", stop);
   }, { signal });
+
+  // the pinned tabs bar sits under the sticky video on phones, and section jumps land below both: measure them
+  const bar = box.querySelector<HTMLElement>("[data-notes-bar]");
+  const stages = [...page.querySelectorAll<HTMLElement>("[data-video-stage]")];
+  const measure = () => {
+    const stage = stages.find((s) => s.getClientRects().length > 0);
+    box.style.setProperty("--stage-h", `${stage ? Math.round(stage.getBoundingClientRect().height) : 0}px`);
+    if (bar) box.style.setProperty("--notes-bar-h", `${Math.round(bar.getBoundingClientRect().height)}px`);
+  };
+  const ro = new ResizeObserver(measure);
+  stages.forEach((s) => ro.observe(s));
+  if (bar) ro.observe(bar);
+  document.addEventListener("mls:pod-view", () => setTimeout(measure), { signal });
+  signal.addEventListener("abort", () => ro.disconnect());
+  measure();
 
   const wanted = prefs().videoNotes;
   const first = tabs.find((t) => t.dataset.notesLevel === wanted) ?? tabs.find((t) => t.dataset.notesLevel === "detailed") ?? tabs[0];

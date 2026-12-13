@@ -162,6 +162,34 @@ function rehypeSite(kind: SourceKind, sid: string, base: string, known: Set<stri
   };
 }
 
+/** quotes at the top of the class notes that say where the notes came from ("Sources:", "Video-verified:") */
+export const ABOUT_QUOTE = /^(Sources|Video-verified)\s*:/i;
+
+/** hast: folds the "where these notes came from" quotes under "About these notes", so the lesson starts at once.
+ *  Only quotes before the first section heading; "Watch alongside" and other tips stay open. */
+function rehypeAbout() {
+  return (tree: HRoot) => {
+    const kids = tree.children as ElementContent[];
+    const firstH2 = kids.findIndex((n) => n.type === "element" && n.tagName === "h2");
+    const end = firstH2 < 0 ? kids.length : firstH2;
+    const picked: ElementContent[] = [];
+    let at = -1;
+    for (let i = 0; i < end; i++) {
+      const n = kids[i];
+      if (n.type === "element" && n.tagName === "blockquote" && ABOUT_QUOTE.test(textOf(n).trim())) {
+        if (at < 0) at = i;
+        picked.push(n);
+      }
+    }
+    if (!picked.length) return;
+    const details: Element = {
+      type: "element", tagName: "details", properties: { className: ["notes-about"], dataPagefindIgnore: "" },
+      children: [{ type: "element", tagName: "summary", properties: {}, children: [{ type: "text", value: "About these notes" }] }, ...picked],
+    };
+    tree.children = kids.flatMap((n, i) => (i === at ? [details] : picked.includes(n) ? [] : [n])) as HRoot["children"];
+  };
+}
+
 const cache = new Map<string, Promise<RenderedDoc>>();
 
 /** Renders a notes document (cached per source text and location, since several pages use the same document). */
@@ -193,6 +221,7 @@ async function render(source: string, opts: { kind: SourceKind; sid: string; bas
       test: ["h2", "h3", "h4"],
     })
     .use(() => rehypeSite(opts.kind, opts.sid, opts.base, opts.known, toc))
+    .use(rehypeAbout)
     .use(rehypeStringify)
     .process(source);
   const plain = source.replace(/```[\s\S]*?```/g, " ").replace(/[#>*_`|[\]()-]/g, " ");

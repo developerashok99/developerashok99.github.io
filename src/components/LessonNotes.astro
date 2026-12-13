@@ -16,16 +16,19 @@ const notesHref = withBase(base, lessonPath(lesson.id, lessonHasView(lesson, "de
   <section class="card video-notes" data-video-notes aria-labelledby="video-notes-title">
     <div class="video-notes__head">
       <h2 id="video-notes-title">Lesson notes</h2>
+      <a class="btn btn--sm btn--ghost" href={notesHref} data-notes-open>Open full page <Icon name="external" /></a>
+    </div>
+    <!-- the level tabs and "Jump to" stay in reach while you read: pinned under the top bar, and on phones under the video -->
+    <div class="video-notes__bar" data-notes-bar>
       <div class="segmented" role="tablist" aria-label="Notes level">
         {noteTabs.map((t) => (
           <button type="button" role="tab" id={`notes-tab-${t.level}`} aria-controls="video-notes-body" aria-selected="false" data-notes-level={t.level} data-notes-href={t.href}>{t.short}</button>
         ))}
       </div>
-      <a class="btn btn--sm btn--ghost" href={notesHref} data-notes-open>Open full page <Icon name="external" /></a>
+      <label class="video-notes__jump" hidden data-notes-jump-wrap><span class="small muted">Jump to</span>
+        <select class="input input--sm" data-notes-jump><option value="">Sections…</option></select>
+      </label>
     </div>
-    <label class="video-notes__jump" hidden data-notes-jump-wrap><span class="small muted">Jump to</span>
-      <select class="input input--sm" data-notes-jump><option value="">Sections…</option></select>
-    </label>
     <div class="prose video-notes__body" id="video-notes-body" role="tabpanel" tabindex="-1" data-notes-body>
       <p class="muted">Loading the notes…</p>
     </div>

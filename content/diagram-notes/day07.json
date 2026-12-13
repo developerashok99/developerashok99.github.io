@@ -19,7 +19,7 @@
     "Headers": "Information about the request, such as content-type or user-agent. They land inside attributes.headers.",
     "QP": "Values after the ?, like ?empid=123. They land inside attributes.queryParams, always as text.",
     "UP": "Values inside the path, like the 100 in /employees/100. They land inside attributes.uriParams.",
-    "Payload": "Read it with payload, lowercase. It holds the body now, but the next component that produces output will replace it.",
+    "Payload": "Read it with payload, lowercase. It holds the body now, but a connector that returns data, like Database Select, will replace it.",
     "Attributes": "One place for headers, query params and URI params, read as attributes.headers, attributes.queryParams and attributes.uriParams. It describes the request, not its main data.",
     "Variables": "Always empty when the flow starts; nothing from outside lands here. It only holds what you put in yourself, which is why it is safe from overwrites."
    }

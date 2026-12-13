@@ -46,8 +46,8 @@
    "boxes": {
     "IsNumber": "After the update, payload.affectedRows tells how many rows changed. Is number with min 1 and max 1 checks that exactly one employee was updated; 0 means the emp_id did not exist.",
     "DefaultErr": "When the check fails, the Validation module raises VALIDATION:INVALID_NUMBER. That name says a number was wrong, but not that the employee is missing.",
-    "Custom": "Error Mapping on the validator renames that error to DATABASE:NO_DATA_FOUND, following the NAMESPACE:IDENTIFIER pattern. Defining it and mapping it are both needed; without the mapping, the type does not exist and deploy fails.",
-    "Handler": "The common error handler from Day 27 has an On Error Propagate for DATABASE:NO_DATA_FOUND. It builds the response Employee doesn't exist in HR database, so every flow handles this case the same way."
+    "Custom": "Error Mapping on the validator renames that error to DATABASE:NO_DATA_FOUND, following the NAMESPACE:IDENTIFIER pattern. DB itself couldn't be used: it belongs to the Database connector. Defining it and mapping it are both needed; without the mapping, the type does not exist and deploy fails.",
+    "Handler": "The common error handler from Day 27 has an On Error Propagate for DATABASE:NO_DATA_FOUND. It builds the response Employee doesn't exist in HR database, so every flow handles this case the same way. The class sent it with 500; 404 fits a missing employee better."
    }
   },
   {
@@ -63,12 +63,12 @@
   },
   {
    "hash": "a50be25268c6",
-   "overview": "How the GET API answers when the employee may or may not exist. Both paths return 200; only the message changes.",
+   "overview": "How the class's GET answers when the employee may or may not exist. Both paths return 200; only the message changes. That was a team choice: most REST APIs answer a missing employee with 404.",
    "boxes": {
     "SelectResult": "The Select returns a list of rows, possibly empty. The Choice router looks at that list before any mapping happens, so you never try to read payload[0] from nothing.",
     "Choice": "!isEmpty(payload) is true when at least one row came back. isEmpty is preferred over sizeOf(payload) == 0 because it does not need to count a possibly large list.",
     "Normal": "A row exists, so the flow maps it to the employee JSON and returns 200 with the details. This is the usual path.",
-    "NotFound": "No row matched, so the flow returns 200 with the message employee details not found. The search worked correctly; it just found nothing, so it is not treated as an error."
+    "NotFound": "No row matched, so the class's flow returns 200 with the message employee details not found. The usual HTTP answer for GET of a resource that doesn't exist is 404 Not Found, which clients understand without reading the text."
    }
   },
   {
@@ -80,7 +80,7 @@
     "GetFound": "A GET for an emp_id that exists in the table. It tests the Select, the payload[0] access and the column-to-field mapping.",
     "GetOK": "All fields come back filled, not null. Seeing real values confirms the mapping reads the column names like emp_id correctly.",
     "GetMissing": "A GET for 1000111, an id that is not in the table. This checks the empty-result path of the Choice router.",
-    "GetNF": "The Select returned an empty list, so the flow sends 200 with employee details not found in the database. This is a success response by design, not an error.",
+    "GetNF": "The Select returned an empty list, so the flow sends 200 with employee details not found in the database. That is the class's design choice; 404 Not Found is the usual answer for a missing employee.",
     "Bug": "A student's project would not build: line 8 of common-error-handling.xml had a second top-level error-handler with no name. Mule requires every global element to have a name so others can refer to it.",
     "BugFix": "Give that error-handler a name attribute, or move its On Error blocks into the existing named handler. After saving, the build error goes away."
    }

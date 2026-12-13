@@ -2,7 +2,7 @@
  "lesson": "day25",
  "diagrams": [
   {
-   "hash": "57c3ac1e9596",
+   "hash": "4efd9dc0461b",
    "overview": "A trait shares one block, here the headers, among the methods of a single API spec. Notice that everything stays inside the Employee spec.",
    "boxes": {
     "T1": "The Employee API spec is the boundary. A trait declared here can be used by any method in this spec, but no other API can see it.",
@@ -13,7 +13,7 @@
    }
   },
   {
-   "hash": "98dd51dac5c3",
+   "hash": "c6fe806c6fd0",
    "overview": "A fragment is published to Exchange, so any API spec in the organization can use it. Compare with the trait picture: the reuse now crosses project boundaries.",
    "boxes": {
     "Frag": "The fragment is its own Design Center project, published to Exchange as an asset. In class it was common-headers-fragment, holding the business headers origin and language.",
@@ -23,7 +23,7 @@
    }
   },
   {
-   "hash": "43297bcf52a9",
+   "hash": "418c4eb75e53",
    "overview": "The four steps to build and use a trait. The last two are easy to mix up: you declare the trait once at the top, then apply it at every method.",
    "boxes": {
     "Create": "Make a traits folder and a new RAML file whose type is Trait, such as headersTraits.raml. Design Center adds the right first line for that file type.",
@@ -33,7 +33,7 @@
    }
   },
   {
-   "hash": "3a7b550b967b",
+   "hash": "50fde1d7201b",
    "overview": "From an empty fragment project to another spec using it. Watch the last two steps: versions go up on each publish, and consumers don't move to the new version by themselves.",
    "boxes": {
     "New": "In Design Center choose New Fragment, not New API Specification. A fragment has no title or resources of its own; it only holds pieces for others to reuse.",

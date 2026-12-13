@@ -278,7 +278,7 @@ The tool can also encrypt a whole file: `file` mode encrypts each value, and `fi
 - *Watch out:* The key lives in the pipeline's secrets, never in the repository
 
 
-Values set in Runtime Manager **override** the ones in your files (deployment properties are top of §4.2), which is why one change there needs no new build. The listener port is a good example of a value that changes by deployment target: on CloudHub 1.0 it must be 8081, or 8091 behind a dedicated load balancer ([Day 17 §9.5](../super-detailed-notes/day17.md#95-ports-cloudhub)).
+Values set in Runtime Manager **override** the ones in your files (deployment properties are top of §4.2), which is why one change there needs no new build. The listener port is a good example of a value that changes by deployment target: on CloudHub 1.0 it must be 8081, or 8091 behind a dedicated load balancer ([Day 17 §9.5](../super-detailed-notes/day17.md#95-ports-cloudhub-10)).
 
 ## 9. Interview corner
 
@@ -303,7 +303,7 @@ These questions go beyond the eight in the super-detailed notes:
 
 - The exact screens, files and demo errors from class: [super-detailed notes for Day 14](../super-detailed-notes/day14.md).
 - A wrong secure key surfacing as `MULE:EXPRESSION`: [Day 15 §8.2](../super-detailed-notes/day15.md#82-what-happened).
-- Why the listener port changes on CloudHub: [Day 17 §9.5](../super-detailed-notes/day17.md#95-ports-cloudhub).
+- Why the listener port changes on CloudHub: [Day 17 §9.5](../super-detailed-notes/day17.md#95-ports-cloudhub-10).
 - Passing properties to your own server, and the errors you'll meet: [Day 19 §6.3](../super-detailed-notes/day19.md#63-confwrapperconf--runtime-properties) and [Day 19 §9](../super-detailed-notes/day19.md#9-live-deployment-and-errors).
 
 ## On Linux

@@ -2,12 +2,12 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import PageHead from "../components/PageHead.astro";
-import { withBase } from "../lib/routes";
+import { NOTE_LEVELS, withBase } from "../lib/routes";
 
 const base = import.meta.env.BASE_URL;
 // course topics that the notes cover in depth (shown as quick searches)
 const TOPICS = ["DataWeave", "RAML", "HTTP Listener", "Error handling", "Connectors", "Deployment", "Security policies", "APIkit", "Batch", "MUnit"];
-const TYPES = ["Simple notes", "Detailed notes", "Super-detailed notes", "Slides", "Lesson", "Podcast"];
+const TYPES = [...NOTE_LEVELS.map((l) => l.label), "Slides", "Lesson", "Podcast"];
 ---
 <Base title="Search" nav="search">
   <div class="page page--read" data-search="all" data-sync-url="true" data-autofocus="true">

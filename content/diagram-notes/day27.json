@@ -128,14 +128,14 @@
    "hash": "260c52fb18ac",
    "overview": "A checklist for an OAuth Invalid Token or 400 error. Go through the checks in order; each No has a direct fix.",
    "boxes": {
-    "Error": "Your call returns Invalid Token or a 400. The message doesn't say why, so instead of guessing, work through the likely causes one by one.",
+    "Error": "Your call returns Invalid Token, here with a 400 (by the bearer-token standard an invalid token normally gets 401). The message doesn't say why, so instead of guessing, work through the likely causes one by one.",
     "Check1": "Check the client ID, client secret, scope and grant type against what the provider gave you. One wrong character or a missing scope is enough to get rejected.",
     "Fix1": "You end up here if any of those values is wrong. Correct them, or ask the provider to confirm them, then request a new token.",
     "Check2": "Check how the token is sent. It should be the Authorization header as Bearer followed by a space and the token. Bearer typed twice, or missing, breaks it.",
     "Fix2": "You come here if the header format is off. Fix the header and send the same token again; often that is all it was.",
     "Check3": "Check whether the token has expired. Many tokens live only an hour, so one that worked this morning may fail this afternoon.",
     "Fix3": "You land here when the token is too old. Request a new one; in real apps the code fetches a fresh token before the old one runs out.",
-    "Check4": "If it isn't expired, the token may be single-use, like an SMS OTP: valid once, rejected the second time. Get a new token for every call."
+    "Check4": "If it isn't expired, the class asked whether the token might be single-use, like an SMS OTP. OAuth access tokens are normally reusable until they expire; it's the authorization code that is single-use. And an invalid or expired token normally gets 401, not 400."
    }
   },
   {

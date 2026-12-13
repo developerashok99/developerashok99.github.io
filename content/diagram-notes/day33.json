@@ -42,24 +42,24 @@
    ]
   },
   {
-   "hash": "f44b530358e2",
+   "hash": "98667ba81e4e",
    "overview": "The four roles in every OAuth flow, with their Zomato example and their MuleSoft equivalent. Learn the roles once and every grant type becomes easier to read.",
    "boxes": {
     "RO": "The resource owner is the person whose data it is, here Ramesh. Only the owner can agree to share it.",
     "Cl": "The client is the app that wants access, here Zomato. In MuleSoft work the client is usually another application calling your API.",
-    "AS": "The authorization server checks who is asking and issues tokens. Facebook or Google plays this role in the example; in MuleSoft it is often Okta, Auth0 or Anypoint's own provider.",
+    "AS": "The authorization server checks who is asking and issues tokens. Facebook or Google plays this role in the example; in MuleSoft projects it is often Okta, Auth0 or MuleSoft's OAuth 2.0 Provider, a separate Mule app. API Manager itself only applies the policies that check tokens.",
     "RS": "The resource server holds the protected data and accepts valid tokens. In the example it is Facebook's profile API; in MuleSoft it is your API running on CloudHub workers."
    }
   },
   {
-   "hash": "a403b4522bfc",
+   "hash": "74c0fab5bbf6",
    "overview": "Six OAuth words you will keep hearing. Each one has a single, clear job; mixing them up is where most confusion comes from.",
    "boxes": {
-    "GrantType": "The grant type is the recipe for getting a token. Authorization Code is for apps acting for a user, Client Credentials is app-to-app, Resource Owner Password sends the user's password through the client.",
+    "GrantType": "The grant type is the recipe for getting a token. Authorization Code is for apps acting for a user, Client Credentials is app-to-app, Resource Owner Password sends the user's password through the client and should no longer be used.",
     "Redirect": "The redirect URI is the address the authorization server sends the user back to, registered ahead of time. Because it is fixed, an attacker cannot ask for the code to be sent to their own site.",
     "Code": "The authorization code is a one-time ticket that appears in the browser. Since it can be seen, it is swapped on the backend, with the client's secret, for the real token.",
     "Access": "The access token is what the client sends on each API call. It expires quickly, often in 1 to 24 hours, so a stolen token is only useful for a short time.",
-    "Refresh": "The refresh token lives longer, for example 10 days, and is used to get a new access token without asking the user to log in again. Many teams don't use it, but interviews ask about it.",
+    "Refresh": "The refresh token lives longer, for example 10 days. Nothing renews by itself: when the access token expires, the client sends the refresh token to the token endpoint and gets a new access token, without asking the user to log in again. Many teams don't use it, but interviews ask about it.",
     "Scope": "Scope lists what the token is allowed to do, like read-only versus read and write. A token for reading a profile cannot be used to change it."
    }
   },

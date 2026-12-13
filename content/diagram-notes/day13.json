@@ -49,15 +49,15 @@
    }
   },
   {
-   "hash": "ec78a11e9e86",
+   "hash": "7238598d6f15",
    "overview": "How the HTTP Request decides whether a status code is success or error, and how the Response Validator lets you change that rule.",
    "boxes": {
     "Resp": "Every response carries a status code such as 200, 404 or 500. The HTTP Request checks it before your next step runs.",
     "Default": "If you haven't configured anything, the built-in rule applies, and every earlier lesson relied on it without saying so.",
-    "Success": "Codes in the 200 range, like 200 OK or 201 Created, count as success. The response becomes the payload and the flow continues.",
-    "Fail": "Error codes such as 404 or 500 raise a Mule error, like HTTP:NOT_FOUND, and the flow jumps to error handling. A wrong city name for OpenWeatherMap ends up here.",
+    "Success": "Any code below 400 counts as success: the 200 range, like 200 OK or 201 Created, and also 3xx codes. The response becomes the payload and the flow continues.",
+    "Fail": "Codes of 400 and above, such as 404 or 500, raise a Mule error, like HTTP:NOT_FOUND, and the flow jumps to error handling. A wrong city name for OpenWeatherMap ends up here.",
     "Custom": "On the Request operation's Response tab you can set your own Success or Failure Status Code Validator, with lists like 200,404 or ranges like 400..499. Use this rarely, only when the business really needs it.",
-    "CustomSuccess": "With success set to 200,404, a not-found answer lets the flow continue as normal, as the class confirmed in the debugger. Your next steps must then handle the empty data, or they fail later, like null - 273.15.",
+    "CustomSuccess": "With a success list that includes 404 (the class used the 400..499 range), a not-found answer lets the flow continue as normal, as the class confirmed in the debugger. Only the codes in the list count as success, so keep 200 in it. Your next steps must then handle the empty data, or they fail later, like null - 273.15.",
     "CustomFail": "The Failure validator works the other way: only the codes you list are treated as errors. Use it when a system's codes don't follow the usual meaning."
    }
   },

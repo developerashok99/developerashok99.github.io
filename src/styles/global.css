@@ -2060,3 +2060,27 @@ html[data-locked] .invite-pop { display: none !important; }
   .video-notes .segmented { grid-auto-columns: 1fr; width: 100%; }
   .video-notes .segmented button { padding: 0.3rem 0.35rem; }
 }
+
+/* "About these notes": where the class notes came from, folded so the lesson starts at once */
+.prose details.notes-about { margin: 0 0 1.25em; font-size: 0.9em; color: var(--text-muted); }
+.prose details.notes-about > summary { display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer; font-weight: 700; color: var(--text-muted); }
+.prose details.notes-about > summary:hover { color: var(--text); }
+.prose details.notes-about[open] > summary { color: var(--text); }
+.prose details.notes-about > blockquote { margin: 0.25em 0 0.75em; }
+
+/* the notes levels and "Jump to" stay in reach while reading: pinned under the top bar (wide screens),
+   and on phones under the sticky video (--stage-h is the video's height, set by videopage.ts) */
+.video-notes__bar {
+  position: sticky; top: var(--topbar-h); z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  margin: 0 0 1rem; padding: 0.5rem 0; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.video-notes__bar .video-notes__jump { margin: 0; flex: 1 1 16rem; min-width: 0; }
+.video-notes__jump > span { white-space: nowrap; flex: none; }
+.video-notes__jump select { flex: 1 1 auto; min-width: 0; }
+.video-notes__body :is(h2, h3, h4) { scroll-margin-top: calc(var(--topbar-h) + var(--notes-bar-h, 3.5rem) + 0.75rem); }
+@media (max-width: 800px) {
+  .video-notes__bar { top: calc(var(--topbar-h) + var(--stage-h, 0px)); gap: 0.4rem; padding: 0.4rem 0; }
+  .video-notes__bar .video-notes__jump { flex-basis: 100%; }
+  .video-notes__body :is(h2, h3, h4) { scroll-margin-top: calc(var(--topbar-h) + var(--stage-h, 0px) + var(--notes-bar-h, 5.5rem) + 0.5rem); }
+}

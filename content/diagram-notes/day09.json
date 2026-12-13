@@ -52,7 +52,7 @@
    "boxes": {
     "File": "The menu you'll open most. It covers making, sharing and switching: new projects, import, export and changing workspaces.",
     "F1": "New Mule project, Import and Export of jars, Switch Workspace, and Restart. Restart is handy when Studio starts acting oddly after installing something.",
-    "Run": "The plain Run button always uses default settings. The Run menu lets you save a run setup with your own choices, which becomes important once you have property files per environment.",
+    "Run": "Right-click → Run As → Mule Application uses default settings, and the toolbar Run button just repeats the last run. The Run menu lets you save a run setup with your own choices, which becomes important once you have property files per environment.",
     "R1": "Here you set arguments for a run, for example mule.env=uat, so the app loads uat.yaml instead of dev.yaml. One saved configuration per environment saves retyping.",
     "Project": "Controls how Studio builds your code. Usually you leave it alone until a build behaves strangely.",
     "Pr1": "Build Automatically keeps compiling as you save. Clean throws away old build files; try it when Studio shows errors that you've already fixed.",

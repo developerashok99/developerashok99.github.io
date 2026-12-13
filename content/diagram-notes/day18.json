@@ -11,7 +11,7 @@
    }
   },
   {
-   "hash": "9a94cbabc63e",
+   "hash": "334a6f4cdee0",
    "overview": "How an app maps to workers and how much memory each worker size gives you. Size it for the payloads you really expect.",
    "boxes": {
     "App": "One Mule application, for example the weather API you built. In CloudHub 1.0 it gets its own workers and doesn't share them with any other app.",
@@ -19,7 +19,7 @@
     "Size": "You pick how big each worker is, measured in vCores. A bigger size gives more memory to hold payloads, but each vCore costs real licence money.",
     "M1": "0.1 vCore gives 500 MB of memory, the default and enough for most apps. Start here and only go bigger when testing shows you need it.",
     "M2": "0.2 vCore gives 1 GB. Choose it when payloads grow large enough that 500 MB runs out of memory.",
-    "M3": "A full 1 vCore gives 1.5 GB. It's expensive, so it's kept for apps handling very large files or heavy processing."
+    "M3": "A full 1 vCore gives 2 GB of heap (the class slide said 1.5 GB, from older material). It's expensive, so it's kept for apps handling very large files or heavy processing."
    }
   },
   {
@@ -55,7 +55,7 @@
    "messages": [
     "The instructor deployed an app built on runtime 4.4.0 to CloudHub 2.0, where it ran on runtime 4.8.1. Nothing in the code had changed.",
     "The expression payload.city failed. The payload was arriving as binary, which this old app didn't read as the expected JSON.",
-    "The instructor tried guesses like payload.message.city and openly said he hadn't migrated to 2.0 before. On Day 19 the cause was found: an old HTTP connector version in pom.xml that needed upgrading. Each cloud deploy took 15 to 20 minutes, so testing locally first saves time."
+    "The instructor tried guesses like payload.message.city and openly said he hadn't migrated to 2.0 before. On Day 19 the HTTP connector in pom.xml was upgraded, but that didn't fix it, and the class never found the cause. Each cloud deploy took 15 to 20 minutes, so testing locally first saves time."
    ]
   },
   {

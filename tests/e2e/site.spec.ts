@@ -109,6 +109,61 @@ test.describe("deep dive notes", () => {
   });
 });
 
+test.describe("reading notes under a video", () => {
+  test("the notes level tabs stay in reach while you scroll down the notes, never behind the video", async ({ page }) => {
+    await page.goto("videos/day14/");
+    await page.getByRole("tab", { name: "Detailed", exact: true }).click();
+    await expect(page.locator("[data-notes-body] h2").nth(3)).toBeAttached({ timeout: 20_000 });
+    // scroll well into the notes
+    await page.locator("[data-notes-body] h2").nth(3).scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 400);
+    const m = await page.evaluate(() => {
+      const tabs = document.querySelector("[data-notes-bar] [role=tablist]")!.getBoundingClientRect();
+      const stage = [...document.querySelectorAll<HTMLElement>("[data-video-stage]")].find((s) => s.getClientRects().length)!;
+      const st = stage.getBoundingClientRect();
+      const sticky = getComputedStyle(stage).position === "sticky" && !stage.classList.contains("is-mini");
+      return { top: tabs.top, bottom: tabs.bottom, below: sticky ? st.bottom : 0, vh: innerHeight };
+    });
+    expect(m.top, "the tabs are on screen").toBeGreaterThanOrEqual(0);
+    expect(m.bottom).toBeLessThan(m.vh);
+    expect(m.top, "and not hidden under the video").toBeGreaterThanOrEqual(m.below - 1);
+    // a level can be changed from there
+    await page.getByRole("tab", { name: "Simple", exact: true }).click();
+    await expect(page.getByRole("tab", { name: "Simple", exact: true })).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("Jump to sits on one line and lands the section below the video and the tabs", async ({ page }) => {
+    await page.goto("videos/day14/");
+    await page.getByRole("tab", { name: "Detailed", exact: true }).click();
+    const jump = page.locator("[data-notes-jump]");
+    await expect(jump).toBeVisible({ timeout: 20_000 });
+    const label = await page.locator("[data-notes-jump-wrap] > span").evaluate((s) => s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight || "20"));
+    expect(label, "the label is one line").toBeLessThan(1.6);
+    const id = await jump.locator("option").nth(3).getAttribute("value");
+    await jump.selectOption(id!);
+    await expect.poll(() => page.evaluate((id) => {
+      const h = document.getElementById(id!)!.getBoundingClientRect();
+      const bar = document.querySelector("[data-notes-bar]")!.getBoundingClientRect();
+      return h.top >= bar.bottom - 2 && h.top < innerHeight;
+    }, id), { timeout: 5_000 }).toBe(true);
+  });
+
+  test("where the class notes came from is folded under \"About these notes\"", async ({ page }) => {
+    await page.goto("lessons/day20/super-detailed/");
+    const about = page.locator("article.prose details.notes-about");
+    await expect(about).toHaveCount(1);
+    await expect(about.locator("summary")).toHaveText("About these notes");
+    await expect(about.getByText("Sources:")).toBeHidden();
+    await about.locator("summary").click();
+    await expect(about.getByText("Sources:")).toBeVisible();
+    // the first thing you read is the lesson
+    await expect(page.locator("article.prose > blockquote").filter({ hasText: /^\s*(Sources|Video-verified)/ })).toHaveCount(0);
+    await page.goto("lessons/day20/detailed/");
+    await expect(page.locator("article.prose details.notes-about")).toContainText("Video-verified");
+    await expect(page.locator("article.prose > blockquote").first()).toContainText("Watch alongside");
+  });
+});
+
 test.describe("notes on phones", () => {
   test("the notes text uses most of a phone's width, on lesson pages and under videos", async ({ page }) => {
     const vw = page.viewportSize()!.width;
@@ -728,6 +783,14 @@ test.describe("search", () => {
       await page.keyboard.press("Enter");
     } else await page.locator("[data-search-results] .result-title").first().click();
     await expect(page).toHaveURL(/\/lessons\/day\d+\/simple\//);
+  });
+
+  test("Deep dive notes are a search type of their own", async ({ page }) => {
+    test.skip(width(page) !== 1440 && width(page) !== 390, "content check, not a layout check");
+    await page.goto("search/?q=watermark");
+    await expect(page.locator("[data-search-results] .result-title").first()).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Deep dive notes", exact: true }).click();
+    await expect(page.locator("[data-search-results] > li").first()).toContainText("Best match: Deep dive notes", { timeout: 15_000 });
   });
 
   test("no results shows a helpful message", async ({ page }) => {

@@ -74,7 +74,7 @@
     "M2": "Your first app: Hello World, testing with Postman, understanding the project folders, using the debugger and writing first DataWeave.",
     "M3": "Getting your app running somewhere real: CloudHub (MuleSoft's cloud), your own servers, or a mix, plus automated CI/CD deployment.",
     "M4": "The everyday connectors: building and calling REST, calling SOAP, moving files over FTP/SFTP and working with MySQL.",
-    "M5": "Properties let one app run in every environment, Object Store keeps temporary data, Choice and Scatter-Gather route messages, and JMS sends them through a broker.",
+    "M5": "Properties let one app run in every environment, Object Store keeps small short-lived data such as watermarks and cached values, Choice and Scatter-Gather route messages, and JMS sends them through a broker.",
     "M6": "DataWeave in depth for complex transforms, handling errors properly, and MUnit, because unit testing is the developer's job.",
     "M7": "The bigger picture: API-led design with RAML, security policies, processing records with For Each, Batch and Async, keeping code in Git, and one more connector."
    }

@@ -2,12 +2,12 @@
  "lesson": "day32",
  "diagrams": [
   {
-   "hash": "660ce5f0bd87",
-   "overview": "The class rule for telling two auth errors apart. One question decides it: did the caller send credentials at all?",
+   "hash": "fe2d5b5e53d0",
+   "overview": "The class rule for telling two auth errors apart, corrected. The class said missing credentials give 400; for these policies both branches end in 401.",
    "boxes": {
     "Req": "A client calls an endpoint protected by a policy such as Basic Auth. The gateway looks for credentials before the request may continue.",
-    "Q": "The gateway first checks whether the credentials are present, then whether they are correct. Which check fails decides the status code.",
-    "B400": "In the class rule, nothing was sent, so the request is incomplete, like a form with a required field left blank. Note that some policies answer 401 here too, as the Basic Auth test on Day 36 shows.",
+    "Q": "The gateway checks whether credentials are present and whether they are correct. Either way, a failed check means the caller hasn't authenticated.",
+    "B400": "Nothing was sent. The class called this 400 Bad Request, but MuleSoft's Basic Authentication and Client ID Enforcement policies answer 401 here too, as the Basic Auth test on Day 36 shows. 400 is for a malformed request, such as an oversized JSON body.",
     "B401": "Credentials were sent but are wrong, for example the right username with a mistyped password. 401 Unauthorized means: I don't know who you are, try again with valid credentials."
    }
   },

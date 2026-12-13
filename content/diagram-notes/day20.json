@@ -26,7 +26,7 @@
    "overview": "A real bug from the class, left unresolved. Notice the loop: three attempts all end at the same error, and only checking the official docs removed one suspect for certain.",
    "boxes": {
     "Attempt1": "The instructor ran the registration command on the local runtime from Day 19. It began creating a keystore and asking the cloud for a certificate, which is the normal first step.",
-    "Error": "The command reported that the certificate from Anypoint was not valid and warned of a possible man-in-the-middle attack. In plain words, the two sides could not trust each other, so the two-way SSL link was never made.",
+    "Error": "The command reported that the certificate from Anypoint was not valid and warned of a possible man-in-the-middle attack. In plain words, the two sides could not trust each other, so the two-way SSL link was never made. The usual suspect is something on the network that opens HTTPS to inspect it, such as a proxy, antivirus or VPN.",
     "Attempt2": "Deleting the server in Runtime Manager and adding it again gives a fresh token and a clean start. It is a sensible first retry, but here the same certificate error came back.",
     "Attempt3": "The next guess was that runtime 4.4.0 was too old for today's control plane, so a fresh 4.8.1 runtime was downloaded. The server got created, but the error did not change, so the runtime version was not the cause.",
     "Attempt4": "Instead of guessing, the instructor opened MuleSoft's official support table. It says Mule 4.8 supports Java 8, 11 and 17. Checking a fact like this takes two minutes and saves hours of wrong fixes.",

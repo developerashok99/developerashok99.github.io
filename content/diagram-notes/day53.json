@@ -22,10 +22,10 @@
    ]
   },
   {
-   "hash": "00b0f6882b4d",
+   "hash": "186ebb5a20f6",
    "overview": "Two real runs of the watermark flow. The first shows the persistent store at work; the second shows what breaks when no new rows come back.",
    "boxes": {
-    "DB": "The EMPLOYEES_INFO table holds employees with growing IDs. The label's ranges (100–120 and 1000–1009) make 31 rows, not 38, so a few more IDs just above 120 must have existed for the class's numbers to work. IDs don't need to be continuous, but they must keep growing, or the watermark idea fails.",
+    "DB": "The EMPLOYEES_INFO table holds employees with growing IDs. 38 rows: IDs from 100 up to a little past 120, then 1000–1009. Only the 21 rows from 100 to 120 are at or below the stored watermark, which is why 17 came back. IDs don't need to be continuous, but they must keep growing, or the watermark idea fails.",
     "R1": "The first run of the day didn't start at 99. It found 120, saved by an earlier run, because the store is persistent and survived the redeploy.",
     "Rec": "The Select returned only the rows above 120. The highest ID among them, 1009, was stored as the new watermark.",
     "R2": "Five minutes later the Scheduler runs again and reads 1009. No employees were added in between.",

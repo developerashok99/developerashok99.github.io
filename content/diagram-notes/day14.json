@@ -28,7 +28,7 @@
     "Res": "src/main/resources is the folder Mule packages with your app and searches when you give a relative path. Put property files here, not on your desktop, or the deployed app won't have them.",
     "Config": "A config subfolder isn't required, but it keeps environment files together and makes the path read clearly: config/dev.yaml. The path you write in the global element must match this folder exactly, including case (Linux file names are case-sensitive).",
     "Dev": "The Dev file holds the values for your own testing, such as a local or Dev database host and port. Same key names as the other two files.",
-    "UAT": "The UAT file has the same keys with the test environment's values. If a key is missing here, the app fails on UAT with 'could not resolve placeholder', so keep the three files in step.",
+    "UAT": "The UAT file has the same keys with the test environment's values. If a key is missing here, the app fails to start on UAT because the placeholder can't be filled, so keep the three files in step.",
     "Prod": "The production values. In real projects the passwords in here are encrypted (that's the second half of this lesson), because this file ships inside the app."
    }
   },
@@ -63,12 +63,12 @@
    ]
   },
   {
-   "hash": "fc436400cef6",
+   "hash": "d559f7d7db7c",
    "overview": "Five steps to keep a password encrypted in a property file and still use it in the app. Skipping any one of them is a real mistake shown in the class.",
    "boxes": {
     "S1": "Add the Secure Properties module to the project first. Without it, the Secure Properties Config doesn't even appear in Global Elements, which is what the class showed live.",
     "S2": "Create a Secure Properties Config that points at the file and says how it was encrypted: algorithm (AES or Blowfish), mode (CBC) and the key. The key itself should come in at deploy time (for example -Dsecure.key=...), not be typed into the project.",
-    "S3": "Encrypt each secret value with the same algorithm, mode and key. The secure-properties-tool jar runs the same on Linux: java -cp secure-properties-tool.jar com.mulesoft.tools.SecurePropertiesTool string encrypt Blowfish CBC mykey password. AES needs a key of exactly 16 characters.",
+    "S3": "Encrypt each secret value with the same algorithm, mode and key. The secure-properties-tool jar runs the same on Linux: java -cp secure-properties-tool.jar com.mulesoft.tools.SecurePropertiesTool string encrypt Blowfish CBC mykey password. AES needs a key of exactly 16, 24 or 32 bytes (16 characters is the usual choice).",
     "S4": "Paste the result into the file wrapped as ![...]. Those marks tell Mule this value is encrypted and must be decrypted before use; without them it's treated as plain text.",
     "S5": "Use the value as ${secure::key}. Forget the secure:: prefix and Mule hands the connector the still-encrypted text, so the login fails with a confusing error, the other mistake from the class."
    }

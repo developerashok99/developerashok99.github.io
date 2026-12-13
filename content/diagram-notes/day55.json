@@ -38,11 +38,11 @@
    }
   },
   {
-   "hash": "1e9f3db503c5",
+   "hash": "49d45358825b",
    "overview": "The software you install to try CI/CD on your own machine, and how the pieces connect. Check each one from a terminal before moving on.",
    "boxes": {
     "Jen": "Jenkins comes as a single file, jenkins.war. Start it with java -jar jenkins.war and open http://localhost:8080; add --httpPort=8899 if port 8080 is taken.",
-    "Java": "Jenkins and Maven both need Java; the class used JDK 11. Run java -version to check that the right version is found on your PATH.",
+    "Java": "Jenkins and Maven both need Java. The class installed JDK 11, but Jenkins 2.479.x needs Java 17 or 21, so install one of those. Run java -version to check that the right version is found on your PATH.",
     "Mvn": "Maven 3.8.6 builds Mule projects. On Windows set MAVEN_HOME and add its bin to Path in system variables; on Linux add export lines to ~/.bashrc. Open a new terminal, then check with mvn -v.",
     "Git": "Git is the tool that pushes and pulls code. On Windows it comes with Git Bash; on Linux install it with your package manager, for example sudo apt install git.",
     "GH": "Your GitHub account holds the remote repository. Git pushes your commits up to it and pulls other people's changes down.",

@@ -26,23 +26,23 @@
    }
   },
   {
-   "hash": "4cd24b3855b1",
+   "hash": "07053db5b4fc",
    "overview": "What happens to an error in a child flow called with Flow Reference. It depends on whether the child has its own matching handler.",
    "messages": [
     "The parent flow, the one with the Listener, reaches a Flow Reference step that names the child flow.",
     "The child flow runs its steps on the same message, and one of them fails.",
     "If the child has no matching handler, the error travels back up to the parent, and the parent's handler deals with it if one matches. If none does anywhere, Mule's default handler answers.",
-    "If the child has a matching handler, it handles the error inside the child first, for example logging and building an error message.",
-    "With On Error Continue in the child, the parent gets a normal result and carries on. With On Error Propagate, the child's handler runs and the error still continues up to the parent."
+    "If the child has a matching On Error Propagate, its handler runs inside the child first, for example logging and building an error message.",
+    "After the child's On Error Propagate handler runs, the error still continues up to the parent, whose matching handler runs too. Only an On Error Continue in the child would hand the parent a normal result instead."
    ]
   },
   {
-   "hash": "d784c907054e",
+   "hash": "df70ad4de624",
    "overview": "Error Mapping gives a connector's generic error a name that means something in your app. The side effect: old handlers stop matching.",
    "boxes": {
     "Raw": "The HTTP Request raises HTTP:CONNECTIVITY when it can't reach the server. That name doesn't say which of your many HTTP calls failed.",
-    "Custom": "On that HTTP Request's Error Mapping tab you map it to WEATHER:CONNECTIVITY_ERROR. Now the error itself says the weather service was unreachable.",
-    "Handlers": "From now on the error really is WEATHER:CONNECTIVITY_ERROR. A handler still set to HTTP:CONNECTIVITY won't catch it, as the class proved, so update the handler's type too."
+    "Custom": "On that HTTP Request's Error Mapping tab you map it to WEATHER:CONNECTIVITY. Now the error itself says the weather service was unreachable.",
+    "Handlers": "From now on the error really is WEATHER:CONNECTIVITY. A handler still set to HTTP:CONNECTIVITY won't catch it, as the class proved, so update the handler's type too."
    }
   },
   {

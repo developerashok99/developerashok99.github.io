@@ -45,7 +45,7 @@
    }
   },
   {
-   "hash": "7c08076978e3",
+   "hash": "705efe301f05",
    "overview": "The two kinds of parameters side by side. Query params narrow down a list; URI params pick out exactly one item.",
    "boxes": {
     "Q1": "Start with a company of 50 employees. Without any filter, GET /employees would return all 50.",

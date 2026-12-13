@@ -196,7 +196,7 @@ These go beyond the ten questions in the super-detailed notes:
 ## 12. Where to read more
 
 - The whiteboard matrix of models and planes: [super-detailed §5.3](../super-detailed-notes/day17.md#53-the-matrix).
-- The class's load balancer and port tables: [super-detailed §9.4](../super-detailed-notes/day17.md#94-shared-vs-dedicated-load-balancer-cloudhub) and [§9.5](../super-detailed-notes/day17.md#95-ports-cloudhub).
+- The class's load balancer and port tables: [super-detailed §9.4](../super-detailed-notes/day17.md#94-shared-vs-dedicated-load-balancer-cloudhub) and [§9.5](../super-detailed-notes/day17.md#95-ports-cloudhub-10).
 - What on-premises asks of your company: [super-detailed §11](../super-detailed-notes/day17.md#11-on-premises-what-you-set-up-yourself).
 - Workers, vCores and the first real CloudHub deployment: [Day 18 Deep dive](../deep-dive/day18.md).
 - A standalone runtime, hands-on: [Day 19 Deep dive](../deep-dive/day19.md). Registering it with Runtime Manager (hybrid): [Day 20 Deep dive](../deep-dive/day20.md).

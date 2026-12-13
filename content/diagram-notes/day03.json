@@ -3,12 +3,12 @@
  "diagrams": [
   {
    "hash": "08dac76ac248",
-   "overview": "One question decides whether an API is also a web service: which network carries the request. The code can be identical in both cases.",
+   "overview": "The class's rule of thumb for whether an API is also a web service: which network carries the request. Strictly, any API reached over a network with web protocols such as HTTP is a web service, inside the company or outside.",
    "boxes": {
     "API": "Any piece of code that lets two systems talk and exchange data is an API. That is the wide family; web services are one member of it.",
     "Q": "Ask how the request travels from the caller to the API. Think of the network as the vehicle; the API itself does not change, only the road it is reached by.",
-    "WS": "If callers reach it over the internet, it is a web service, and it is usually REST or SOAP. Being public, it needs proper security.",
-    "PA": "If it is only reachable inside the company's private network, it stays a plain API. For example, an internal HR lookup that outside users can never reach."
+    "WS": "If callers reach it over the internet, it is a web service, usually REST or SOAP. Being public, it needs proper security.",
+    "PA": "The instructor calls an API reached only inside the company's network a plain API. Strictly, an internal HTTP service is still a web service; the APIs that are not web services are ones called inside one program or machine, like a library's API."
    }
   },
   {
@@ -16,7 +16,7 @@
    "overview": "The waiter idea with real values: three different apps ask the same ICICI API for a balance. The API serves them all and is the only thing that talks to the database.",
    "boxes": {
     "WA": "The net banking website, written in JavaScript, sends {acNo: 1234, reqType: Balcheck} and gets back {acNo: 1234, Bal: 25000}. It never connects to the database itself.",
-    "API": "The one API (a web service here, since it runs over the internet) accepts requests from any app. It doesn't care which device asked; it just needs a valid request.",
+    "API": "The one API (a web service here, since apps reach it over the network with HTTP) accepts requests from any app. It doesn't care which device asked; it just needs a valid request.",
     "AND": "The Android app uses the same API and gets 15000 for its customer. The bank did not build a separate backend for Android.",
     "IOS": "The iOS app, a third technology again, uses the same API and gets 10000. One API serving many front-ends saves writing the same logic three times.",
     "DB": "The bank's database, on the Java side, is only reached through the API. That keeps it away from attackers and hides its technology from the apps."
@@ -34,7 +34,7 @@
     "S1": "SOAP only speaks XML, wrapped in an envelope. Every request and response is XML, even for a tiny question.",
     "S2": "A SOAP service is described by a WSDL file, which lists its operations and message shapes. You import the WSDL to call it.",
     "S3": "All those XML tags and envelopes make SOAP messages bigger, so they need more bandwidth and processing.",
-    "S4": "SOAP's design makes caching responses impractical, so every request goes all the way to the backend.",
+    "S4": "SOAP calls normally go as HTTP POST, which standard web caches don't store, so SOAP misses the easy caching REST gets with GET. The application can still cache SOAP results itself.",
     "S5": "You will meet SOAP in older banking and enterprise systems. Usually you only call those services; you rarely build new ones."
    }
   },

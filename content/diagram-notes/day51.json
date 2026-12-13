@@ -12,13 +12,13 @@
   },
   {
    "hash": "44707b120e5c",
-   "overview": "The two kinds of destination. A queue gives each message to exactly one receiver; a topic gives a copy to every subscriber.",
+   "overview": "The two kinds of destination. A queue gives each message to exactly one receiver; a topic gives a copy to every subscriber listening at that moment.",
    "boxes": {
     "S1": "The sender puts a message on a queue, for example an order to be processed.",
     "QQ": "The queue keeps messages until a receiver takes them. Even if several apps listen, each message goes to only one of them, so nothing is processed twice.",
     "R1": "One receiver gets the message, and once it's acknowledged the broker deletes it from the queue. Use a queue when the work must happen exactly once.",
     "S2": "The sender publishes to a topic, for example a new employee event that several teams care about.",
-    "TT": "The topic hands a copy of each message to every subscriber. The sender sends once, no matter how many systems are listening.",
+    "TT": "The topic hands a copy of each message to every subscriber connected at that moment (a durable subscription also keeps copies for one that is offline). The sender sends once, no matter how many systems are listening.",
     "RA": "Receiver 1, for example the Finance system, gets its own copy and processes it.",
     "RB": "Receiver 2, say Payroll, gets the same message independently. A slow Payroll doesn't hold up Finance.",
     "RC": "Receiver 3 also gets a copy. Adding a new subscriber later needs no change to the sender."

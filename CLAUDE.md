@@ -6,6 +6,8 @@ A personal MuleSoft (Mule 4) study platform: a website plus an Android app built
 - **Live site:** https://developerashok99.github.io/ (site root; base "/" in `astro.config.mjs`)
 - **Moved in Nov 2026** from repo `mule-learning-web` (site under `/mule-learning-web/`). Old addresses land on the 404 page, and an inline script in `Base.astro` redirects them to the same page at the root. `public/mule-learning-web/sw.js` retires the old offline worker. Old profiles may still have `lastHref` starting `/mule-learning-web/`; `account.ts` strips it. The local folder is still named `mule-learning-web`.
 - **Notes source:** https://github.com/developerashok99/green-c-mule-notes, pulled in read-only at build time by `npm run sync` into `.notes/` (gitignored). Never copy the notes into this repo.
+  - **The notes repo is private** (since app 1.28). CI reads it with a read-only deploy key: secret `NOTES_DEPLOY_KEY` here, `ssh-key:` on the notes checkout in both workflows. Locally `npm run sync` uses the sibling folder `../green-c-mule-notes`.
+  - In Dec 2026 its class-note mistakes were corrected in place (simple, detailed, super-detailed, quizzes and cards), with `*(Correction: …)*` where the class record matters; brief `~/Downloads/job-pilot/briefs/2026-12-13-fix-class-notes.md`. Credentials shown in class (AWS key Day 57, Salesforce Day 46, Anypoint/Auth0/Azure client IDs and secrets Days 35–47) are hidden in the notes and slides; keep any new ones hidden.
 - Other docs here: `README.md` (adding media), `MOBILE.md` (Android app), `DESIGN.md` (tokens, colours, accessibility).
 
 ## Commands
@@ -27,7 +29,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 ## Stack and layout
 
 - Astro 7 static site with ClientRouter (client-side navigation). The page setup functions run on `astro:page-load` in `src/client/app.ts`, and each one uses `pageSignal()` (from `src/client/page.ts`) to remove its listeners when the page changes.
-- Search is Pagefind. The service worker is `src/pages/sw.js.ts`.
+- Search is Pagefind. The type filters and the "notes" scope come from `NOTE_LEVELS` labels (Deep dive notes included). The service worker is `src/pages/sw.js.ts`.
 - `config/media.json` holds every media link:
   - `lectures.<id>.youtube`
   - `podcasts[]`: `videoUrl`, `audioUrl`, `animatedVideoUrl`
@@ -101,6 +103,11 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 
 - On the Videos and podcast pages the notes text fills the whole notes column, with the playlist shown or hidden (the 72-character reading measure of the notes pages doesn't apply there). A container query on `.video-notes` makes the text a little larger with more line spacing from 900 px and 1300 px column widths. The level tabs (Simple · Detailed · Super-detailed · Deep dive) are always one row.
 - Notes pages default to **Wide**: `data-width` is "wide" unless prefs `width` is "narrow" (Comfortable; set by the notes "Wide" button or Preferences). In Wide the lesson notes pages drop the 1460px page cap and the 48rem/72ch measure, and the text grows on wide cards (container query on `.article`). The old stored value "normal" counts as wide. Test: "on a big screen with the menu collapsed, a notes page uses the whole width". Tests: "under a video the notes text uses the whole notes column…" and the Deep dive video test in `site.spec.ts`.
+
+### Reading notes (app 1.28)
+
+- The class notes open with provenance quotes ("Sources:", "Video-verified:"); `rehypeAbout` in `markdown.ts` folds the ones before the first h2 into `<details class="notes-about">` "About these notes". "Watch alongside" stays open.
+- Under a video, the level tabs and "Jump to" are one bar (`[data-notes-bar]`) pinned under the top bar, and on phones under the sticky video. `videopage.ts` measures `--stage-h` and `--notes-bar-h` on the notes card; jumped-to headings use them as scroll margin, and a jump follows its heading for 2 s while diagrams above it finish drawing. Tests: "reading notes under a video" in `site.spec.ts`.
 
 ### Notes on phones
 
@@ -191,7 +198,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 27 / versionName "1.27"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 28 / versionName "1.28"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -202,7 +209,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.27** (1.5–1.11 were skipped).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.28** (1.5–1.11 were skipped).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk

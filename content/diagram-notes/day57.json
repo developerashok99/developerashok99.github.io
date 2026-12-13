@@ -39,7 +39,7 @@
    }
   },
   {
-   "hash": "9d8d6f0b072e",
+   "hash": "1ca7e8ce80f0",
    "overview": "Getting the keys that let Mule log in to AWS, and putting them in the S3 connector. The secret key is shown only once, so save it straight away.",
    "boxes": {
     "Me": "Click your user name (mahesh) at the top right of the AWS console and open Security credentials.",
@@ -73,13 +73,13 @@
    }
   },
   {
-   "hash": "04dd69067de5",
+   "hash": "02c96d2c71fe",
    "overview": "The S3 connector also has sources that start a flow by themselves when a bucket changes, so nobody has to call an endpoint.",
    "boxes": {
-    "Bk": "The bucket mulesamplebucket1 is being watched by the Mule app. Anything uploaded or deleted there can trigger a flow.",
-    "ON": "On New Object polls the bucket, here every 1000 ms, and notices files that weren't there before.",
+    "Bk": "The bucket mulesamplebucket1 is the one being watched. With an event notification set up on it, anything uploaded or deleted there can trigger a flow.",
+    "ON": "On New Object doesn't list the bucket. The bucket sends an event notification for each new object to an Amazon SQS queue, and the source polls that queue, here every 1000 ms.",
     "Flow": "The flow runs once for each new object, for example reading a new employee file and loading it into the database.",
-    "OD": "On Deleted Object fires when someone removes a file from the bucket.",
+    "OD": "On Deleted Object fires when someone removes a file from the bucket. It works the same way, through a delete event notification sent to an SQS queue.",
     "Flow2": "This flow gets information about the deleted object, such as its key, so you can log it or clean up related records."
    }
   },

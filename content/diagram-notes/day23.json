@@ -38,15 +38,15 @@
    }
   },
   {
-   "hash": "562ce8c93446",
-   "overview": "Where to put additionalProperties: false in a body definition. In class, putting it after the properties block gave errors like \"Expecting !!bool, !!null provided\"; putting it right after type: object worked.",
+   "hash": "ae56d35312a6",
+   "overview": "Where to put additionalProperties: false in a body definition. In class it ended up indented under properties and gave errors like \"Expecting !!bool, !!null provided\"; at the same level as type and properties it works.",
    "boxes": {
     "Obj1": "type: object starts the body definition, same as in the working version. The problem isn't this line, it's where the next lines end up.",
     "Props1": "The properties block lists empId, empName, empSalary and the rest, each deeply indented. After a long block like this it is easy to lose track of the indent level.",
-    "AddProps1": "Written after the properties block, the line easily lands at the wrong indent, so RAML reads it as part of properties instead of a rule for the object. Design Center then showed errors such as \"Expecting !!bool, !!null provided\".",
-    "Obj2": "In the working version type: object comes first too. Right under it you state the rules for the whole object before listing the fields.",
-    "AddProps2": "Placed straight after type: object, at the same indent, additionalProperties: false clearly belongs to the object. Now any field not in the list, like a stray bonus field, gets a 400.",
-    "Props2": "The properties follow and the error disappears. Make this order a habit: type, then additionalProperties, then properties. It is easy to read and hard to misindent."
+    "AddProps1": "Indented under properties, the line is read as a field named additionalProperties whose definition is just false, not as a rule for the object. Design Center then showed errors such as \"Expecting !!bool, !!null provided\".",
+    "Obj2": "In the working version type: object is there too. The rules for the whole object sit at this same level.",
+    "AddProps2": "At the same indent as type and properties, additionalProperties: false belongs to the object. Now any field not in the list, like a stray bonus field, is rejected.",
+    "Props2": "The properties follow and the error disappears. The class called this an order fix, but the order of keys at one level doesn't matter; the indent does. Putting it right after type is simply a tidy habit."
    }
   },
   {
@@ -56,26 +56,28 @@
     "Test": "In Try It, origin shows a drop-down with only mobile and web, the enum values. Picking one of them should be accepted without question.",
     "Fail": "Every send still came back 400 Bad Request with a request validation error about the enum. Removing a required field changed the error, which proved validation itself was working.",
     "Response": "The instructor said he couldn't trace it, and that he had seen it in two or three batches. Without the enum it worked. Saying \"I don't know yet\" is honest and normal at work.",
-    "Pivot": "Instead of waiting for Try It to behave, testing moves to a separate mocking service in the next session. When one tool misbehaves, find another way to verify your work."
+    "Pivot": "Instead of waiting for Try It to behave, testing moves to a separate mocking service in the next session. The likely cause, found later: Origin is a standard header the browser sets itself, so Try It, running in the browser, never sent origin: mobile."
    }
   },
   {
-   "hash": "6ffcf1412132",
-   "overview": "Field names must match the spec exactly, letter case included. One wrong capital letter turns a valid request into a 400.",
+   "hash": "8dbc2cf326be",
+   "overview": "A header must be sent under the name the spec gives it. The hyphen and the letters must match; upper or lower case does not, because HTTP header names are case-insensitive.",
    "boxes": {
-    "Spec": "The spec names the field transactionId with a small t and capital I. This exact spelling becomes the contract every consumer must follow.",
-    "Sent": "A consumer sends TransactionId or transactionID. To a person it looks the same, but to the API it is a different name, so the required field counts as missing.",
-    "Result": "The API rejects the call with 400 Bad Request. That is correct behaviour, not a bug. Fix it on the consumer side; don't loosen the spec to accept every spelling."
+    "Spec": "The spec names the header transaction-id, with a hyphen. This name is part of the contract every consumer must follow.",
+    "Sent": "A consumer sends TransactionId or transactionID. With no hyphen it is a different header name, so the required transaction-id counts as missing.",
+    "Result": "The API rejects the call with 400 Bad Request. That is correct behaviour, not a bug. Fix it on the consumer side; don't loosen the spec to accept every spelling.",
+    "Sent2": "A consumer sends Transaction-ID: the same letters and hyphen, only different capitals.",
+    "Ok": "This matches. HTTP header names are case-insensitive, so Transaction-ID and transaction-id are the same header. JSON field names in the body and enum values, however, are case-sensitive."
    }
   },
   {
-   "hash": "aef0faa118f1",
-   "overview": "An optional header can still cause errors when it's missing or null. Adding a default gives it a clear value to fall back on.",
+   "hash": "6760272c3065",
+   "overview": "What required: false and default really do for an optional header. The class suggested default: null; an optional header can simply be left out, and default only documents a value.",
    "boxes": {
-    "Optional": "The language header is marked required: false with type string. You might think that means \"send it or don't, both fine\", and usually it does.",
-    "Problem": "What decides the outcome is what the caller actually sends. If language comes empty or as null, the API still checks it against type string.",
-    "Issue": "A null is not a string, so validation fails with an \"expecting string\" error and the call gets a 400, even though the header was supposed to be optional.",
-    "Fix": "Add default: null, or a sensible default like english, to the header in RAML. Now a missing or empty language has a defined value, and the request passes."
+    "Optional": "The language header is marked required: false with type string. That means the consumer may send it or leave it out.",
+    "Problem": "The caller doesn't send the header at all. This is the case required: false is made for.",
+    "Ok": "The request is valid without it. Nothing else is needed in RAML to allow a missing optional header.",
+    "Fix": "default: english states the value the API assumes when the header is missing, for consumers to read; apply the same fallback in your flow. default: null doesn't fit a string type; to accept null, declare type: string | nil."
    }
   },
   {

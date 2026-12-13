@@ -44,7 +44,7 @@
    }
   },
   {
-   "hash": "c82cd168fad1",
+   "hash": "4babd6849239",
    "overview": "How a deployed app and API Manager find each other. There are two separate handshakes: first prove you belong to the organisation, then say which API you are.",
    "messages": [
     "When you deploy, you add the organisation's Anypoint client ID and secret as properties. They let the app's runtime log in to the control plane; without them API Manager will not talk to it at all.",
@@ -54,13 +54,14 @@
    ]
   },
   {
-   "hash": "ae07b094318d",
-   "overview": "The policy catalogue sorted into four groups. Knowing which group a policy belongs to helps you answer interview questions about why you would use it.",
+   "hash": "535f65be8909",
+   "overview": "The policy catalogue sorted into five groups. Knowing which group a policy belongs to helps you answer interview questions about why you would use it.",
    "boxes": {
     "Security": "These decide who may call the API and what they may send: OAuth and JWT check tokens, Basic Auth checks a username and password, threat protection blocks dangerous bodies, IP lists filter by address.",
     "QoS": "Quality of Service policies protect the API from too much traffic and speed it up. Rate limiting and spike control cap requests; caching answers repeated questions without running the flow.",
     "Compliance": "Client ID Enforcement makes every consumer identify itself with an ID and secret. CORS controls which browser websites may call the API.",
-    "Trouble": "These help you investigate problems: Message Logging records requests and responses, and Header Injection or Removal adds or strips headers as traffic passes through."
+    "Trouble": "These help you investigate problems: Message Logging records requests and responses as they pass through.",
+    "Transform": "These change requests as they pass through: Header Injection adds headers and Header Removal strips them."
    }
   },
   {
