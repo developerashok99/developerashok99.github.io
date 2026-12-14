@@ -81,3 +81,27 @@ export function mediaKey(key: string): RemoteAction {
 export function continueVideo(list: TvVideo[], lastId: string | null): TvVideo | null {
   return (lastId && list.find((v) => v.id === lastId)) || null;
 }
+
+/**
+ * Arrow keys while the controls are hidden: Left / Right jump back / forward without bringing the controls up
+ * (only the small "+5 s" message shows); any other key brings them up.
+ */
+export function hiddenKey(key: string): "back5" | "forward5" | "show" {
+  if (key === "ArrowLeft") return "back5";
+  if (key === "ArrowRight") return "forward5";
+  return "show";
+}
+
+/** What Back does in the player, one step at a time: an open menu closes, then the controls hide, then you leave for the list. */
+export function backStep(o: { menu: "settings" | "speed" | null; barShown: boolean; message: boolean }): "toSettings" | "closeMenu" | "hideBar" | "leave" {
+  if (o.message) return "leave";
+  if (o.menu === "speed") return "toSettings";
+  if (o.menu) return "closeMenu";
+  return o.barShown ? "hideBar" : "leave";
+}
+
+/** YouTube's quality names as people know them ("hd1080" → "1080p"); YouTube chooses the quality itself. */
+export function qualityLabel(q: string | undefined): string {
+  const names: Record<string, string> = { tiny: "144p", small: "240p", medium: "360p", large: "480p", hd720: "720p", hd1080: "1080p", hd1440: "1440p", hd2160: "4K", highres: "4K+" };
+  return (q && names[q]) || "";
+}

@@ -23,8 +23,10 @@
     <div class="shield"></div>
     <div id="osd" class="osd" hidden></div>
     <div id="bar" class="bar">
+      <!-- just "Day 5": a long title over the video is distracting -->
       <div class="bar__title" id="now-title"></div>
-      <div class="bar__progress"><span id="progress"></span></div>
+      <!-- the timeline: Up from the buttons focuses it, then Left / Right move 5 s -->
+      <div class="bar__progress" id="timeline" tabindex="-1" role="slider" aria-label="Timeline: Left and Right move 5 seconds"><span id="progress"><i class="thumb"></i></span></div>
       <div class="bar__row">
         <span class="bar__time" id="time">0:00 / 0:00</span>
         <div class="bar__buttons" id="buttons">
@@ -33,10 +35,10 @@
           <button type="button" data-act="playPause" id="play-btn">❚❚ Pause</button>
           <button type="button" data-act="forward5">5 s ⟳</button>
           <button type="button" data-act="next">Next ⏭</button>
-          <button type="button" data-act="speed" id="speed-btn">Speed 1×</button>
+          <button type="button" data-act="settings" id="settings-btn">⚙ Settings</button>
         </div>
       </div>
-      <div id="speed-menu" class="speed-menu" hidden></div>
+      <div id="menu" class="menu" role="menu" hidden></div>
     </div>
   </section>
   <script type="module" src="./main.ts"></script>

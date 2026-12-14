@@ -1,8 +1,9 @@
 /**
  * Mule Learning TV: the course videos and a player driven by a TV remote. Nothing else: no sign-in, no notes.
- * Keys: arrows move the focus, OK presses, Back goes back (MainActivity asks window.tvBack first), media keys always work.
+ * Keys: arrows move the focus, OK presses, Back goes back one step (MainActivity asks window.tvBack first), media keys always work.
+ * While a video plays with the controls hidden, Left / Right jump 5 s without bringing the controls up.
  */
-import { clock, continueVideo, mediaKey, neighbours, resumeAt, seekTarget, SKIP_SECONDS, SPEEDS, speedLabel, step, type TvVideo } from "../../src/lib/tv";
+import { backStep, clock, continueVideo, hiddenKey, mediaKey, neighbours, qualityLabel, resumeAt, seekTarget, SKIP_SECONDS, SPEEDS, speedLabel, step, type TvVideo } from "../../src/lib/tv";
 
 /** filled from videos.json (written by scripts/tv-videos.mjs) at start */
 let videos: TvVideo[] = [];
@@ -95,6 +96,7 @@ function listKey(e: KeyboardEvent) {
 interface YTPlayer {
   playVideo(): void; pauseVideo(): void; seekTo(s: number, allow: boolean): void; getCurrentTime(): number; getDuration(): number;
   getPlayerState(): number; setPlaybackRate(r: number): void; loadVideoById(o: { videoId: string; startSeconds: number }): void;
+  getPlaybackQuality?(): string;
 }
 declare global {
   interface Window { tvBack?: () => boolean; TvApp?: { keepAwake(on: boolean): void } }
@@ -109,13 +111,20 @@ let ready = false;
 let current: TvVideo | null = null;
 let speed = SPEEDS.includes(read<number>(SPEED, 1)) ? read<number>(SPEED, 1) : 1;
 let barIndex = 2; // Play / Pause
-let speedIndex = -1; // >= 0 while the speed menu is open
+// with the controls up, the focus is on the timeline (Left / Right move 5 s) or on the row of buttons
+let row: "timeline" | "buttons" = "buttons";
+// the Settings menu, or its Speed list
+let menu: "settings" | "speed" | null = null;
+let menuIndex = 0;
+// what YouTube is playing now ("hd1080"); YouTube picks it, apps can't
+let quality = "";
 let hideTimer = 0;
 let osdTimer = 0;
 // quick presses of ±5 s add up from where the last one aimed, not from where YouTube has got to
 let lastSeek = { to: 0, at: 0 };
 
 const barButtons = () => [...document.querySelectorAll<HTMLButtonElement>("#buttons button")];
+const menuItems = () => [...$("menu").querySelectorAll<HTMLButtonElement>("button")];
 
 function loadApi(): Promise<void> {
   if (yt()?.Player) return Promise.resolve();
@@ -148,7 +157,10 @@ async function open(id: string) {
   current = v;
   $("list-screen").hidden = true;
   $("player-screen").hidden = false;
-  $("now-title").textContent = `${v.label} · ${v.title}`;
+  $("now-title").textContent = v.label;
+  quality = "";
+  closeMenu(false);
+  row = "buttons";
   const nb = neighbours(videos, v.id);
   barButtons().find((b) => b.dataset.act === "prev")!.disabled = !nb.prev;
   barButtons().find((b) => b.dataset.act === "next")!.disabled = !nb.next;
@@ -182,6 +194,7 @@ async function open(id: string) {
         else player!.playVideo();
       },
       onStateChange: (e: { data: number }) => onState(e.data),
+      onPlaybackQualityChange: (e: { data: string }) => { quality = e.data; tick(); },
       onError: () => showMessage("This video can't be played", "Press Back for the list, or choose Next."),
     },
   });
@@ -197,6 +210,7 @@ function onState(state: number) {
   if (state === 1) {
     clearMessage();
     player!.setPlaybackRate(speed); // YouTube resets the speed when a new video loads
+    quality = player!.getPlaybackQuality?.() || quality;
     scheduleHide();
   } else if (!playing) showBar(false);
   if (state === 2) save();
@@ -217,7 +231,8 @@ function tick() {
   if ($("player-screen").hidden || !player || !ready) return;
   const at = player.getCurrentTime() || 0;
   const d = player.getDuration() || current?.duration || 0;
-  $("time").textContent = `${clock(at)} / ${clock(d)}`;
+  const q = qualityLabel(quality);
+  $("time").textContent = `${clock(at)} / ${clock(d)}${q ? ` · ${q}` : ""}`;
   $("progress").style.width = d ? `${(at / d) * 100}%` : "0";
 }
 
@@ -229,19 +244,32 @@ function osd(text: string) {
   osdTimer = window.setTimeout(() => (o.hidden = true), 1200);
 }
 
+/** the focus goes where the reader is: the open menu, the timeline or the buttons */
+function focusCurrent() {
+  if (menu) menuItems()[menuIndex]?.focus({ preventScroll: true });
+  else if (row === "timeline") $("timeline").focus({ preventScroll: true });
+  else barButtons()[barIndex]?.focus({ preventScroll: true });
+}
+
 function showBar(autoHide = true) {
   // a pause after Back must not pull the focus away from the list
   if ($("player-screen").hidden) return;
   $("bar").removeAttribute("data-hidden");
-  barButtons()[barIndex]?.focus({ preventScroll: true });
+  focusCurrent();
   if (autoHide) scheduleHide();
   else clearTimeout(hideTimer);
+}
+function hideBar() {
+  closeMenu(false);
+  row = "buttons";
+  clearTimeout(hideTimer);
+  $("bar").setAttribute("data-hidden", "");
 }
 function scheduleHide() {
   clearTimeout(hideTimer);
   hideTimer = window.setTimeout(() => {
-    if (speedIndex >= 0 || ![1, 3].includes(player?.getPlayerState() ?? -1)) return;
-    $("bar").setAttribute("data-hidden", "");
+    if (menu || ![1, 3].includes(player?.getPlayerState() ?? -1)) return;
+    hideBar();
   }, 4000);
 }
 const barHidden = () => $("bar").hasAttribute("data-hidden");
@@ -260,7 +288,10 @@ function focusBar(i: number) {
 function seekBy(delta: number) {
   if (!player || !ready) return;
   const now = Date.now();
-  const from = now - lastSeek.at < 1500 ? lastSeek.to : player.getCurrentTime();
+  // count on from the last jump while presses come quickly, or while YouTube is still buffering it
+  // (on a slow connection it reports the old place for a few seconds)
+  const catchingUp = player.getPlayerState() === 3 && now - lastSeek.at < 8000;
+  const from = now - lastSeek.at < 1500 || catchingUp ? lastSeek.to : player.getCurrentTime();
   const to = seekTarget(from, delta, player.getDuration());
   lastSeek = { to, at: now };
   player.seekTo(to, true);
@@ -283,28 +314,53 @@ function act(a: string) {
     case "forward5": return seekBy(SKIP_SECONDS);
     case "next": if (nb.next) { save(); open(nb.next.id); } return;
     case "prev": if (nb.prev) { save(); open(nb.prev.id); } return;
-    case "speed": return openSpeed();
+    case "settings": return openSettings();
   }
 }
 
-function openSpeed() {
-  const menu = $("speed-menu");
-  menu.replaceChildren(...SPEEDS.map((s) => {
+// ---------- Settings: Speed, and the quality YouTube is playing ----------
+function renderMenu(items: { text: string; checked?: boolean }[], note = "") {
+  const box = $("menu");
+  box.replaceChildren(...items.map((it) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.setAttribute("role", "menuitemradio");
-    b.setAttribute("aria-checked", String(s === speed));
-    b.textContent = s === 1 ? "1× Normal" : speedLabel(s);
+    b.setAttribute("role", it.checked == null ? "menuitem" : "menuitemradio");
+    if (it.checked != null) b.setAttribute("aria-checked", String(it.checked));
+    b.textContent = it.text;
     return b;
   }));
-  menu.hidden = false;
-  speedIndex = SPEEDS.indexOf(speed);
-  (menu.children[speedIndex] as HTMLElement).focus();
+  if (note) {
+    const p = document.createElement("p");
+    p.className = "menu__note";
+    p.textContent = note;
+    box.append(p);
+  }
+  box.hidden = false;
+  menuItems()[menuIndex]?.focus();
   clearTimeout(hideTimer);
 }
-function closeSpeed() {
-  $("speed-menu").hidden = true;
-  speedIndex = -1;
+function openSettings(note = "") {
+  menu = "settings";
+  if (!note) menuIndex = 0;
+  const q = qualityLabel(quality);
+  renderMenu([{ text: `Speed: ${speed === 1 ? "Normal" : speedLabel(speed)}  ›` }, { text: `Quality: Auto${q ? ` (${q} now)` : ""}` }], note);
+}
+function openSpeed() {
+  menu = "speed";
+  menuIndex = SPEEDS.indexOf(speed);
+  renderMenu(SPEEDS.map((s) => ({ text: s === 1 ? "1× Normal" : speedLabel(s), checked: s === speed })));
+}
+/** pick the focused menu item */
+function choose() {
+  if (menu === "speed") { setSpeed(SPEEDS[menuIndex]); closeMenu(); return; }
+  if (menuIndex === 0) openSpeed();
+  // YouTube chooses the quality itself from the screen and the internet speed; its player takes no choice from apps
+  else openSettings("YouTube picks the quality by itself, from the TV's screen and internet speed. Apps can't change it. A faster connection gives a sharper picture.");
+}
+function closeMenu(refocus = true) {
+  $("menu").hidden = true;
+  menu = null;
+  if (!refocus) return;
   focusBar(barIndex);
   scheduleHide();
 }
@@ -312,7 +368,6 @@ function setSpeed(s: number) {
   speed = s;
   localStorage.setItem(SPEED, JSON.stringify(s));
   player?.setPlaybackRate(s);
-  $("speed-btn").textContent = `Speed ${speedLabel(s)}`;
   osd(`Speed ${speedLabel(s)}`);
 }
 
@@ -321,31 +376,46 @@ function playerKey(e: KeyboardEvent) {
   if (a) { e.preventDefault(); act(a); return; }
   if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"].includes(e.key)) return;
   e.preventDefault();
-  if (speedIndex >= 0) {
-    const items = [...$("speed-menu").children] as HTMLElement[];
+  if (menu) {
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-      speedIndex = step(speedIndex, e.key === "ArrowUp" ? -1 : 1, items.length);
-      items[speedIndex].focus();
-    } else if (e.key === "Enter") {
-      setSpeed(SPEEDS[speedIndex]);
-      closeSpeed();
-    }
+      menuIndex = step(menuIndex, e.key === "ArrowUp" ? -1 : 1, menuItems().length);
+      menuItems()[menuIndex].focus();
+    } else if (e.key === "Enter") choose();
     return;
   }
-  // the first press only brings the controls back
-  if (barHidden()) { showBar(); return; }
-  if (e.key === "ArrowLeft") focusBar(barIndex - 1);
-  else if (e.key === "ArrowRight") focusBar(barIndex + 1);
-  else if (e.key === "Enter") act(barButtons()[barIndex].dataset.act!);
+  // controls hidden: Left / Right jump 5 s and only the small message shows; other keys bring the controls up
+  if (barHidden()) {
+    const h = hiddenKey(e.key);
+    if (h === "show") showBar();
+    else act(h);
+    return;
+  }
+  if (row === "timeline") {
+    if (e.key === "ArrowLeft") act("back5");
+    else if (e.key === "ArrowRight") act("forward5");
+    else if (e.key === "ArrowDown") { row = "buttons"; focusCurrent(); }
+    else if (e.key === "Enter") act("playPause");
+  } else {
+    if (e.key === "ArrowLeft") focusBar(barIndex - 1);
+    else if (e.key === "ArrowRight") focusBar(barIndex + 1);
+    else if (e.key === "ArrowUp") { row = "timeline"; focusCurrent(); }
+    else if (e.key === "Enter") act(barButtons()[barIndex].dataset.act!);
+  }
   scheduleHide();
 }
 
-/** Back: close the speed menu, else leave the player for the list. False on the list: the app closes. */
+/** Back, one step at a time: the Speed list → Settings → close the menu → hide the controls → the list. False on the list: the app closes. */
 window.tvBack = () => {
   if ($("player-screen").hidden) return false;
-  if (speedIndex >= 0) { closeSpeed(); return true; }
+  const message = !!document.querySelector(".frame .message");
+  switch (backStep({ menu, barShown: !barHidden(), message })) {
+    case "toSettings": menuIndex = 0; openSettings(); return true;
+    case "closeMenu": closeMenu(); return true;
+    case "hideBar": hideBar(); return true;
+  }
   save();
   player?.pauseVideo();
+  hideBar();
   $("player-screen").hidden = true;
   $("list-screen").hidden = false;
   renderList(current?.id);
@@ -362,17 +432,16 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button");
   if (!b) return;
-  if (b.dataset.act) { barIndex = barButtons().indexOf(b); act(b.dataset.act); }
-  else if (b.parentElement?.id === "speed-menu") { setSpeed(SPEEDS[[...b.parentElement.children].indexOf(b)]); closeSpeed(); }
+  if (b.dataset.act) { barIndex = barButtons().indexOf(b); row = "buttons"; act(b.dataset.act); }
+  else if (b.parentElement?.id === "menu") { menuIndex = menuItems().indexOf(b); choose(); }
   else if (b.dataset.id) open(b.dataset.id);
 });
 // YouTube's frame must never keep the focus, or the remote's keys would go to it
 window.addEventListener("blur", () => setTimeout(() => {
-  if (document.activeElement?.tagName === "IFRAME") (speedIndex >= 0 ? ($("speed-menu").children[speedIndex] as HTMLElement) : barButtons()[barIndex])?.focus();
+  if (document.activeElement?.tagName === "IFRAME") focusCurrent();
 }));
 document.addEventListener("visibilitychange", () => { if (document.hidden) { save(); player?.pauseVideo(); } });
 
 setInterval(tick, 500);
 setInterval(() => { if (player?.getPlayerState() === 1) save(); }, 5000);
-$("speed-btn").textContent = `Speed ${speedLabel(speed)}`;
 fetch("./videos.json").then((r) => r.json()).then((list: TvVideo[]) => { videos = list; renderList(); });

@@ -45,17 +45,23 @@ button { font: inherit; color: inherit; }
 }
 .bar[data-hidden] { opacity: 0; pointer-events: none; }
 .bar__title { font-size: 1.15rem; font-weight: 650; margin-bottom: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar__progress { height: 0.35rem; border-radius: 1rem; background: #ffffff40; overflow: hidden; }
-.bar__progress span { display: block; height: 100%; width: 0; background: var(--accent); }
+.bar__progress { position: relative; height: 0.35rem; border-radius: 1rem; background: #ffffff40; outline: none; transition: height 150ms ease; }
+.bar__progress > span { position: relative; display: block; height: 100%; width: 0; border-radius: 1rem; background: var(--accent); }
+/* focused timeline: thicker, with a marker at the current place, so Left / Right clearly move it */
+.bar__progress:focus { height: 0.7rem; box-shadow: 0 0 0 3px #fff; }
+.bar__progress .thumb { display: none; position: absolute; right: -0.65rem; top: 50%; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; transform: translateY(-50%); }
+.bar__progress:focus .thumb { display: block; }
 .bar__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.8rem; }
 .bar__time { font-variant-numeric: tabular-nums; color: #dfe7f1; white-space: nowrap; }
 .bar__buttons { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
-.bar__buttons button, .speed-menu button {
+.bar__buttons button, .menu button {
   padding: 0.55rem 1rem; border: 3px solid transparent; border-radius: 0.7rem; background: #ffffff1f; outline: none; white-space: nowrap; cursor: pointer;
 }
-.bar__buttons button:focus, .speed-menu button:focus { border-color: #fff; background: var(--accent); color: #fff; }
-.speed-menu { position: absolute; right: 4%; bottom: 5.5rem; display: grid; gap: 0.3rem; padding: 0.6rem; border-radius: 0.9rem; background: #10161ff2; }
-.speed-menu button[aria-checked="true"]::after { content: "  ✓"; }
+.bar__buttons button:focus, .menu button:focus { border-color: #fff; background: var(--accent); color: #fff; }
+.menu { position: absolute; right: 4%; bottom: 5.5rem; display: grid; gap: 0.3rem; max-width: 34rem; padding: 0.6rem; border-radius: 0.9rem; background: #10161ff2; }
+.menu button { text-align: left; }
+.menu button[aria-checked="true"]::after { content: "  ✓"; }
+.menu__note { margin: 0.3rem 0.4rem 0.2rem; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
 .osd {
   position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 0.8rem 1.6rem; border-radius: 1rem;
   background: #000000b3; font-size: 1.6rem; font-weight: 700; pointer-events: none;
