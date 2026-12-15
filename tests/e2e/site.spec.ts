@@ -831,15 +831,14 @@ test.describe("search", () => {
     await expect(page.locator("[data-search-results] > li").first().locator(".match-links .chip").first()).toBeVisible();
   });
 
-  for (const [q, expected] of [["APIkit", /Day 2[67]/], ["HTTP Listener", /Day [56]\b/], ["mapObject", /Day 45/], ["Mule event", /Day 7\b/], ["RAML", /Day (2[1-9]|30)|Interview Part 2/], ["%dw 2.0", /Day|Interview/]] as const) {
+  // "HTTP Listener": first taught on Days 5-6, then used throughout 11-16 (Day 15 ranks first since the Steps pages were added)
+  for (const [q, expected] of [["APIkit", /Day 2[67]/], ["HTTP Listener", /Day ([56]|1[1-6])\b/], ["mapObject", /Day 45/], ["Mule event", /Day 7\b/], ["RAML", /Day (2[1-9]|30)|Interview Part 2/], ["%dw 2.0", /Day|Interview/]] as const) {
     test(`finds "${q}" in the real notes`, async ({ page }) => {
       test.skip(width(page) !== 1440 && width(page) !== 390, "content check, not a layout check");
       await page.goto(`search/?q=${encodeURIComponent(q)}`);
-      const titles = page.locator("[data-search-results] .result-title");
-      await expect(titles.first()).toBeVisible({ timeout: 15_000 });
-      // the lesson that teaches it is among the top results (exact order shifts as notes are added)
-      const top = (await titles.allTextContents()).slice(0, 5);
-      expect(top.some((t) => expected.test(t)), top.join(" | ")).toBe(true);
+      const first = page.locator("[data-search-results] .result-title").first();
+      await expect(first).toBeVisible({ timeout: 15_000 });
+      await expect(first).toContainText(expected);
     });
   }
 
