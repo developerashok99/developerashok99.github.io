@@ -99,10 +99,10 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - Its diagrams get explanations in `content/diagram-notes/<lesson>.json` like the detailed notes; `scripts/diagram-notes.mjs` and the unit test read both files.
 - How to write one: `~/Downloads/job-pilot/briefs/deep-dive-style.md` (shape, accuracy rules, links, diagram explanations, the On Linux rule). Mistakes the writers found in the class notes: `~/Downloads/job-pilot/briefs/2026-12-13-deep-dive-all-days.md`. Facts are checked against docs.mulesoft.com; no error text is invented. Tests: "deep dive notes" in `tests/e2e/site.spec.ts`.
 
-### Steps (Days 15–20, Dec 2026; website only so far)
+### Steps (Days 15–58 and Interview Parts 1–3, Dec 2026; app 1.30)
 
-- A fifth notes level, "Steps" (`NoteLevel` "steps", URL `lessons/<id>/steps/`), written by us in `content/steps/<lesson>.md`. It has only the clicks, values and code from the class, in order, for practising in Studio (no explanations; the other tabs have those). Lessons without a file get no tab (`hideIfMissing`), like Deep dive. Days **15–20** have one (the user asked for that range after trying Day 15). Write them from the super-detailed notes, following `content/steps/day15.md`; say plainly when a part was only drawn or explained, not built.
-- Hover reasons: `[word](#tip "reason")` in the markdown becomes `.tip` (a button plus a `role="tooltip"` span; `tipElement` in `markdown.ts`). Hover shows it on a mouse; a tap or Enter opens it until another tap, a tap elsewhere or Escape; it is shifted to stay on screen (`src/client/tips.ts`, listeners on the document once). Keep reasons short and without double quotes.
+- A fifth notes level, "Steps" (`NoteLevel` "steps", URL `lessons/<id>/steps/`), written by us in `content/steps/<lesson>.md`. It has only the clicks, values and code from the class, in order, for practising in Studio (no explanations; the other tabs have those). Lessons without a file get no tab (`hideIfMissing`), like Deep dive. Every lesson from **Day 15** on has one (46 pages: Days 15–58 except the missing 56, Interview Parts 1–3); Days 1–13 and 14 have none yet. Written from the super-detailed notes following `content/steps/day15.md`, with the notes' and Deep dives' corrections; a part only drawn or explained says so; values the class didn't record are labelled "for practice"; credentials are placeholders. Search counts Steps pages less (`data-pagefind-weight` 0.3 in `NotesDoc.astro`) so they don't outrank the teaching notes.
+- Hover reasons: `[word](#tip "reason")` in the markdown becomes `.tip` (a button plus a `role="tooltip"` span; `tipElement` in `markdown.ts`). The reason shows in one box at the page level (`body > .tip-pop`, fixed, follows its word on scroll), so scrolling tables and the container-query cards can't clip it; the hidden `.tip__body` stays as the word's description for screen readers. Hover shows it on a mouse; a tap or Enter opens it until another tap, a tap elsewhere or Escape (`src/client/tips.ts`, listeners on the document once). Keep reasons short and without double quotes.
 - Tests: "steps (clicks, values and code only)" in `tests/e2e/site.spec.ts`.
 
 ### Notes width (app 1.27)
@@ -205,7 +205,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 29 / versionName "1.29"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 30 / versionName "1.30"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -216,7 +216,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.29** (1.5–1.11 and 1.28 were skipped; 1.28 went to the website only).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.30** (1.5–1.11 and 1.28 were skipped; 1.28 went to the website only).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk

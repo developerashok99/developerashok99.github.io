@@ -120,7 +120,8 @@ test.describe("steps (clicks, values and code only)", () => {
     await expect(page).toHaveURL(/lessons\/day15\/steps\/$/);
     await expect(page.locator("article.prose h2").first()).toContainText("See Mule's default error first");
     const tip = page.locator(".tip").filter({ hasText: "Response validator" });
-    const body = tip.locator(".tip__body");
+    // the reason shows in one box at the page level, so scrolling tables can't clip it
+    const body = page.locator("body > .tip-pop");
     await expect(body).toBeHidden();
     const canHover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
     if (!canHover) {
@@ -139,13 +140,14 @@ test.describe("steps (clicks, values and code only)", () => {
     const last = page.locator(".tip__term").last();
     await last.evaluate((e) => e.scrollIntoView({ block: "center" }));
     await last.click();
-    const box = await page.locator(".tip[data-open] .tip__body").boundingBox();
+    await expect(body).toBeVisible();
+    const box = await body.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(width(page) + 1);
     await page.keyboard.press("Escape");
-    await expect(page.locator(".tip[data-open]")).toHaveCount(0);
+    await expect(body).toBeHidden();
     await noHorizontalOverflow(page);
-    // Days 16–20 have one too
-    for (const id of ["day16", "day17", "day18", "day19", "day20"]) {
+    // every lesson from Day 15 on has one (a sample)
+    for (const id of ["day16", "day20", "day21", "day33", "day45", "day58", "interview-part1", "interview-part3"]) {
       await page.goto(`lessons/${id}/steps/`);
       await expect(page.locator("article.prose h1")).toContainText("Steps");
       await expect(page.locator("article.prose .tip").first()).toBeAttached();
@@ -168,7 +170,10 @@ test.describe("steps (clicks, values and code only)", () => {
     // a real tap where the word is on screen (Playwright's own scrolling would put it under the pinned video)
     const at = (await term.boundingBox())!;
     await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
-    await expect(page.locator("[data-notes-body] .tip[data-open] .tip__body")).toBeVisible();
+    await expect(page.locator("body > .tip-pop")).toBeVisible();
+    // it sits just under the word it explains
+    const pop = (await page.locator("body > .tip-pop").boundingBox())!;
+    expect(Math.abs(pop.y - (at.y + at.height))).toBeLessThan(12);
   });
 
   test("the Steps page has no accessibility violations", async ({ page }) => {
