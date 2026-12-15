@@ -146,15 +146,12 @@ test.describe("steps (clicks, values and code only)", () => {
     await page.keyboard.press("Escape");
     await expect(body).toBeHidden();
     await noHorizontalOverflow(page);
-    // every lesson from Day 15 on has one (a sample)
-    for (const id of ["day16", "day20", "day21", "day33", "day45", "day58", "interview-part1", "interview-part3"]) {
+    // every lesson has one (a sample)
+    for (const id of ["day01", "day05", "day14", "day16", "day20", "day21", "day33", "day45", "day58", "interview-part1", "interview-part3"]) {
       await page.goto(`lessons/${id}/steps/`);
       await expect(page.locator("article.prose h1")).toContainText("Steps");
       await expect(page.locator("article.prose .tip").first()).toBeAttached();
     }
-    // only lessons with a Steps page show the tab
-    await page.goto("lessons/day14/");
-    await expect(page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Steps" })).toHaveCount(0);
   });
 
   test("the notes under the Day 15 video have Steps as a fifth level in the same row", async ({ page }) => {
