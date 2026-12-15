@@ -7,6 +7,7 @@ import { activeYouTube, switchPlayerControls } from "./media";
 import { pageSignal } from "./page";
 import { unsealDocument } from "./seal";
 import { prefs, setPrefs } from "./store";
+import type { NoteLevel } from "../lib/routes";
 
 /** notes already fetched this session, by URL: switching levels or lectures back and forth is instant */
 const cache = new Map<string, Promise<string | null>>();
@@ -74,7 +75,7 @@ function setupNotes(page: HTMLElement) {
   };
 
   tabs.forEach((t) => t.addEventListener("click", () => {
-    setPrefs({ videoNotes: t.dataset.notesLevel as "simple" | "detailed" | "super" | "deep" });
+    setPrefs({ videoNotes: t.dataset.notesLevel as NoteLevel });
     void show(t);
   }, { signal }));
   // arrow keys move between the tabs (tablist pattern)

@@ -24,7 +24,7 @@ const { lesson } = Astro.props as { lesson: Lesson };
 const base = import.meta.env.BASE_URL;
 const known = knownIds();
 // revision is built from the class notes only (not the Deep dive, which is our own writing about them)
-type ClassLevel = Exclude<NoteLevel, "deep">;
+type ClassLevel = Exclude<NoteLevel, "deep" | "steps">;
 const LABEL: Record<ClassLevel, string> = { simple: "Simple notes", detailed: "Detailed notes", super: "Super-detailed notes" };
 
 const src = { simple: readNote(lesson.id, "simple"), detailed: readNote(lesson.id, "detailed"), super: readNote(lesson.id, "super") };

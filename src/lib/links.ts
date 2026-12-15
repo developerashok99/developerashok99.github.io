@@ -3,7 +3,7 @@ import { APP_BUILD, lessonPath, withBase, type View } from "./routes";
 export const NOTES_GITHUB = "https://github.com/developerashok99/green-c-mule-notes";
 
 /** Which source document a link appears in. */
-export type SourceKind = "simple" | "detailed" | "super" | "deep" | "slides";
+export type SourceKind = "simple" | "detailed" | "super" | "deep" | "steps" | "slides";
 
 const SID = "(day\\d{2}|interview-part\\d)";
 const SOURCE_PATH: Record<SourceKind, (sid: string) => string> = {
@@ -12,6 +12,7 @@ const SOURCE_PATH: Record<SourceKind, (sid: string) => string> = {
   super: (sid) => `super-detailed-notes/${sid}.md`,
   // written as if it sat beside the other notes folders, so its links read like theirs (../super-detailed-notes/day14.md#…)
   deep: (sid) => `deep-dive/${sid}.md`,
+  steps: (sid) => `steps/${sid}.md`,
   slides: (sid) => `slides/${sid}/README.md`,
 };
 
@@ -58,6 +59,7 @@ export function rewriteLink(url: string, kind: SourceKind, sid: string, base: st
   else if ((m = repoPath.match(new RegExp(`^detailed-notes/${SID}\\.md$`)))) out = lesson(m[1], "detailed");
   else if ((m = repoPath.match(new RegExp(`^super-detailed-notes/${SID}\\.md$`)))) out = lesson(m[1], "super");
   else if ((m = repoPath.match(new RegExp(`^deep-dive/${SID}\\.md$`)))) out = lesson(m[1], "deep");
+  else if ((m = repoPath.match(new RegExp(`^steps/${SID}\\.md$`)))) out = lesson(m[1], "steps");
   else if ((m = repoPath.match(new RegExp(`^slides/${SID}/?(README\\.md)?$`)))) out = lesson(m[1], "slides");
   else if ((m = repoPath.match(new RegExp(`^slides/${SID}/([^/]+\\.(?:jpe?g|png|gif|webp|svg))$`, "i")))) {
     // the app bundles only the 560px thumbnails (every slide has one), so notes keep their images offline

@@ -116,9 +116,14 @@ export function isOffSiteSource(href: string): boolean {
 /** hast: links, images, tables; collects the table of contents. */
 function rehypeSite(kind: SourceKind, sid: string, base: string, known: Set<string>, toc: TocItem[]) {
   let tables = 0;
+  let tips = 0;
   return (tree: HRoot) => {
     visit(tree, "element", (node: Element, index, parent) => {
-      if (node.tagName === "a" && typeof node.properties.href === "string" && !(node.properties.className as string[] | undefined)?.includes("anchor")) {
+      if (node.tagName === "a" && node.properties.href === "#tip" && typeof node.properties.title === "string" && parent && index != null) {
+        // [word](#tip "reason"): a short reason shown on hover or tap (Steps pages; src/client/tips.ts)
+        (parent.children as ElementContent[])[index] = tipElement(node.children as ElementContent[], node.properties.title, `tip-${sid}-${kind}-${++tips}`);
+        return SKIP;
+      } else if (node.tagName === "a" && typeof node.properties.href === "string" && !(node.properties.className as string[] | undefined)?.includes("anchor")) {
         const { href, external } = rewriteLink(node.properties.href, kind, sid, base, known);
         // members stay inside the app: links out to YouTube or GitHub become plain text
         if (external && isOffSiteSource(href) && parent && index != null) {
@@ -159,6 +164,17 @@ function rehypeSite(kind: SourceKind, sid: string, base: string, known: Set<stri
         toc.push({ depth: node.tagName === "h2" ? 2 : 3, text, id: node.properties.id });
       }
     });
+  };
+}
+
+/** An underlined word with its reason in a tooltip: the button toggles it for touch and keyboard, hover shows it too. */
+export function tipElement(term: ElementContent[], text: string, id: string): Element {
+  return {
+    type: "element", tagName: "span", properties: { className: ["tip"] },
+    children: [
+      { type: "element", tagName: "button", properties: { type: "button", className: ["tip__term"], ariaExpanded: "false", ariaDescribedBy: [id] }, children: term },
+      { type: "element", tagName: "span", properties: { className: ["tip__body"], role: "tooltip", id }, children: [{ type: "text", value: text }] },
+    ],
   };
 }
 

@@ -99,6 +99,12 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - Its diagrams get explanations in `content/diagram-notes/<lesson>.json` like the detailed notes; `scripts/diagram-notes.mjs` and the unit test read both files.
 - How to write one: `~/Downloads/job-pilot/briefs/deep-dive-style.md` (shape, accuracy rules, links, diagram explanations, the On Linux rule). Mistakes the writers found in the class notes: `~/Downloads/job-pilot/briefs/2026-12-13-deep-dive-all-days.md`. Facts are checked against docs.mulesoft.com; no error text is invented. Tests: "deep dive notes" in `tests/e2e/site.spec.ts`.
 
+### Steps (Day 15 trial, Dec 2026; website only so far)
+
+- A fifth notes level, "Steps" (`NoteLevel` "steps", URL `lessons/<id>/steps/`), written by us in `content/steps/<lesson>.md`. It has only the clicks, values and code from the class, in order, for practising in Studio (no explanations; the other tabs have those). Lessons without a file get no tab (`hideIfMissing`), like Deep dive. Only **Day 15** has one; the user will decide after trying it whether to write the rest.
+- Hover reasons: `[word](#tip "reason")` in the markdown becomes `.tip` (a button plus a `role="tooltip"` span; `tipElement` in `markdown.ts`). Hover shows it on a mouse; a tap or Enter opens it until another tap, a tap elsewhere or Escape; it is shifted to stay on screen (`src/client/tips.ts`, listeners on the document once). Keep reasons short and without double quotes.
+- Tests: "steps (clicks, values and code only)" in `tests/e2e/site.spec.ts`.
+
 ### Notes width (app 1.27)
 
 - On the Videos and podcast pages the notes text fills the whole notes column, with the playlist shown or hidden (the 72-character reading measure of the notes pages doesn't apply there). A container query on `.video-notes` makes the text a little larger with more line spacing from 900 px and 1300 px column widths. The level tabs (Simple · Detailed · Super-detailed · Deep dive) are always one row.

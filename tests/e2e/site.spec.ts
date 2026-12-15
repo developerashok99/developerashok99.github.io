@@ -113,6 +113,67 @@ test.describe("deep dive notes", () => {
   });
 });
 
+test.describe("steps (clicks, values and code only)", () => {
+  test("Day 15 has a Steps tab whose underlined words show their reason on hover or tap", async ({ page }) => {
+    await page.goto("lessons/day15/");
+    await page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Steps" }).click();
+    await expect(page).toHaveURL(/lessons\/day15\/steps\/$/);
+    await expect(page.locator("article.prose h2").first()).toContainText("See Mule's default error first");
+    const tip = page.locator(".tip").filter({ hasText: "Response validator" });
+    const body = tip.locator(".tip__body");
+    await expect(body).toBeHidden();
+    const canHover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+    if (!canHover) {
+      await tip.getByRole("button").click();
+      await expect(body).toBeVisible();
+      await expect(tip.getByRole("button")).toHaveAttribute("aria-expanded", "true");
+      await page.locator("article.prose h1").click();
+    } else {
+      await tip.getByRole("button").hover();
+      await expect(body).toBeVisible();
+      await expect(body).toContainText("Set up on Day 13");
+      await page.mouse.move(0, 0);
+    }
+    await expect(body).toBeHidden();
+    // an open reason near the right edge stays on the screen
+    const last = page.locator(".tip__term").last();
+    await last.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await last.click();
+    const box = await page.locator(".tip[data-open] .tip__body").boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width(page) + 1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".tip[data-open]")).toHaveCount(0);
+    await noHorizontalOverflow(page);
+    // only lessons with a Steps page show the tab
+    await page.goto("lessons/day14/");
+    await expect(page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Steps" })).toHaveCount(0);
+  });
+
+  test("the notes under the Day 15 video have Steps as a fifth level in the same row", async ({ page }) => {
+    await page.goto("videos/day15/");
+    const tops = await page.locator("[data-notes-level]").evaluateAll((b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
+    expect(tops.length).toBe(5);
+    expect(new Set(tops).size, "all notes levels in one row").toBe(1);
+    await page.getByRole("tab", { name: "Steps" }).click();
+    await expect(page.locator("[data-notes-body] h2").first()).toContainText("See Mule's default error first", { timeout: 20_000 });
+    const term = page.locator("[data-notes-body] .tip__term").first();
+    // low on the screen, so the video and the notes bar pinned above it (phones, tablets) don't cover it
+    await term.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top - innerHeight * 0.75));
+    // a real tap where the word is on screen (Playwright's own scrolling would put it under the pinned video)
+    const at = (await term.boundingBox())!;
+    await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+    await expect(page.locator("[data-notes-body] .tip[data-open] .tip__body")).toBeVisible();
+  });
+
+  test("the Steps page has no accessibility violations", async ({ page }) => {
+    test.skip(page.viewportSize()!.width !== 1440, "checked once, at desktop width");
+    await page.goto("lessons/day15/steps/");
+    await expect(page.locator("article.prose h2").first()).toBeVisible();
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
 test.describe("reading notes under a video", () => {
   test("the notes level tabs stay in reach while you scroll down the notes, never behind the video", async ({ page }) => {
     await page.goto("videos/day14/");

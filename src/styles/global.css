@@ -2084,3 +2084,20 @@ html[data-locked] .invite-pop { display: none !important; }
   .video-notes__bar .video-notes__jump { flex-basis: 100%; }
   .video-notes__body :is(h2, h3, h4) { scroll-margin-top: calc(var(--topbar-h) + var(--stage-h, 0px) + var(--notes-bar-h, 5.5rem) + 0.5rem); }
 }
+
+/* Steps pages: a word with a short reason. Dotted underline; the reason opens below it on hover (mouse) or tap */
+.tip { position: relative; display: inline; }
+.tip__term {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help; text-align: inherit;
+  text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em;
+}
+.tip__term:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; border-radius: 3px; }
+.tip[data-open] .tip__term { background: var(--bg-soft); border-radius: 3px; }
+.tip__body {
+  display: none; position: absolute; left: 0; top: calc(100% + 0.35rem); z-index: 8; transform: translateX(var(--tip-shift, 0));
+  width: max-content; max-width: min(24rem, calc(100vw - 1rem)); padding: 0.6rem 0.75rem; border-radius: 10px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);
+  font-size: 0.9rem; line-height: 1.45; font-weight: 400; white-space: normal; text-align: left;
+}
+.tip[data-open] .tip__body { display: block; }
+@media (hover: hover) { .tip:hover .tip__body { display: block; } }

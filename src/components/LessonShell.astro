@@ -30,6 +30,7 @@ const tabs: Tab[] = [
   { view: "super", label: "Super-detailed", why: "No super-detailed notes for this lesson" },
   // only a few lessons have one yet, so the tab is left out (not greyed out) elsewhere
   { view: "deep", label: "Deep dive", why: "", hideIfMissing: true },
+  { view: "steps", label: "Steps", why: "", hideIfMissing: true },
   { view: "slides", label: `Slides${lesson.slides ? ` (${lesson.slides})` : ""}`, why: "No slides for this lesson" },
   { href: lesson.lecture?.youtubeId ? withBase(base, `videos/${lesson.id}/`) : null, label: "Video", why: "No lecture video has been added for this lesson yet" },
   { view: "podcast", label: "Podcast", why: "No summary podcast has been added for this lesson yet" },
