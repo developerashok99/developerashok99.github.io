@@ -144,6 +144,12 @@ test.describe("steps (clicks, values and code only)", () => {
     await page.keyboard.press("Escape");
     await expect(page.locator(".tip[data-open]")).toHaveCount(0);
     await noHorizontalOverflow(page);
+    // Days 16–20 have one too
+    for (const id of ["day16", "day17", "day18", "day19", "day20"]) {
+      await page.goto(`lessons/${id}/steps/`);
+      await expect(page.locator("article.prose h1")).toContainText("Steps");
+      await expect(page.locator("article.prose .tip").first()).toBeAttached();
+    }
     // only lessons with a Steps page show the tab
     await page.goto("lessons/day14/");
     await expect(page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Steps" })).toHaveCount(0);

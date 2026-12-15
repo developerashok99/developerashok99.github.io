@@ -99,9 +99,9 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - Its diagrams get explanations in `content/diagram-notes/<lesson>.json` like the detailed notes; `scripts/diagram-notes.mjs` and the unit test read both files.
 - How to write one: `~/Downloads/job-pilot/briefs/deep-dive-style.md` (shape, accuracy rules, links, diagram explanations, the On Linux rule). Mistakes the writers found in the class notes: `~/Downloads/job-pilot/briefs/2026-12-13-deep-dive-all-days.md`. Facts are checked against docs.mulesoft.com; no error text is invented. Tests: "deep dive notes" in `tests/e2e/site.spec.ts`.
 
-### Steps (Day 15 trial, Dec 2026; website only so far)
+### Steps (Days 15–20, Dec 2026; website only so far)
 
-- A fifth notes level, "Steps" (`NoteLevel` "steps", URL `lessons/<id>/steps/`), written by us in `content/steps/<lesson>.md`. It has only the clicks, values and code from the class, in order, for practising in Studio (no explanations; the other tabs have those). Lessons without a file get no tab (`hideIfMissing`), like Deep dive. Only **Day 15** has one; the user will decide after trying it whether to write the rest.
+- A fifth notes level, "Steps" (`NoteLevel` "steps", URL `lessons/<id>/steps/`), written by us in `content/steps/<lesson>.md`. It has only the clicks, values and code from the class, in order, for practising in Studio (no explanations; the other tabs have those). Lessons without a file get no tab (`hideIfMissing`), like Deep dive. Days **15–20** have one (the user asked for that range after trying Day 15). Write them from the super-detailed notes, following `content/steps/day15.md`; say plainly when a part was only drawn or explained, not built.
 - Hover reasons: `[word](#tip "reason")` in the markdown becomes `.tip` (a button plus a `role="tooltip"` span; `tipElement` in `markdown.ts`). Hover shows it on a mouse; a tap or Enter opens it until another tap, a tap elsewhere or Escape; it is shifted to stay on screen (`src/client/tips.ts`, listeners on the document once). Keep reasons short and without double quotes.
 - Tests: "steps (clicks, values and code only)" in `tests/e2e/site.spec.ts`.
 
