@@ -11,6 +11,7 @@ interface Props {
   lessonTitle: string;
 }
 const { doc, docKey, typeLabel, lessonLabel, lessonTitle } = Astro.props;
+// Steps pages are short lists dense with terms; they would outrank the lesson that teaches a topic, so they count less in search
 const minutes = Math.max(1, Math.round(doc.words / 220));
 const toc = doc.toc;
 ---
@@ -38,7 +39,7 @@ const toc = doc.toc;
 )}
 <div class="reading">
   <div class="card article">
-    <article class="prose" data-doc={docKey} data-pagefind-body data-pagefind-filter={`type:${typeLabel}`} data-pagefind-meta={`lesson:${lessonLabel}`}>
+    <article class="prose" data-doc={docKey} data-pagefind-body data-pagefind-weight={typeLabel === "Steps" ? "0.3" : undefined} data-pagefind-filter={`type:${typeLabel}`} data-pagefind-meta={`lesson:${lessonLabel}`}>
       <span class="visually-hidden" data-pagefind-meta="title" data-pagefind-ignore>{lessonLabel} · {typeLabel} — {lessonTitle}</span>
       <Fragment set:html={doc.html} />
     </article>

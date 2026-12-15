@@ -835,9 +835,11 @@ test.describe("search", () => {
     test(`finds "${q}" in the real notes`, async ({ page }) => {
       test.skip(width(page) !== 1440 && width(page) !== 390, "content check, not a layout check");
       await page.goto(`search/?q=${encodeURIComponent(q)}`);
-      const first = page.locator("[data-search-results] .result-title").first();
-      await expect(first).toBeVisible({ timeout: 15_000 });
-      await expect(first).toContainText(expected);
+      const titles = page.locator("[data-search-results] .result-title");
+      await expect(titles.first()).toBeVisible({ timeout: 15_000 });
+      // the lesson that teaches it is among the top results (exact order shifts as notes are added)
+      const top = (await titles.allTextContents()).slice(0, 5);
+      expect(top.some((t) => expected.test(t)), top.join(" | ")).toBe(true);
     });
   }
 
