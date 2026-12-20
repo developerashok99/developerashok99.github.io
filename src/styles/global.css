@@ -2057,8 +2057,14 @@ html[data-locked] .invite-pop { display: none !important; }
 .video-notes .segmented { display: grid; grid-auto-flow: column; max-width: 100%; }
 .video-notes .segmented button { line-height: 1.15; white-space: normal; }
 @media (max-width: 800px) {
-  .video-notes .segmented { grid-auto-columns: 1fr; width: 100%; }
+  .video-notes .segmented { grid-auto-columns: minmax(0, 1fr); width: 100%; }
   .video-notes .segmented button { padding: 0.3rem 0.35rem; }
+}
+/* six levels don't fit a small phone without breaking words, so there the row scrolls sideways inside itself
+   (whole words, and the page itself never scrolls sideways) */
+@media (max-width: 420px) {
+  .video-notes .segmented { grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; }
+  .video-notes .segmented button { padding: 0.3rem 0.5rem; white-space: nowrap; }
 }
 
 /* "About these notes": where the class notes came from, folded so the lesson starts at once */

@@ -103,6 +103,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 
 - A fifth notes level, "Steps" (`NoteLevel` "steps", URL `lessons/<id>/steps/`), written by us in `content/steps/<lesson>.md`. It has only the clicks, values and code from the class, in order, for practising in Studio (no explanations; the other tabs have those). Lessons without a file get no tab (`hideIfMissing`), like Deep dive. **Every lesson** has one (60 pages: Days 1–58 except the missing 56, Interview Parts 1–3); early theory days (2–4, 17, 21, 32, 52) are short reference tables and say nothing was built. Written from the super-detailed notes following `content/steps/day15.md`, with the notes' and Deep dives' corrections; a part only drawn or explained says so; values the class didn't record are labelled "for practice"; credentials are placeholders. Search counts Steps pages less (`data-pagefind-weight` 0.3 in `NotesDoc.astro`) so they don't outrank the teaching notes.
 - Hover reasons: `[word](#tip "reason")` in the markdown becomes `.tip` (a button plus a `role="tooltip"` span; `tipElement` in `markdown.ts`). The reason shows in one box at the page level (`body > .tip-pop`, fixed, follows its word on scroll), so scrolling tables and the container-query cards can't clip it; the hidden `.tip__body` stays as the word's description for screen readers. Hover shows it on a mouse; a tap or Enter opens it until another tap, a tap elsewhere or Escape (`src/client/tips.ts`, listeners on the document once). Keep reasons short and without double quotes.
+- **Super steps** (sixth level, `NoteLevel` "supersteps", URL `lessons/<id>/super-steps/`, `content/super-steps/<lesson>.md`; app 1.32): the same steps as the Steps page, with where each option is on screen (window part, panel, tab, button) and what you see after each click. Studio lessons open with "0. Where things are in Studio", a text map of the window drawn from the user's own Studio 7 layout (copy it exactly from day15). The user asked for it as a separate tab so Steps stays short. Writer brief with the verified Studio facts: `~/Downloads/job-pilot/briefs/super-steps-brief.md`. Screenshots from the user's Studio are planned for later (Studio runs under XWayland; `import -window <id>` captures it and XTEST can drive it, only with the user's go-ahead since it takes over their mouse).
 - Tests: "steps (clicks, values and code only)" in `tests/e2e/site.spec.ts`.
 
 ### Notes width (app 1.27)
@@ -205,7 +206,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 31 / versionName "1.31"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 32 / versionName "1.32"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -216,7 +217,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.31** (1.5–1.11 and 1.28 were skipped; 1.28 went to the website only).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.32** (1.5–1.11 and 1.28 were skipped; 1.28 went to the website only).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk

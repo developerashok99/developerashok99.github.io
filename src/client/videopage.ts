@@ -57,6 +57,12 @@ function setupNotes(page: HTMLElement) {
       t.tabIndex = t === tab ? 0 : -1;
     });
     body.setAttribute("aria-labelledby", tab.id);
+    // on small phones the tab row scrolls sideways; keep the chosen level in view (without moving the page)
+    const row = tab.parentElement!;
+    if (row.scrollWidth > row.clientWidth) {
+      const left = tab.offsetLeft - row.offsetLeft;
+      if (left < row.scrollLeft || left + tab.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = left - 8;
+    }
     open.href = tab.dataset.notesHref!;
     body.setAttribute("aria-busy", "true");
     const html = await fetchNotes(tab.dataset.notesHref!);

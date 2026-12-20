@@ -7,11 +7,12 @@ export const VIEWS = {
   super: "super-detailed/",
   deep: "deep-dive/",
   steps: "steps/",
+  supersteps: "super-steps/",
   slides: "slides/",
   revise: "revise/",
 } as const;
 export type View = keyof typeof VIEWS;
-export type NoteLevel = "simple" | "detailed" | "super" | "deep" | "steps";
+export type NoteLevel = "simple" | "detailed" | "super" | "deep" | "steps" | "supersteps";
 
 export const NOTE_LEVELS: { level: NoteLevel; label: string; short: string; blurb: string }[] = [
   { level: "simple", label: "Simple notes", short: "Simple", blurb: "Concise revision summary" },
@@ -21,12 +22,14 @@ export const NOTE_LEVELS: { level: NoteLevel; label: string; short: string; blur
   { level: "deep", label: "Deep dive notes", short: "Deep dive", blurb: "Why it works, what breaks, Linux and real projects" },
   // our own writing too (content/steps/), only for some lessons so far: just the clicks, values and code, for practice
   { level: "steps", label: "Steps", short: "Steps", blurb: "Only the clicks, values and code, for practice" },
+  // the same steps with where each option is on screen and what you see after it (content/super-steps/)
+  { level: "supersteps", label: "Super steps", short: "Super steps", blurb: "Every click with where it is on screen and what you see" },
 ];
 
 /** The minimal lesson shape needed to know which resource tabs exist. */
 export interface ViewSource {
   /** deep and steps are optional: only some lessons have them */
-  notes: Record<Exclude<NoteLevel, "deep" | "steps">, boolean> & { deep?: boolean; steps?: boolean };
+  notes: Record<Exclude<NoteLevel, "deep" | "steps" | "supersteps">, boolean> & { deep?: boolean; steps?: boolean; supersteps?: boolean };
   slides: number;
   podcasts: { audioUrl: string | null; videoUrl: string | null }[];
 }

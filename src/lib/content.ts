@@ -15,6 +15,7 @@ const NOTES = path.join(ROOT, ".notes");
 const DEEP = path.join(ROOT, "content/deep-dive");
 /** the Steps pages (clicks, values and code only) are ours too */
 const STEPS = path.join(ROOT, "content/steps");
+const SUPER_STEPS = path.join(ROOT, "content/super-steps");
 
 export interface Lesson {
   id: string;
@@ -49,6 +50,7 @@ const NOTE_FILE: Record<NoteLevel, (id: string) => string> = {
   super: (id) => `super/${id}.md`,
   deep: (id) => `../content/deep-dive/${id}.md`,
   steps: (id) => `../content/steps/${id}.md`,
+  supersteps: (id) => `../content/super-steps/${id}.md`,
 };
 
 function readJson<T>(file: string): T {
@@ -86,7 +88,7 @@ function load() {
           index: lessons.length,
           prev: null,
           next: null,
-          notes: { simple: s.simple, detailed: s.detailed, super: s.super, deep: fs.existsSync(path.join(DEEP, `${id}.md`)), steps: fs.existsSync(path.join(STEPS, `${id}.md`)) },
+          notes: { simple: s.simple, detailed: s.detailed, super: s.super, deep: fs.existsSync(path.join(DEEP, `${id}.md`)), steps: fs.existsSync(path.join(STEPS, `${id}.md`)), supersteps: fs.existsSync(path.join(SUPER_STEPS, `${id}.md`)) },
           slides: s.slides,
           transcripts,
           lecture: media.lectures[id] ?? null,

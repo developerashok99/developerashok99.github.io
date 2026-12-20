@@ -116,9 +116,9 @@ test.describe("deep dive notes", () => {
 test.describe("steps (clicks, values and code only)", () => {
   test("Day 15 has a Steps tab whose underlined words show their reason on hover or tap", async ({ page }) => {
     await page.goto("lessons/day15/");
-    await page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Steps" }).click();
+    await page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Steps", exact: true }).click();
     await expect(page).toHaveURL(/lessons\/day15\/steps\/$/);
-    await expect(page.locator("article.prose h2").first()).toContainText("Where things are in Studio");
+    await expect(page.locator("article.prose h2").first()).toContainText("See Mule's default error first");
     const tip = page.locator(".tip").filter({ hasText: "Response validator" });
     // the reason shows in one box at the page level, so scrolling tables can't clip it
     const body = page.locator("body > .tip-pop");
@@ -154,13 +154,13 @@ test.describe("steps (clicks, values and code only)", () => {
     }
   });
 
-  test("the notes under the Day 15 video have Steps as a fifth level in the same row", async ({ page }) => {
+  test("the notes under the Day 15 video have Steps and Super steps, all levels in one row", async ({ page }) => {
     await page.goto("videos/day15/");
     const tops = await page.locator("[data-notes-level]").evaluateAll((b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
-    expect(tops.length).toBe(5);
+    expect(tops.length).toBe(6);
     expect(new Set(tops).size, "all notes levels in one row").toBe(1);
-    await page.getByRole("tab", { name: "Steps" }).click();
-    await expect(page.locator("[data-notes-body] h2").first()).toContainText("Where things are in Studio", { timeout: 20_000 });
+    await page.getByRole("tab", { name: "Steps", exact: true }).click();
+    await expect(page.locator("[data-notes-body] h2").first()).toContainText("See Mule's default error first", { timeout: 20_000 });
     const term = page.locator("[data-notes-body] .tip__term").first();
     // low on the screen, so the video and the notes bar pinned above it (phones, tablets) don't cover it
     await term.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top - innerHeight * 0.75));
@@ -171,6 +171,20 @@ test.describe("steps (clicks, values and code only)", () => {
     // it sits just under the word it explains
     const pop = (await page.locator("body > .tip-pop").boundingBox())!;
     expect(Math.abs(pop.y - (at.y + at.height))).toBeLessThan(12);
+  });
+
+  test("Super steps: the same steps with where each option is on screen, for every lesson", async ({ page }) => {
+    await page.goto("lessons/day15/steps/");
+    await page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Super steps" }).click();
+    await expect(page).toHaveURL(/lessons\/day15\/super-steps\/$/);
+    await expect(page.locator("article.prose h1")).toContainText("Super steps");
+    await expect(page.locator("article.prose h2").first()).toContainText("Where things are in Studio");
+    await expect(page.locator("article.prose .tip").first()).toBeAttached();
+    await noHorizontalOverflow(page);
+    for (const id of ["day01", "day05", "day30", "day58", "interview-part2"]) {
+      await page.goto(`lessons/${id}/super-steps/`);
+      await expect(page.locator("article.prose h1")).toContainText("Super steps");
+    }
   });
 
   test("the Steps page has no accessibility violations", async ({ page }) => {

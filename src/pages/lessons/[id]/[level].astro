@@ -21,6 +21,7 @@ const order: { view: View; label: string; on: boolean }[] = [
   { view: "super", label: "Super-detailed notes", on: lesson.notes.super },
   { view: "deep", label: "Deep dive notes", on: lesson.notes.deep },
   { view: "steps", label: "Steps", on: lesson.notes.steps },
+  { view: "supersteps", label: "Super steps", on: lesson.notes.supersteps },
   { view: "slides", label: "Slides", on: lesson.slides > 0 },
 ];
 const nextSteps = order.filter((o) => o.on && o.view !== level && !(level === "super" && o.view === "detailed")).slice(0, 2);
