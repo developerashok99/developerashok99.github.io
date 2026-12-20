@@ -118,7 +118,7 @@ test.describe("steps (clicks, values and code only)", () => {
     await page.goto("lessons/day15/");
     await page.getByRole("navigation", { name: "Lesson resources" }).getByRole("link", { name: "Steps" }).click();
     await expect(page).toHaveURL(/lessons\/day15\/steps\/$/);
-    await expect(page.locator("article.prose h2").first()).toContainText("See Mule's default error first");
+    await expect(page.locator("article.prose h2").first()).toContainText("Where things are in Studio");
     const tip = page.locator(".tip").filter({ hasText: "Response validator" });
     // the reason shows in one box at the page level, so scrolling tables can't clip it
     const body = page.locator("body > .tip-pop");
@@ -160,7 +160,7 @@ test.describe("steps (clicks, values and code only)", () => {
     expect(tops.length).toBe(5);
     expect(new Set(tops).size, "all notes levels in one row").toBe(1);
     await page.getByRole("tab", { name: "Steps" }).click();
-    await expect(page.locator("[data-notes-body] h2").first()).toContainText("See Mule's default error first", { timeout: 20_000 });
+    await expect(page.locator("[data-notes-body] h2").first()).toContainText("Where things are in Studio", { timeout: 20_000 });
     const term = page.locator("[data-notes-body] .tip__term").first();
     // low on the screen, so the video and the notes bar pinned above it (phones, tablets) don't cover it
     await term.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top - innerHeight * 0.75));
