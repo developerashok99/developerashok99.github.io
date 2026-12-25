@@ -87,6 +87,40 @@ test.describe("watch together", () => {
     await expect(host.getByRole("button", { name: "Watch together" })).toBeVisible();
   });
 
+  test("a friend who watched part of the video before, on a slow phone: starts at the host's spot, stays in sync, and their fast-forward reaches the host", async ({ context }) => {
+    const host = await context.newPage();
+    const guest = await context.newPage();
+    await prepare(host);
+    await prepare(guest, 2000);
+    // like real YouTube on a phone: a jump buffers for 3 s before it plays on, and seeks right after "ready" are ignored
+    await guest.addInitScript(() => Object.assign(window, { __fakeAutoplayDelay: 1500, __fakeIgnoreSeeksMs: 1500, __fakeSeekBufferMs: 3000 }));
+    await host.goto(`videos/${ids[3]}/`);
+    await host.getByRole("button", { name: /Play video:/ }).click();
+    await expect.poll(() => yt(host).state()).toBe(1);
+    await host.getByRole("button", { name: "Watch together" }).click();
+    const link = await host.getByLabel("Send this link to your friend").inputValue();
+    await guest.goto(link);
+    await expect(guest.getByText("Watching with 1 friend")).toBeVisible();
+    // the friend stopped at 10:00 last time, so their play button would resume there
+    await guest.evaluate(() => (document.querySelector<HTMLButtonElement>("button[data-yt]")!.dataset.start = "600"));
+    await host.waitForTimeout(1500);
+    await guest.getByRole("button", { name: /Play video:/ }).click();
+    // it starts at the host's spot instead of 10:00
+    await expect.poll(() => guest.evaluate(() => (window as unknown as { __fakeYt?: { vars: { start: number } } }).__fakeYt?.vars.start ?? -1)).toBeGreaterThanOrEqual(0);
+    expect(await guest.evaluate(() => (window as unknown as { __fakeYt: { vars: { start: number } } }).__fakeYt.vars.start)).toBeLessThan(60);
+    // and settles playing beside the host (it used to keep jumping and buffering, never playing)
+    await expect.poll(async () => (await yt(guest).state()) === 1 && Math.abs((await yt(host).time()) - (await yt(guest).time())) < 1.5, { timeout: 20000 }).toBe(true);
+    await guest.waitForTimeout(6000);
+    expect(await yt(guest).state()).toBe(1);
+    expect(Math.abs((await yt(host).time()) - (await yt(guest).time()))).toBeLessThan(1.5);
+
+    // the friend fast-forwards 30 s with the +10 button → the host jumps too
+    const before = await yt(host).time();
+    for (let i = 0; i < 3; i++) await guest.evaluate(() => document.querySelector<HTMLButtonElement>('button[data-c="fwd"]')!.click());
+    await expect.poll(async () => (await yt(host).time()) - before, { timeout: 8000 }).toBeGreaterThan(25);
+    await expect.poll(async () => (await yt(guest).state()) === 1 && Math.abs((await yt(host).time()) - (await yt(guest).time())) < 1.5, { timeout: 15000 }).toBe(true);
+  });
+
   test("the friend pressing play while the host hasn't started starts it for both", async ({ context }) => {
     const host = await context.newPage();
     const guest = await context.newPage();

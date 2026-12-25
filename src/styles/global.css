@@ -2107,3 +2107,18 @@ html[data-locked] .invite-pop { display: none !important; }
   font-size: 0.9rem; line-height: 1.45; text-align: left; pointer-events: none;
 }
 .tip-pop[hidden] { display: none; }
+
+/* ---------- phones and the Android app: tidier rows ---------- */
+@media (max-width: 560px) {
+  /* the buttons under a video: two by two, each label on one line with its icon beside it
+     (four in a row squeezed "Mark complete" and "Watch together" onto two lines) */
+  .video-actions { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .video-actions .btn { white-space: nowrap; justify-content: center; }
+  .video-actions .btn.show-phone { display: inline-flex !important; }
+  /* choice rows inside a card (theme, text size, questions, mode) fill the card evenly in one row,
+     instead of leaving a gap or wrapping the last choice onto a line of its own */
+  .card:not(.video-notes) .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+  .card:not(.video-notes) .segmented button { padding-left: 0.25rem; padding-right: 0.25rem; }
+  /* a card inside a card (song rows, lists): less padding, so the text gets the width */
+  .card .card { padding: 0.8rem; }
+}

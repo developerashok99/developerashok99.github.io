@@ -57,6 +57,16 @@ interface Room {
   expect: { playing: boolean; until: number } | null;
   /** position jumps before this time are our own seekTo */
   seekQuietUntil: number;
+  /** when we last moved a playing player; a jump buffers for a while (seconds on a phone) before it plays on */
+  seekedAt: number;
+  /** how long this player takes to play on after a jump (seconds): seeks aim that far ahead so it lands in step */
+  lead: number;
+  /** the last jump we made had to load before playing on (a slow connection), so landing a little behind is expected */
+  loaded: boolean;
+  /** when this side last sent its own play / pause / seek: the others' regular state is older news for a moment */
+  sentAt: number;
+  /** the other side's latest known position, to start this player there instead of at its own saved spot */
+  remote: { time: number; playing: boolean; at: number } | null;
   last: Sample | null;
   status: string;
   timers: number[];
@@ -84,6 +94,10 @@ const currentVid = () => norm(document.querySelector<HTMLElement>("[data-watch-p
 const currentView = () => document.querySelector<HTMLElement>("[data-watch-page] [data-pod]")?.dataset.podActive as View | undefined;
 /** the play button of the player on screen (a podcast page has one per format) */
 const facade = () => [...document.querySelectorAll<HTMLButtonElement>("[data-watch-page] button[data-yt]")].find((b) => b.getClientRects().length > 0) ?? null;
+/** a jump that is still loading after this long has failed (or the connection is very slow): try again */
+const LOAD_WAIT_MS = 8000;
+/** never aim further ahead than this */
+const MAX_LEAD = 6;
 // only "playing" moves the position: buffering must not look like the user seeking backwards
 const ytState = (state: number) => state === 1;
 
@@ -93,9 +107,21 @@ function sample(): Sample | null {
   return { time: yt.player.getCurrentTime() || 0, playing: ytState(yt.player.getPlayerState()), at: Date.now() };
 }
 
+/** The user jumped (the player has no event for it, so compare with the last sample): tell the others. */
+function sendOwnSeek(r: Room, now: Sample): boolean {
+  const jumped = !!r.last && !r.hold && Date.now() > r.seekQuietUntil && isSeek(r.last, now);
+  // a jump while playing buffers first: that is still "playing" for the others, not a pause
+  if (jumped) broadcast({ t: "seek", time: now.time, playing: now.playing || activeYouTube()?.player.getPlayerState() === 3 });
+  r.last = now;
+  return jumped;
+}
+
 function broadcast(m: Msg, except?: Link) {
+  if (room && !except && (m.t === "play" || m.t === "pause" || m.t === "seek")) room.sentAt = Date.now();
   room?.links.forEach((l) => l !== except && l.send(m));
 }
+/** a state from the others sent before they got our latest play / pause / seek would undo it (e.g. a fast-forward) */
+const OWN_ACTION_MS = 3000;
 
 function stateMsg(): Msg | null {
   const vid = room?.vid ?? currentVid();
@@ -112,7 +138,7 @@ function setStatus(text: string) {
 }
 
 /** Make the local player match `target`; starts the player first if it isn't running yet. */
-function apply(target: { time: number; playing: boolean }, ageMs = 150) {
+function apply(target: { time: number; playing: boolean }, ageMs = 150, exact = false) {
   if (!room) return;
   const yt = activeYouTube();
   if (!yt) {
@@ -126,13 +152,28 @@ function apply(target: { time: number; playing: boolean }, ageMs = 150) {
     return;
   }
   const s = sample()!;
+  // still loading our last jump: seeking again now would only start the loading over (and never catch up)
+  if (target.playing && yt.player.getPlayerState() === 3 && Date.now() - room.seekedAt < LOAD_WAIT_MS) {
+    log("apply", target, "wait: still buffering the last jump");
+    return;
+  }
+  // while the others play, aim ahead by the time this player takes to load a jump, so it lands where they are by then
   const act = matchAction(s, target, ageMs);
-  log("apply", target, "local", s, "->", act);
+  // lining up after joining: closer than the usual drift allowance, so the hold can end (see reached())
+  if (exact && act.seekTo == null && Math.abs(s.time - target.time) >= 1) act.seekTo = Math.round(target.time * 10) / 10;
+  if (act.seekTo != null && target.playing) act.seekTo = Math.round((act.seekTo + room.lead) * 10) / 10;
+  log("apply", target, "local", s, "lead", room.lead, "->", act);
   if (!act.seekTo && !act.play && !act.pause) return;
   room.expect = { playing: target.playing, until: Date.now() + 2500 };
   room.seekQuietUntil = Date.now() + 1500;
   room.last = null;
-  if (act.seekTo != null) yt.player.seekTo(act.seekTo, true);
+  if (act.seekTo != null) {
+    if (target.playing) {
+      room.seekedAt = Date.now();
+      room.loaded = false;
+    }
+    yt.player.seekTo(act.seekTo, true);
+  }
   if (act.play) yt.player.playVideo();
   if (act.pause) yt.player.pauseVideo();
 }
@@ -145,8 +186,10 @@ function apply(target: { time: number; playing: boolean }, ageMs = 150) {
 function settle(target: { time: number; playing: boolean }) {
   if (!room) return;
   if (!room.hold) return apply(target);
+  // a newer state only moves the goal: the host sends one every few seconds, and that must not keep the hold going
+  // forever (while holding, this side's own seeks aren't sent)
+  if (!room.goal) room.holdUntil = Date.now() + 12000;
   room.goal = { ...target, at: Date.now() };
-  room.holdUntil = Date.now() + 12000;
   steer();
 }
 /** where the goal is now: while the others play, their position moves on */
@@ -156,15 +199,26 @@ function reached(g: { time: number; playing: boolean; at: number }): boolean {
   const s = sample();
   const st = activeYouTube()?.player.getPlayerState();
   if (!s || !((g.playing && st === 1) || (!g.playing && st === 2))) return false;
-  return Math.abs(s.time - goalNow(g).time) < 2.5;
+  // (a player that lands a little behind after loading a jump is accepted in steer(), so this can be strict)
+  return Math.abs(s.time - goalNow(g).time) < 1;
 }
 /** steer towards the goal again, or end the hold once there */
 function steer() {
   const r = room;
   if (!r?.goal) return;
   if (reached(r.goal)) return release();
+  // playing but a little behind after loading a jump: close enough; the regular state messages fine-tune it
+  // (chasing the exact spot on a slow connection means loading again and again)
+  const s = sample(), st = activeYouTube()?.player.getPlayerState();
+  if (s && r.goal.playing && st === 1 && r.loaded && Math.abs(s.time - goalNow(r.goal).time) < LOAD_WAIT_MS / 1000) {
+    r.lead = Math.min(MAX_LEAD, Math.max(r.lead, goalNow(r.goal).time - s.time));
+    const goal = goalNow(r.goal);
+    release();
+    // one more jump, aimed ahead by the loading time just measured, lands in step
+    return apply(goal, 0);
+  }
   r.steeredAt = Date.now();
-  apply(goalNow(r.goal), 0);
+  apply(goalNow(r.goal), 0, true);
 }
 function release() {
   if (!room) return;
@@ -210,13 +264,17 @@ function onMessage(from: Link, raw: unknown) {
   // the host is the hub: what one guest does is passed on to the others
   if (room.role === "host" && ["play", "pause", "seek", "nav", "view"].includes(m.t)) broadcast(m, from);
   const who = "Your friend";
+  const t = targetOf(m);
+  if (t && (m.t !== "state" || (m.started && norm(m.vid) === currentVid()))) room.remote = { ...t, at: Date.now() };
   switch (m.t) {
     case "play":
     case "pause":
     case "seek":
       // on the way to another lecture: these are about the next video, which asks for the state when it loads
       if (room.following || room.vid !== currentVid()) return;
-      apply(targetOf(m)!);
+      // still lining up: this is the new target (otherwise the lining up would undo it, e.g. play again after a pause)
+      if (room.hold && room.goal) settle(targetOf(m)!);
+      else apply(targetOf(m)!);
       setStatus(m.t === "play" ? `${who} pressed play` : m.t === "pause" ? `${who} paused at ${formatClock(m.time)}` : `${who} jumped to ${formatClock(m.time)}`);
       break;
     case "state":
@@ -224,6 +282,13 @@ function onMessage(from: Link, raw: unknown) {
         follow(norm(m.vid)!, m.started ? { time: m.time, playing: m.playing } : null);
         break;
       }
+      // they haven't had our own latest action yet (quick fast-forward presses, say): don't let this undo it.
+      // A jump made since the last check is sent now, before their older state could pull it back.
+      {
+        const now = sample();
+        if (now && room.vid === currentVid() && sendOwnSeek(room, now)) break;
+      }
+      if (!room.hold && Date.now() - room.sentAt < OWN_ACTION_MS) break;
       // a podcast in another format on their side: switch to it first
       if (m.view && m.view !== currentView()) setView(m.view);
       // the friend has pressed play and the player is still loading: it asks again once ready (an older state
@@ -296,7 +361,7 @@ function open(role: "host" | "guest", code: string, attempt = 0, autoStart = rol
   ended = "";
   room = { code, role, transport, links: new Set(), connected: false, people: 1, vid: currentVid(), following: null, pending: null,
     // a guest's player is about to start by itself: that isn't a "play" to send until the host's state has been applied
-    hold: role === "guest", autoStart, deliberate: false, goal: null, steeredAt: 0, holdUntil: 0, expect: null, seekQuietUntil: 0, last: null,
+    hold: role === "guest", autoStart, deliberate: false, goal: null, steeredAt: 0, holdUntil: 0, expect: null, seekQuietUntil: 0, seekedAt: 0, lead: 0, loaded: false, sentAt: 0, remote: null, last: null,
     status: role === "host" ? "Starting a room…" : "Connecting to your friend…", timers: [] };
   const r = room;
   const handlers: Handlers = {
@@ -329,8 +394,7 @@ function open(role: "host" | "guest", code: string, attempt = 0, autoStart = rol
     if (!now) return;
     if (r.hold && r.goal && Date.now() - r.steeredAt > 1200) steer();
     if (r.hold && r.holdUntil && Date.now() > r.holdUntil) release();
-    if (r.last && !r.hold && Date.now() > r.seekQuietUntil && isSeek(r.last, now)) broadcast({ t: "seek", time: now.time, playing: now.playing });
-    r.last = now;
+    sendOwnSeek(r, now);
   }, 500));
   if (role === "host")
     r.timers.push(window.setInterval(() => {
@@ -366,6 +430,13 @@ document.addEventListener("mls:yt-state", (e) => {
   const yt = activeYouTube();
   if (!r || !yt || !r.links.size || r.vid !== currentVid()) return;
   const state = (e as CustomEvent<{ state: number }>).detail.state;
+  // playing again after our jump: that took this long to load, so the next jump aims that far ahead
+  if (state === 1 && r.seekedAt && Date.now() - r.seekedAt < LOAD_WAIT_MS) {
+    const took = (Date.now() - r.seekedAt) / 1000;
+    r.loaded = took > 0.3;
+    if (r.loaded) r.lead = Math.min(MAX_LEAD, r.lead ? (r.lead + took) / 2 : took);
+    r.seekedAt = 0;
+  }
   if (state !== 1 && state !== 2) return;
   const playing = state === 1;
   if (r.hold) {
@@ -471,6 +542,15 @@ export function setupTogether() {
     tried.add(code);
     open("guest", code);
   }
+  // in a room, the video starts where the others are, not where this person stopped last time (their saved spot)
+  // (capture phase: runs before the play button's own handler reads data-start)
+  page.addEventListener("click", (e) => {
+    const btn = (e.target as Element | null)?.closest<HTMLButtonElement>("button[data-yt]");
+    const r = room;
+    if (!btn || r?.role !== "guest" || !r.remote || r.vid !== currentVid()) return;
+    const at = r.remote.time + (r.remote.playing ? (Date.now() - r.remote.at) / 1000 : 0);
+    btn.dataset.start = String(Math.max(0, Math.floor(at)));
+  }, { signal, capture: true });
   // pressing play on the video, as anyone would: that's the friend choosing to watch now
   page.querySelectorAll("button[data-yt]").forEach((b) => b.addEventListener("click", () => {
     if (room?.role !== "guest") return;
@@ -478,6 +558,7 @@ export function setupTogether() {
     room.deliberate = true;
     room.hold = true;
     room.goal = null;
+    room.steeredAt = 0;
     room.holdUntil = Date.now() + 8000;
   }, { signal, once: true }));
 

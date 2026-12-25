@@ -7,15 +7,21 @@ import type { Page } from "@playwright/test";
  */
 export const FAKE_YT = `
 window.YT = { Player: function (el, opts) {
-  let state = -1, base = (opts.playerVars && opts.playerVars.start) || 0, since = 0, vol = 100, muted = false, rate = 1;
+  let buffering = 0, state = -1, base = (opts.playerVars && opts.playerVars.start) || 0, since = 0, vol = 100, muted = false, rate = 1;
   const DUR = 5000;
   const now = () => Math.min(DUR, state === 1 ? base + (Date.now() - since) / 1000 * rate : base);
   const set = (s) => { base = now(); since = Date.now(); state = s; opts.events.onStateChange && opts.events.onStateChange({ data: s }); };
   const p = {
-    playVideo() { if (state !== 1) set(1); },
-    pauseVideo() { if (state === 1) set(2); },
+    playVideo() { if (state !== 1 && state !== 3) set(1); },
+    pauseVideo() { if (state === 1 || state === 3) { clearTimeout(buffering); set(2); } },
     // window.__fakeIgnoreSeeksMs: like real YouTube, which can ignore a seek sent just after it is ready
-    seekTo(t) { if (window.__fakeIgnoreSeeksMs && Date.now() - readyAt < window.__fakeIgnoreSeeksMs) return; base = Math.max(0, Math.min(DUR, t)); since = Date.now(); },
+    // window.__fakeSeekBufferMs: like real YouTube on a phone, a jump while playing buffers (the clock stops) before playing on
+    seekTo(t) {
+      if (window.__fakeIgnoreSeeksMs && Date.now() - readyAt < window.__fakeIgnoreSeeksMs) return;
+      const ms = window.__fakeSeekBufferMs, wasPlaying = state === 1 || state === 3;
+      base = Math.max(0, Math.min(DUR, t)); since = Date.now();
+      if (ms && wasPlaying) { clearTimeout(buffering); set(3); buffering = setTimeout(() => set(1), ms); }
+    },
     getCurrentTime: now,
     getPlayerState: () => state,
     getDuration: () => DUR,

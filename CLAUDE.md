@@ -130,6 +130,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
 - Joining and following use a hold/goal/steer mechanism, so a joiner's late autoplay doesn't pull the host back. A seek is repeated until YouTube applies it, because YouTube ignores seeks sent right at "ready". The expected echo of your own action is swallowed.
 - Inside the app, `siteRoot()` builds share links against the public website.
 - `window.__mlsTogetherLog` is a debug log. The tests use a BroadcastChannel transport instead of PeerJS.
+- **Slow phones (app 1.33 fix):** on a real phone a jump buffers for seconds, so a joiner chasing the host's moving position used to re-seek forever, never leave its hold, and ignore (even undo) its own fast-forward. Now: no re-seek while the last jump is still loading (`LOAD_WAIT_MS`); the measured loading time becomes `lead`, and seeks to a playing target aim that far ahead; landing behind after a loading jump ends the hold (`loaded`); a newer state only moves the goal, never extends the hold; a play/pause/seek during the hold becomes the goal. A side's own jump is sent before an incoming state is applied (`sendOwnSeek`), and states are ignored for 3 s after your own play/pause/seek (`OWN_ACTION_MS`). In a room the joiner's player starts at the host's position, not their saved resume spot (capture-phase click sets `data-start`). The fake YouTube's `__fakeSeekBufferMs` reproduces the buffering; e2e "a friend who watched part of the video before, on a slow phone…".
 
 ### Account and sync (Firebase)
 
@@ -206,7 +207,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - `window.mlsOrientation` (`@capacitor/screen-orientation`), needed because the WebView doesn't support `screen.orientation.lock`
   - the media session
 - `MainActivity` serves a folder's index.html itself.
-- The version is set in `android/app/build.gradle`. It is now **versionCode 32 / versionName "1.32"**. Bump both for every app release.
+- The version is set in `android/app/build.gradle`. It is now **versionCode 33 / versionName "1.33"**. Bump both for every app release.
 - **Build environment:**
   - `export JAVA_HOME=~/.jdks/jdk-21.0.12.1+1 ANDROID_HOME=~/Android/Sdk` (the system Java is a JRE only)
   - The root disk is nearly full. Free only rebuildable caches, never user data.
@@ -217,7 +218,7 @@ The e2e tests run against `astro preview` of `dist/`, so **rebuild before runnin
   - Screenshots don't work in the headless emulator (`dev.screenshot` is black and `page.screenshot` hangs), so check state with `evaluate` and `isVisible` instead.
   - Stop it with `adb emu kill`.
 - **Releases:**
-  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.32** (1.5–1.11 and 1.28 were skipped; 1.28 went to the website only).
+  - GitHub Releases are named `app-vX.Y`. The latest published one is **app-v1.33** (1.5–1.11 and 1.28 were skipped; 1.28 went to the website only).
   - Publish with (as `developerashok99`; this worked for 1.12):
     ```bash
     cp android/app/build/outputs/apk/debug/app-debug.apk mule-learning-hub-X.Y.apk
